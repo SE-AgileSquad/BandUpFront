@@ -2,7 +2,7 @@ name: CD
 
 on:
   push:
-    branches: [main, develop, development]
+    branches: [main, development]
 
 concurrency:
   group: deploy-${{ github.ref_name }}
@@ -54,6 +54,8 @@ jobs:
         with:
           context: .
           push: true
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
           tags: |
             ${{ env.IMAGE }}:${{ github.sha }}
             ${{ env.IMAGE }}:${{ github.ref_name }}
@@ -61,24 +63,59 @@ jobs:
           cache-to: type=gha,mode=max
 
   deploy:
-    if: vars.DEPLOY_ENABLED == 'true'
+    if: github.ref_name == 'development'
     needs: build-and-push
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, bandup-staging, frontend]
     timeout-minutes: 10
-    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    environment: staging
     steps:
-      - name: Deploy over SSH
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
-          script: |
-            set -eu
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-            docker pull "${{ needs.build-and-push.outputs.image }}"
-            docker stop bandup-frontend 2>/dev/null || true
-            docker rm bandup-frontend 2>/dev/null || true
-            docker run -d --name bandup-frontend --restart unless-stopped \
-              --network bandup-prod_backend \
-              "${{ needs.build-and-push.outputs.image }}"
+      - name: Deploy frontend container
+        env:
+          IMAGE: ${{ needs.build-and-push.outputs.image }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+          docker pull "$IMAGE"
+
+          previous_image="$(docker inspect --format '{{.Config.Image}}' bandup-frontend 2>/dev/null || true)"
+          pm2 stop bandup-front >/dev/null 2>&1 || true
+          docker rm -f bandup-frontend >/dev/null 2>&1 || true
+
+          if ! docker run -d --name bandup-frontend --restart unless-stopped \
+            --network bandup-prod_backend \
+            -p 3000:3000 \
+            "$IMAGE"; then
+            pm2 restart bandup-front >/dev/null 2>&1 || true
+            exit 1
+          fi
+
+          healthy=false
+          for _ in $(seq 1 20); do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' bandup-frontend 2>/dev/null)" = "healthy" ]; then
+              healthy=true
+              break
+            fi
+            sleep 3
+          done
+
+          if [ "$healthy" != "true" ]; then
+            docker logs --tail 100 bandup-frontend || true
+            docker rm -f bandup-frontend >/dev/null 2>&1 || true
+            if [ -n "$previous_image" ]; then
+              docker run -d --name bandup-frontend --restart unless-stopped \
+                --network bandup-prod_backend \
+                -p 3000:3000 \
+                "$previous_image" || true
+            else
+              pm2 restart bandup-front >/dev/null 2>&1 || true
+            fi
+            exit 1
+          fi
+
+          pm2 delete bandup-front >/dev/null 2>&1 || true
+          pm2 save >/dev/null 2>&1 || true
+          curl --fail --silent --show-error http://127.0.0.1:3000/ >/dev/null
