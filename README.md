@@ -35,7 +35,7 @@ The real API calls currently use these paths (relative to `NEXT_PUBLIC_API_URL`)
 | Verify login email code | `POST` | `/api/auth/login/email/verify` |
 | Resend login email code | `POST` | `/api/auth/login/email/resend` |
 | Create account | `POST` | `/api/auth/register` |
-| Verify registration email code | `POST` | `/auth/register/verify` |
+| Verify registration email code | `POST` | `/api/auth/register/email/verify` |
 | Resend registration email code | `POST` | `/api/auth/register/email/resend` |
 | Log out | `POST` | `/auth/logout` |
 

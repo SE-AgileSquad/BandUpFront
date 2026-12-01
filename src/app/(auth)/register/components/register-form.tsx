@@ -28,6 +28,7 @@ const defaultValues: RegisterFormValues = {
     displayName: "",
     email: "",
     password: "",
+    confirmPassword: "",
     captchaToken: null,
     acceptedTerms: false,
 };
@@ -179,6 +180,17 @@ export function RegisterForm() {
                     <PasswordInput
                         placeholder={fields.password.placeholder}
                         {...register("password")}
+                    />
+                </FormField>
+
+                <FormField
+                    label={fields.confirmPassword.label}
+                    error={errors.confirmPassword?.message}
+                >
+                    <PasswordInput
+                        placeholder={fields.confirmPassword.placeholder}
+                        autoComplete="new-password"
+                        {...register("confirmPassword")}
                     />
                 </FormField>
 
