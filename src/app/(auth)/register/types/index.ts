@@ -7,12 +7,10 @@ export type RegisterPayload = {
   captchaToken: string;
 };
 
-export type StartOtpPayload = { email: string; displayName: string };
-
 export type RegisterResponse = {
   verificationId: string;
   maskedEmail: string;
-  codeLength: 5;
+  codeLength: number;
   expiresAt: string;
   resendAvailableAt: string;
 };
@@ -20,14 +18,13 @@ export type RegisterResponse = {
 export type VerifyPayload = { verificationId: string; code: string };
 export type VerifyResponse = { user: AuthUser };
 
-export type ResendPayload = { verificationId: string };
+export type ResendPayload = { verificationId: string; captchaToken: string };
 export type ResendResponse = { expiresAt: string; resendAvailableAt: string };
 
 export type FieldErrors = Record<string, string | string[]>;
 
 export type RegisterApi = {
-    register: (payload: RegisterPayload) => Promise<AuthUser>;
-    sendCode: (payload: StartOtpPayload) => Promise<RegisterResponse>;
+    register: (payload: RegisterPayload) => Promise<RegisterResponse>;
     verify: (payload: VerifyPayload) => Promise<VerifyResponse>;
     resend: (payload: ResendPayload) => Promise<ResendResponse>;
 };
@@ -36,7 +33,8 @@ export type RegisterApi = {
 export type RegisterErrorCode = "EMAIL_ALREADY_REGISTERED" | OtpErrorCode;
 
 export type VerificationSession = OtpChallenge & {
+  codeLength: number;
   email: string;
   displayName: string;
-  user: AuthUser;
+  user?: AuthUser;
 };

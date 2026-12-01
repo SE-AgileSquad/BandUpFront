@@ -35,7 +35,7 @@ export function SuccessView() {
         handled.current = true;
 
         const flow = useRegisterFlow.getState();
-        if (!flow.verified || !flow.session) {
+        if (!flow.verified || !flow.session?.user) {
             router.replace(ROUTES.REGISTER);
             return;
         }

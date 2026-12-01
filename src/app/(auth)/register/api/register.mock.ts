@@ -7,7 +7,7 @@ import {
     MOCK_VALID_CODE,
     REGISTER_LIMITS,
 } from "../constants/register";
-import type { RegisterApi, RegisterErrorCode, StartOtpPayload } from "../types";
+import type { RegisterApi, RegisterErrorCode, RegisterPayload } from "../types";
 
 type MockVerification = {
     displayName: string;
@@ -39,22 +39,10 @@ function getVerification(id: string) {
 }
 
 export const registerApi: RegisterApi = {
-    async register(payload) {
+    async register(payload: RegisterPayload) {
         await delay();
         if (payload.email === MOCK_TAKEN_EMAIL) fail(409, "EMAIL_ALREADY_REGISTERED");
 
-        const user = {
-            id: `mock-user-${payload.email}`,
-            displayName: payload.displayName,
-            email: payload.email,
-            role: "student",
-            creditBalance: 0,
-        };
-        mockSession.set(user);
-        return user;
-    },
-
-    async sendCode(payload: StartOtpPayload) {
         await delay();
 
         const verificationId = `mock-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;

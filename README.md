@@ -35,9 +35,8 @@ The real API calls currently use these paths (relative to `NEXT_PUBLIC_API_URL`)
 | Verify login email code | `POST` | `/api/auth/login/email/verify` |
 | Resend login email code | `POST` | `/api/auth/login/email/resend` |
 | Create account | `POST` | `/api/auth/register` |
-| Send registration email code | `POST` | `/api/auth/register/email/send` |
 | Verify registration email code | `POST` | `/auth/register/verify` |
-| Resend registration email code | `POST` | `/auth/register/resend` |
+| Resend registration email code | `POST` | `/api/auth/register/email/resend` |
 | Log out | `POST` | `/auth/logout` |
 
 The registration verification and logout paths currently omit the `/api` prefix used by several other auth paths. This table records the paths in the code; confirm them against the backend if its routes change.
@@ -80,7 +79,7 @@ The `next` query parameter is sanitized by `src/lib/safe-redirect.tsx`: it must 
 
 ### Registration flow
 
-Registration first posts account details to `/api/auth/register`, then requests an email code from `/api/auth/register/email/send`. The registration flow stores the returned user and OTP challenge in session storage. Verification marks the flow complete and opens the success page. That page places the stored user in `authKeys.me`, clears the registration flow, and redirects to `/dashboard`.
+Registration posts account details to `/api/auth/register`, which creates the account and sends the email code. Its response supplies the OTP challenge stored in session storage. Verification marks the flow complete and opens the success page. That page places the verified user in `authKeys.me`, clears the registration flow, and redirects to `/dashboard`.
 
 The current registration success page uses the user saved during account creation. Although the verification API is typed as returning `{ user: AuthUser }`, the current verification component does not use that response to update the auth cache.
 
