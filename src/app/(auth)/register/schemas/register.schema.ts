@@ -24,7 +24,11 @@ export const registerSchema = z.object({
         .string()
         .nullable()
         .refine((value) => Boolean(value), { message: errors.captcha }),
+    confirmPassword: z.string().min(1, { message: errors.confirmPassword }),
     acceptedTerms: z.boolean().refine((value) => value, { message: errors.terms }),
+}).refine((values) => values.password === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: errors.passwordMismatch,
 });
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;

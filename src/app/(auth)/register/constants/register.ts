@@ -28,12 +28,18 @@ export const REGISTER_COPY = {
             placeholder: "At least 8 characters",
             helper: "Use 8+ characters with a mix of letters and numbers.",
         },
+        confirmPassword: {
+            label: "Repeat password",
+            placeholder: "Repeat your password",
+        },
     },
     errors: {
         displayName: "Enter your display name.",
         email: "Enter a valid email.",
         passwordLength: "Use at least 8 characters.",
         passwordMix: "Include both letters and numbers.",
+        confirmPassword: "Repeat your password.",
+        passwordMismatch: "Passwords do not match.",
         captcha: "Complete the CAPTCHA to continue.",
         captchaFailed: "CAPTCHA verification failed. Please complete it again.",
         terms: "Accept the terms to create your account.",
