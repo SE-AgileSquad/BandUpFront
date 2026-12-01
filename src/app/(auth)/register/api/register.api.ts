@@ -12,7 +12,7 @@ export const registerApi: RegisterApi = {
         return data;
     },
     async verify(payload) {
-        const { data } = await api.post<VerifyResponse>("/auth/register/verify", payload);
+        const { data } = await api.post<VerifyResponse>("/api/auth/register/email/verify", payload);
         return data;
     },
     async resend(payload) {
