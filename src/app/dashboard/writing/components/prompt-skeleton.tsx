@@ -12,9 +12,9 @@ export function PromptSkeleton() {
                 <div
                     key={index}
                     aria-hidden
-                    className="flex flex-col gap-[14px] rounded-card border border-border bg-card p-6"
+                    className="flex min-h-[270px] flex-col gap-[14px] rounded-card border border-border bg-card p-6 shadow-sm"
                 >
-                    <div className="h-[23px] w-16 animate-pulse rounded-pill bg-muted" />
+                    <div className="mb-1 size-16 animate-pulse rounded-2xl bg-muted" />
                     <div className="h-[22px] w-3/4 animate-pulse rounded-pill bg-muted" />
                     <div className="h-16 animate-pulse rounded-nav bg-muted" />
                     <div className="h-12 w-36 animate-pulse rounded-btn bg-muted" />

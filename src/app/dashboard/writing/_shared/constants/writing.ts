@@ -9,6 +9,7 @@ const enc = encodeURIComponent;
 
 export const WRITING_PATHS = {
     HOME: DASHBOARD_ROUTES.WRITING,
+    TOPICS: `${DASHBOARD_ROUTES.WRITING}/topics`,
     ESSAYS: `${DASHBOARD_ROUTES.WRITING}/essays`,
     editor: (promptId: string) => `${DASHBOARD_ROUTES.WRITING}/write/${enc(promptId)}`,
     feedback: (submissionId: string) =>

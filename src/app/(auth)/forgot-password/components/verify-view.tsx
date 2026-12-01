@@ -6,10 +6,9 @@ import { OtpVerification } from "@/components/auth/otp-verification";
 import { useOtpChallenge } from "@/hooks/use-otp-challenge";
 import { ROUTES } from "@/constants/routes";
 import type { OtpState } from "@/types/auth";
-import { ApiError } from "@/types/api";
 import {
     useResendResetCodeMutation,
-    useResetPasswordMutation,
+    useVerifyResetCodeMutation,
 } from "../api/forgot.queries";
 import { FORGOT_COPY, FORGOT_LIMITS } from "../constants/forgot";
 import {
@@ -18,91 +17,42 @@ import {
     type ForgotChallenge,
 } from "../hooks/use-forgot-flow";
 import { maskEmail } from "../lib/mask-email";
-import type { FieldErrors } from "../types";
 
 const IDLE: OtpState = { kind: "idle" };
-
 const MESSAGES = {
     verify: FORGOT_COPY.verify.verifyError,
     resend: FORGOT_COPY.verify.resendError,
 };
 
-function readPasswordError(details: unknown) {
-    const fieldErrors = (details as { fieldErrors?: FieldErrors } | undefined)?.fieldErrors;
-    const raw = fieldErrors?.newPassword;
-    return Array.isArray(raw) ? raw[0] : raw;
-}
-
-type VerifyContentProps = {
+function VerifyContent({ challenge, email, onLeave }: {
     challenge: ForgotChallenge;
     email: string;
     onLeave: () => void;
-};
-
-function VerifyContent({ challenge, email, onLeave }: VerifyContentProps) {
+}) {
     const router = useRouter();
-    const reset = useResetPasswordMutation();
+    const verify = useVerifyResetCodeMutation();
     const resend = useResendResetCodeMutation();
-    const { updateTimers, setLockedUntil, setNewPassword, setPasswordError, clearChallenge, complete } =
-        useForgotFlow.getState();
-
+    const { updateTimers, setLockedUntil, setResetToken } = useForgotFlow.getState();
     const maskedTarget = challenge.maskedEmail || maskEmail(email);
 
     const otp = useOtpChallenge({
         challenge,
-        verifyFn: async (code) => {
-            const newPassword = useForgotFlow.getState().newPassword;
-            if (!newPassword) {
-                router.replace(ROUTES.FORGOT_PASSWORD_NEW);
-                throw new Error("missing-password");
-            }
-
-            try {
-                await reset.mutateAsync({
-                    email,
-                    code,
-                    newPassword,
-                });
-            } catch (error) {
-                if (
-                    error instanceof ApiError &&
-                    error.status === 422 &&
-                    error.code !== "INVALID_PASSWORD_RESET_CODE"
-                ) {
-                    setNewPassword(null);
-                    setPasswordError(
-                        readPasswordError(error.details) ?? FORGOT_COPY.verify.passwordFallback,
-                    );
-                    router.replace(ROUTES.FORGOT_PASSWORD_NEW);
-                }
-                throw error;
-            }
-        },
+        verifyFn: (code) => verify.mutateAsync({ email, code }),
         resendFn: async () => {
-            const response = await resend.mutateAsync({ email });
+            await resend.mutateAsync({ email });
             const now = Date.now();
-            const expiresAt = response.expiresAt ? Date.parse(response.expiresAt) : Number.NaN;
-            const resendAvailableAt = response.resendAvailableAt
-                ? Date.parse(response.resendAvailableAt)
-                : Number.NaN;
             return {
-                expiresAt: new Date(
-                    Number.isFinite(expiresAt) ? expiresAt : now + FORGOT_LIMITS.codeTtlMs,
-                ).toISOString(),
-                resendAvailableAt: new Date(
-                    Number.isFinite(resendAvailableAt)
-                        ? resendAvailableAt
-                        : now + FORGOT_LIMITS.resendCooldownMs,
-                ).toISOString(),
+                expiresAt: new Date(now + FORGOT_LIMITS.codeTtlMs).toISOString(),
+                resendAvailableAt: new Date(now + FORGOT_LIMITS.resendCooldownMs).toISOString(),
             };
         },
         messages: MESSAGES,
         onLocked: setLockedUntil,
         onTimers: updateTimers,
-        onSuccess: () => {
+        onSuccess: (result) => {
+            setResetToken((result as { resetToken: string }).resetToken);
             onLeave();
-            complete(maskedTarget);
-            router.replace(ROUTES.FORGOT_PASSWORD_SUCCESS);
+            router.replace(ROUTES.FORGOT_PASSWORD_NEW);
         },
     });
 
@@ -113,7 +63,9 @@ function VerifyContent({ challenge, email, onLeave }: VerifyContentProps) {
             maskedEmail={maskedTarget}
             changeLabel={FORGOT_COPY.verify.changeLabel}
             changeNumberHref={ROUTES.FORGOT_PASSWORD}
-            onChangeTarget={clearChallenge}
+            onChangeTarget={() => {
+                useForgotFlow.getState().clearChallenge();
+            }}
             codeLength={FORGOT_LIMITS.codeLength}
             state={succeeded ? IDLE : otp.state}
             resendAvailableAt={otp.resendAvailableAt}
@@ -130,17 +82,14 @@ export function VerifyView() {
     const router = useRouter();
     const ready = useForgotFlowReady();
     const challenge = useForgotFlow((state) => state.challenge);
-    const newPassword = useForgotFlow((state) => state.newPassword);
     const email = useForgotFlow((state) => state.email);
     const leaving = useRef(false);
 
     useEffect(() => {
-        if (!ready || leaving.current) return;
-        if (!challenge) router.replace(ROUTES.FORGOT_PASSWORD);
-        else if (!newPassword) router.replace(ROUTES.FORGOT_PASSWORD_NEW);
-    }, [ready, challenge, newPassword, router]);
+        if (ready && !challenge && !leaving.current) router.replace(ROUTES.FORGOT_PASSWORD);
+    }, [ready, challenge, router]);
 
-    if (!ready || !challenge || !newPassword) {
+    if (!ready || !challenge || !email) {
         return <div aria-hidden className="min-h-[420px]" />;
     }
 

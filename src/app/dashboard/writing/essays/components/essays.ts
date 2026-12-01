@@ -4,6 +4,10 @@ export const ESSAYS_COPY = {
     subtitle: "Your submitted essays and their estimated feedback.",
     listLabel: "Submitted essays",
     noScore: "No score yet",
+    scoreLabel: "Overall score",
+    viewFeedback: "View feedback",
+    feedbackPending: "Feedback in progress",
+    feedbackUnavailable: "Feedback unavailable",
     loading: "Loading essays",
     status: {
         ready: "Feedback ready",

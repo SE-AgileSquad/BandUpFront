@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -12,20 +13,28 @@ import { PasswordInput } from "@/components/auth/password-input";
 import { StatusNotice } from "@/components/auth/status-notice";
 import { ROUTES } from "@/constants/routes";
 import { ApiError } from "@/types/api";
-import { useSendResetCodeMutation } from "../api/forgot.queries";
-import { FORGOT_COPY, FORGOT_LIMITS } from "../constants/forgot";
+import { useResetPasswordMutation } from "../api/forgot.queries";
+import { FORGOT_COPY } from "../constants/forgot";
 import { useForgotFlow, useForgotFlowReady } from "../hooks/use-forgot-flow";
 import { maskEmail } from "../lib/mask-email";
+import { authKeys } from "@/lib/auth-api";
 import {
     newPasswordSchema,
     type NewPasswordFormValues,
 } from "../schemas/forgot.schema";
 
-type Notice = "rateLimited" | "general" | null;
+type Notice = "general" | "invalidToken" | null;
+
+function readPasswordError(details: unknown) {
+    const fieldErrors = (details as { fieldErrors?: Record<string, string | string[]> } | undefined)?.fieldErrors;
+    const raw = fieldErrors?.newPassword;
+    return Array.isArray(raw) ? raw[0] : raw;
+}
 
 function NewPasswordFields({ email, onLeave }: { email: string; onLeave: () => void }) {
     const router = useRouter();
-    const sendCode = useSendResetCodeMutation();
+    const queryClient = useQueryClient();
+    const resetPassword = useResetPasswordMutation();
     const [notice, setNotice] = useState<Notice>(null);
 
     const {
@@ -43,40 +52,28 @@ function NewPasswordFields({ email, onLeave }: { email: string; onLeave: () => v
         defaultValues: { newPassword: "", confirmPassword: "" },
     });
 
-    useEffect(() => {
-        const message = useForgotFlow.getState().passwordError;
-        if (!message) return;
-        setError("newPassword", { type: "server", message }, { shouldFocus: true });
-        useForgotFlow.getState().setPasswordError(null);
-    }, [setError]);
-
     const hasErrors = Object.keys(errors).length > 0;
-    const submitDisabled = sendCode.isPending || (isSubmitted && hasErrors);
+    const resetToken = useForgotFlow((state) => state.resetToken);
+    const submitDisabled = resetPassword.isPending || (isSubmitted && hasErrors);
 
     const onSubmit = handleSubmit(async (values) => {
         setNotice(null);
         try {
-            const response = await sendCode.mutateAsync({ email });
-            const now = new Date().getTime();
-            const expiresAt = response.expiresAt ? Date.parse(response.expiresAt) : Number.NaN;
-            const resendAvailableAt = response.resendAvailableAt
-                ? Date.parse(response.resendAvailableAt)
-                : Number.NaN;
-            useForgotFlow.getState().startChallenge(email, {
-                maskedEmail: response.maskedEmail ?? maskEmail(email),
-                expiresAt: Number.isFinite(expiresAt)
-                    ? expiresAt
-                    : now + FORGOT_LIMITS.codeTtlMs,
-                resendAvailableAt: Number.isFinite(resendAvailableAt)
-                    ? resendAvailableAt
-                    : now + FORGOT_LIMITS.resendCooldownMs,
-                lockedUntil: null,
-            });
-            useForgotFlow.getState().setNewPassword(values.newPassword);
-            router.push(ROUTES.FORGOT_PASSWORD_VERIFY);
+            if (!resetToken) throw new Error("Missing reset token");
+            await resetPassword.mutateAsync({ resetToken, newPassword: values.newPassword });
+            queryClient.setQueryData(authKeys.me, null);
+            useForgotFlow.getState().complete(maskEmail(email));
+            router.replace(ROUTES.FORGOT_PASSWORD_SUCCESS);
         } catch (error) {
-            if (error instanceof ApiError && error.status === 429 && error.code === "RATE_LIMITED") {
-                setNotice("rateLimited");
+            if (error instanceof ApiError && error.status === 422 && error.code === "INVALID_PASSWORD_RESET_TOKEN") {
+                setNotice("invalidToken");
+                return;
+            }
+            if (error instanceof ApiError && error.status === 422) {
+                setError("newPassword", {
+                    type: "server",
+                    message: readPasswordError(error.details) ?? FORGOT_COPY.newPassword.passwordFallback,
+                });
                 return;
             }
             setNotice("general");
@@ -122,19 +119,31 @@ function NewPasswordFields({ email, onLeave }: { email: string; onLeave: () => v
                     <PasswordInput autoComplete="new-password" {...register("confirmPassword")} />
                 </FormField>
 
-                {notice === "rateLimited" && (
-                    <StatusNotice
-                        variant="error"
-                        title={FORGOT_COPY.email.rateLimited.title}
-                        description={FORGOT_COPY.email.rateLimited.description}
-                    />
-                )}
                 {notice === "general" && (
                     <StatusNotice
                         variant="error"
                         title={FORGOT_COPY.email.generalError.title}
                         description={FORGOT_COPY.email.generalError.description}
                     />
+                )}
+                {notice === "invalidToken" && (
+                    <>
+                        <StatusNotice
+                            variant="error"
+                            title={FORGOT_COPY.newPassword.invalidTokenTitle}
+                            description={FORGOT_COPY.newPassword.invalidTokenDescription}
+                        />
+                        <Link
+                            href={ROUTES.FORGOT_PASSWORD}
+                            onClick={() => {
+                                onLeave();
+                                useForgotFlow.getState().reset();
+                            }}
+                            className="self-center text-[14px] font-semibold text-primary hover:underline"
+                        >
+                            {FORGOT_COPY.newPassword.requestAnotherCode}
+                        </Link>
+                    </>
                 )}
 
                 <Button
@@ -143,12 +152,12 @@ function NewPasswordFields({ email, onLeave }: { email: string; onLeave: () => v
                     size="default"
                     className="w-full"
                     disabled={submitDisabled}
-                    aria-busy={sendCode.isPending}
+                    aria-busy={resetPassword.isPending}
                 >
-                    {sendCode.isPending ? (
+                    {resetPassword.isPending ? (
                         <>
                             <Loader2 aria-hidden className="size-5 animate-spin" />
-                            {copy.sending}
+                            {copy.saving}
                         </>
                     ) : copy.submit}
                 </Button>
@@ -172,15 +181,17 @@ export function NewPasswordForm() {
     const router = useRouter();
     const ready = useForgotFlowReady();
     const email = useForgotFlow((state) => state.email);
+    const resetToken = useForgotFlow((state) => state.resetToken);
+    const challenge = useForgotFlow((state) => state.challenge);
     const leaving = useRef(false);
 
     useEffect(() => {
-        if (ready && !email && !leaving.current) {
-            router.replace(ROUTES.FORGOT_PASSWORD);
+        if (ready && (!email || !resetToken) && !leaving.current) {
+            router.replace(challenge ? ROUTES.FORGOT_PASSWORD_VERIFY : ROUTES.FORGOT_PASSWORD);
         }
-    }, [ready, email, router]);
+    }, [ready, email, resetToken, challenge, router]);
 
-    if (!ready || !email) return <div aria-hidden className="min-h-[360px]" />;
+    if (!ready || !email || !resetToken) return <div aria-hidden className="min-h-[360px]" />;
 
     return (
         <NewPasswordFields

@@ -8,8 +8,7 @@ import type { OtpChallenge } from "@/types/auth";
 type ForgotFlowData = {
     email: string;
     challenge: ForgotChallenge | null;
-    newPassword: string | null;
-    passwordError: string | null;
+    resetToken: string | null;
     completed: boolean;
     completedMaskedEmail: string;
 };
@@ -22,8 +21,7 @@ export type ForgotChallenge = Pick<
 type ForgotFlowState = ForgotFlowData & {
     setEmail: (email: string) => void;
     startChallenge: (email: string, challenge: ForgotChallenge) => void;
-    setNewPassword: (password: string | null) => void;
-    setPasswordError: (message: string | null) => void;
+    setResetToken: (token: string | null) => void;
     updateTimers: (
         timers: Partial<Pick<OtpChallenge, "expiresAt" | "resendAvailableAt">>,
     ) => void;
@@ -36,8 +34,7 @@ type ForgotFlowState = ForgotFlowData & {
 const initialState: ForgotFlowData = {
     email: "",
     challenge: null,
-    newPassword: null,
-    passwordError: null,
+    resetToken: null,
     completed: false,
     completedMaskedEmail: "",
 };
@@ -47,11 +44,10 @@ export const useForgotFlow = create<ForgotFlowState>()(
         (set) => ({
             ...initialState,
             setEmail: (email) =>
-                set({ email, challenge: null, newPassword: null, passwordError: null }),
+                set({ email, challenge: null, resetToken: null }),
             startChallenge: (email, challenge) =>
-                set({ email, challenge, newPassword: null, passwordError: null }),
-            setNewPassword: (newPassword) => set({ newPassword }),
-            setPasswordError: (passwordError) => set({ passwordError }),
+                set({ email, challenge, resetToken: null }),
+            setResetToken: (resetToken) => set({ resetToken }),
             updateTimers: (timers) =>
                 set((state) =>
                     state.challenge ? { challenge: { ...state.challenge, ...timers } } : {},
@@ -61,7 +57,7 @@ export const useForgotFlow = create<ForgotFlowState>()(
                     state.challenge ? { challenge: { ...state.challenge, lockedUntil } } : {},
                 ),
             clearChallenge: () =>
-                set({ challenge: null, newPassword: null, passwordError: null }),
+                set({ challenge: null, resetToken: null }),
             complete: (completedMaskedEmail) =>
                 set({
                     ...initialState,
@@ -77,6 +73,7 @@ export const useForgotFlow = create<ForgotFlowState>()(
             partialize: (state) => ({
                 email: state.email,
                 challenge: state.challenge,
+                resetToken: state.resetToken,
             }),
         },
     ),
