@@ -46,7 +46,7 @@ function VerifyContent({ session }: { session: VerificationSession }) {
     messages: MESSAGES,
     onLocked: setLockedUntil,
     onTimers: updateTimers,
-    onSuccess: () => {
+    onSuccess: (result) => {
       markVerified((result as { user: AuthUser }).user);
       router.replace(ROUTES.REGISTER_SUCCESS);
     },
