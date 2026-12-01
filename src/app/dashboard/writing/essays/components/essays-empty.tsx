@@ -26,7 +26,7 @@ export function EssaysEmpty() {
                     {copy.title}
                 </h2>
                 <p className="text-center text-[15px] leading-[23px] text-muted-foreground">
-                    {copy.description(credits?.remaining ?? null)}
+                    {copy.description(credits ?? null)}
                 </p>
                 <Button asChild variant="gradient" className="h-[50px] w-full">
                     <Link href={WRITING_PATHS.HOME}>{copy.cta}</Link>
