@@ -14,7 +14,7 @@ import { StatusNotice } from "@/components/auth/status-notice";
 import { ROUTES } from "@/constants/routes";
 import { normalizeEmail } from "@/lib/email";
 import { ApiError } from "@/types/api";
-import { useRegisterMutation, useSendRegisterCodeMutation } from "../api/register.queries";
+import { useRegisterMutation } from "../api/register.queries";
 import { REGISTER_COPY } from "../constants/register";
 import { useRegisterFlow, useRegisterFlowReady } from "../hooks/use-register-flow";
 import {
@@ -39,7 +39,6 @@ export function RegisterForm() {
     const ready = useRegisterFlowReady();
     const startVerification = useRegisterFlow((state) => state.startVerification);
     const mutation = useRegisterMutation();
-    const sendCode = useSendRegisterCodeMutation();
     const [emailTaken, setEmailTaken] = useState(false);
     const [generalError, setGeneralError] = useState(false);
 
@@ -67,7 +66,7 @@ export function RegisterForm() {
     }, [ready, getValues, setValue]);
 
     const hasErrors = Object.keys(errors).length > 0;
-    const submitDisabled = mutation.isPending || sendCode.isPending || (isSubmitted && hasErrors);
+    const submitDisabled = mutation.isPending || (isSubmitted && hasErrors);
 
     const onSubmit = handleSubmit(async (values) => {
         setEmailTaken(false);
@@ -81,21 +80,19 @@ export function RegisterForm() {
 
         try {
             const displayName = values.displayName.trim();
-            const user = await mutation.mutateAsync({
+            const response = await mutation.mutateAsync({
                 email,
                 password: values.password,
                 displayName,
                 captchaToken: values.captchaToken ?? "",
             });
 
-            const response = await sendCode.mutateAsync({ email, displayName });
-
             startVerification({
                 verificationId: response.verificationId,
                 email,
                 maskedEmail: response.maskedEmail,
+                codeLength: response.codeLength,
                 displayName,
-                user,
                 expiresAt: Date.parse(response.expiresAt),
                 resendAvailableAt: Date.parse(response.resendAvailableAt),
                 lockedUntil: null,
@@ -224,9 +221,9 @@ export function RegisterForm() {
                     size="default"
                     className="w-full"
                     disabled={submitDisabled}
-                    aria-busy={mutation.isPending || sendCode.isPending}
+                    aria-busy={mutation.isPending}
                 >
-                    {mutation.isPending || sendCode.isPending ? (
+                    {mutation.isPending ? (
                         <>
                             <Loader2 aria-hidden className="size-5 animate-spin" />
                             {REGISTER_COPY.submitting}

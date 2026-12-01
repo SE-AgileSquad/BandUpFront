@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { VerificationSession } from "../types";
+import type { AuthUser } from "@/types/auth";
 
 type RegisterFlowState = {
     session: VerificationSession | null;
@@ -13,7 +14,7 @@ type RegisterFlowState = {
         timers: Partial<Pick<VerificationSession, "expiresAt" | "resendAvailableAt">>,
     ) => void;
     setLockedUntil: (lockedUntil: number | null) => void;
-    markVerified: () => void;
+    markVerified: (user: AuthUser) => void;
     reset: () => void;
 };
 
@@ -32,7 +33,10 @@ export const useRegisterFlow = create<RegisterFlowState>()(
                 set((state) =>
                     state.session ? { session: { ...state.session, lockedUntil } } : {},
                 ),
-            markVerified: () => set({ verified: true }),
+            markVerified: (user) =>
+                set((state) => state.session
+                    ? { verified: true, session: { ...state.session, user } }
+                    : {}),
             reset: () => set(initialState),
         }),
         {
