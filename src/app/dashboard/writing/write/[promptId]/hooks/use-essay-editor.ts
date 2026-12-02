@@ -9,7 +9,7 @@ import {
     useSubmitEssayMutation,
 } from "@/app/dashboard/writing/_shared/api/writing.queries";
 import { WRITING_PATHS } from "@/app/dashboard/writing/_shared/constants/writing";
-import { countWords } from "@/app/dashboard/writing/_shared/lib/word-count";
+import { countWords, toPlainText } from "@/app/dashboard/writing/_shared/lib/word-count";
 import { writingDraftStore } from "@/app/dashboard/writing/_shared/storage/draft-store";
 import type { SubmissionStatusResponse } from "@/app/dashboard/writing/_shared/types";
 import { useAuth } from "@/hooks/use-auth";
@@ -140,7 +140,7 @@ export function useEssayEditor(promptId: string) {
         try {
             const response = await submit.mutateAsync({
                 promptId,
-                essayText: essay,
+                essayText: toPlainText(essay),
                 idempotencyKey,
             });
 

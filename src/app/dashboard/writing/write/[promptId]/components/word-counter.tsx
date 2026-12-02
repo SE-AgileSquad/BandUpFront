@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EDITOR_COPY } from "../constants/editor";
 import { counterState } from "../lib/counter-state";
@@ -25,8 +26,9 @@ export function WordCounter({ id, count }: { id: string; count: number }) {
 
     return (
         <>
-            <p id={id} className={cn("-mt-1 text-[13px] leading-[20px]", TONE[state])}>
-                {message}
+            <p id={id} className={cn("-mt-1 flex items-center gap-2 rounded-[16px] border border-border bg-primary-soft px-3.5 py-2.5 text-[13px] leading-[20px]", TONE[state])}>
+                <Info className="size-[17px] shrink-0 text-primary" aria-hidden="true" />
+                <span>{message}</span>
             </p>
             <p aria-live="polite" className="sr-only">
                 {announcement}

@@ -57,17 +57,6 @@ export function TopicsView() {
                     </div>
                 )}
 
-                <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[14px] leading-[21px] text-muted-foreground">
-                        {WRITING_COPY.footer.prompt}
-                    </span>
-                    <Link
-                        href={WRITING_PATHS.ESSAYS}
-                        className="rounded-sm text-[14px] leading-[21px] font-semibold text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                        {WRITING_COPY.footer.link}
-                    </Link>
-                </div>
             </div>
         </div>
     );

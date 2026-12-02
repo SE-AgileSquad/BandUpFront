@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { Coins } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EDITOR_COPY } from "../constants/editor";
 import { EssayTextarea } from "./essay-textarea";
@@ -38,7 +39,7 @@ export function EditorCard({
                 event.preventDefault();
                 onSubmit();
             }}
-            className="flex min-w-0 flex-col gap-4 rounded-[28px] border border-border bg-card p-[25px]"
+            className="flex min-w-0 flex-col gap-4 rounded-[28px] border border-border bg-card p-5 shadow-sm sm:p-[25px]"
         >
             <span className="inline-flex h-[30px] items-center self-start whitespace-nowrap rounded-pill bg-primary-soft px-3 text-[12px] leading-[15px] font-semibold text-primary">
                 {EDITOR_COPY.pill}
@@ -55,8 +56,19 @@ export function EditorCard({
                 </Notice>
             )}
 
-            <Button type="submit" variant="gradient" className="h-[50px] w-full" disabled={!canSubmit}>
-                {locked ? EDITOR_COPY.submitting : EDITOR_COPY.submit}
+            <Button
+                type="submit"
+                variant="gradient"
+                className="h-[50px] w-full bg-[length:200%_200%] bg-[position:0%_50%] shadow-lg shadow-primary/25 transition-[background-position,box-shadow] duration-500 hover:bg-[position:100%_50%] hover:shadow-xl hover:shadow-primary/30 motion-reduce:transition-none"
+                disabled={!canSubmit}
+            >
+                <span className="inline-flex items-center gap-2">
+                    {locked ? EDITOR_COPY.submitting : EDITOR_COPY.submit}
+                </span>
+                <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-2.5 text-[13px] font-semibold">
+                    <Coins className="size-[17px] text-amber-200" aria-hidden="true" />
+                    1×
+                </span>
             </Button>
 
             {locked && (

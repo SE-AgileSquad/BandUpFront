@@ -13,6 +13,12 @@ const PILL_STYLES: Record<ViewStatus, string> = {
     failed: "bg-destructive-bg text-destructive",
 };
 
+const STATUS_GLOW: Record<ViewStatus, string> = {
+    ready: "from-emerald-400/45 via-emerald-300/20",
+    reviewing: "from-amber-400/50 via-amber-300/20",
+    failed: "from-rose-400/45 via-rose-300/20",
+};
+
 function scoreOf(item: SubmissionListItem) {
     if (item.estimatedOverallBand !== null && item.estimatedOverallBand !== undefined) {
         return item.estimatedOverallBand.toFixed(1);
@@ -27,6 +33,13 @@ function EssayCardContent({ item, status, score }: {
 }) {
     return (
         <>
+            <span
+                aria-hidden
+                className={cn(
+                    "pointer-events-none absolute -right-7 -top-7 z-0 size-40 rounded-full bg-linear-to-bl to-transparent blur-2xl",
+                    STATUS_GLOW[status],
+                )}
+            />
             <span aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit] motion-reduce:hidden">
                 <span className="absolute inset-y-0 -left-1/3 w-1/3 bg-linear-to-r from-transparent via-violet-500/45 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-hover:animate-shine group-focus-within:opacity-100 group-focus-within:animate-shine dark:via-white/15" />
             </span>

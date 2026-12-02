@@ -28,8 +28,8 @@ export const EDITOR_COPY = {
             return `${words(n)} · Maximum ${EDITOR_LIMITS.maxWords}. Remove at least ${extra} ${plural(extra, "word", "words")}.`;
         },
     },
-    submit: "Submit for feedback · 1 credit",
-    submitting: "Submitting… · 1 credit",
+    submit: "Submit for feedback",
+    submitting: "Submitting…",
     progressLabel: "Submitting",
     submittingHelper:
         "Sending once. Your text is locked to prevent duplicate submissions or a second charge.",

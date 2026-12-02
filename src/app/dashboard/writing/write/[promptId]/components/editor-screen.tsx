@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { WRITING_PATHS } from "@/app/dashboard/writing/_shared/constants/writing";
 import { Button } from "@/components/ui/button";
 import { EDITOR_COPY } from "../constants/editor";
@@ -42,7 +43,16 @@ export function EditorScreen({ promptId }: { promptId: string }) {
 
     return (
         <div className="flex flex-col gap-4 lg:gap-5">
-            <h1 className="text-page-title text-foreground">{EDITOR_COPY.title}</h1>
+            <div className="flex items-center gap-3">
+                <Link
+                    href={WRITING_PATHS.HOME}
+                    aria-label="Back to Writing options"
+                    className="grid size-10 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary/50 hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                >
+                    <ArrowLeft aria-hidden className="size-5" />
+                </Link>
+                <h1 className="text-page-title text-foreground">{EDITOR_COPY.title}</h1>
+            </div>
             <p className="text-[15px] leading-[18px] text-muted-foreground">{prompt.title}</p>
 
             <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-6">

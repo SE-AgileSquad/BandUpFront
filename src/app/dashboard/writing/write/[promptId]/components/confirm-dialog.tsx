@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Coins } from "lucide-react";
 import { EDITOR_COPY } from "../constants/editor";
 import { EditorDialog } from "./editor-dialog";
 
@@ -32,6 +33,7 @@ export function ConfirmDialog({
                 {copy.pill(wordCount)}
             </span>
             <Button type="button" variant="gradient" className="h-[50px] w-full" onClick={onConfirm}>
+                <Coins className="size-[17px] text-amber-200" aria-hidden="true" />
                 {copy.submit}
             </Button>
             <Button
