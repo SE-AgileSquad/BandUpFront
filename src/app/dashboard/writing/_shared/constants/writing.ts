@@ -24,3 +24,6 @@ export const WRITING_DECOR: Record<
     books: { src: undefined },
     star: { src: undefined },
 };
+
+export const STATUS_POLL_MS = 2500;
+export const SUBMIT_TIMEOUT_MS = 15_000;

@@ -1,7 +1,9 @@
 import { ImageSlot } from "@/components/shared/image-slot";
 import { WRITING_DECOR } from "../constants/writing";
 
-export function Decorations({ variant }: { variant: "pencil" | "books" }) {
+type DecorationsProps = { variant: "pencil" | "books"; showStar?: boolean };
+
+export function Decorations({ variant, showStar = true }: DecorationsProps) {
     return (
         <div
             aria-hidden
@@ -15,14 +17,16 @@ export function Decorations({ variant }: { variant: "pencil" | "books" }) {
                     className="rounded-frame"
                 />
             </div>
-            <div className="absolute right-[280px] bottom-[190px] size-[65px]">
-                <ImageSlot
-                    src={WRITING_DECOR.star.src}
-                    alt=""
-                    sizes="65px"
-                    className="rounded-frame"
-                />
-            </div>
+            {showStar && (
+                <div className="absolute right-[280px] bottom-[190px] size-[65px]">
+                    <ImageSlot
+                        src={WRITING_DECOR.star.src}
+                        alt=""
+                        sizes="65px"
+                        className="rounded-frame"
+                    />
+                </div>
+            )}
         </div>
     );
 }

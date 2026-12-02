@@ -1,6 +1,7 @@
 export const WRITING_COPY = {
     title: "Writing",
     subtitle: "Choose what you want to do with your writing skills.",
+    promptsSubtitle: "Choose a Task 2 prompt. Each feedback check uses 1 credit.",
     options: {
         essays: {
             title: "My Essays",

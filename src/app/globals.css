@@ -446,3 +446,16 @@
     transform: translateX(450%) skewX(-15deg);
   }
 }
+
+@theme {
+  --animate-writing-slide: writing-slide 1.4s ease-in-out infinite;
+
+  @keyframes writing-slide {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(600%);
+    }
+  }
+}
