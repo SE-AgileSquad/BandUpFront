@@ -15,6 +15,12 @@ const STATUS: Record<ReviewStatus, { style: string; Icon: LucideIcon }> = {
     unanswered: { style: "bg-warning-soft text-warning-soft-foreground", Icon: Minus },
 };
 
+const STATUS_GLOW: Record<ReviewStatus, string> = {
+    correct: "from-emerald-400/45 via-emerald-300/20",
+    incorrect: "from-rose-400/45 via-rose-300/20",
+    unanswered: "from-amber-400/50 via-amber-300/20",
+};
+
 type QuestionCardProps = {
     question: ReviewQuestionModel;
     active: boolean;
@@ -31,10 +37,18 @@ export function QuestionCard({ question, active, onShowEvidence }: QuestionCardP
     return (
         <li
             className={cn(
-                "flex flex-col gap-3 rounded-card border bg-card p-5",
+                "relative isolate flex flex-col gap-3 overflow-hidden rounded-card border bg-card p-5",
                 active ? "border-primary" : "border-border",
             )}
         >
+            <span
+                aria-hidden
+                className={cn(
+                    "pointer-events-none absolute -right-7 -top-7 z-0 size-40 rounded-full bg-linear-to-bl to-transparent blur-2xl",
+                    STATUS_GLOW[question.status],
+                )}
+            />
+            <div className="relative z-10 flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[13px] leading-[1.4] font-semibold text-muted-foreground">
                     {REVIEW_COPY.question(question.number)}
@@ -140,6 +154,7 @@ export function QuestionCard({ question, active, onShowEvidence }: QuestionCardP
                     )}
                 </div>
             )}
+            </div>
         </li>
     );
 }
