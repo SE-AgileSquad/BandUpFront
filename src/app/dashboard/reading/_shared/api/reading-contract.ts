@@ -1,4 +1,12 @@
-import type { Passage, PassageSummary, ResultPayload, StartAttemptResponse } from "../types";
+import type {
+    Passage,
+    PassageSummary,
+    ResultPayload,
+    ReviewEvidence,
+    ReviewPayload,
+    ReviewQuestion,
+    StartAttemptResponse,
+} from "../types";
 
 type ApiQuestionType = "TrueFalseNotGiven" | "SentenceCompletion";
 
@@ -32,7 +40,25 @@ export type AttemptResultDto = {
     rawScore: number;
     totalQuestions: number;
     approxBand: number | null;
-    questions: { type: ApiQuestionType; isCorrect: boolean; selectedAnswer: string | null }[];
+    submittedAt?: string;
+    timeSpentSeconds?: number;
+    durationSeconds?: number;
+    questions: {
+        questionId: string;
+        type: ApiQuestionType;
+        prompt: string;
+        sortOrder: number;
+        selectedAnswer: string | null;
+        isCorrect: boolean;
+        correctAnswer: string;
+        explanation: string | null;
+        evidenceSentence: string | null;
+        unspecifiedPart: string | null;
+        relatedLessonId: string | null;
+        paraphrasePairs: { sourceSentence: string; equivalentSentence: string }[];
+    }[];
+    passageBody: string;
+    passageVersion: number;
 };
 
 const questionLabels: Record<ApiQuestionType, string> = {
@@ -126,5 +152,77 @@ export function toResult(result: AttemptResultDto): ResultPayload {
         band: result.approxBand,
         answered: result.questions.filter((question) => question.selectedAnswer?.trim()).length,
         breakdown: [...breakdown.values()],
+    };
+}
+
+function toParagraphs(body: string) {
+    return body
+        .trim()
+        .split(/\r?\n[ \t]*\r?\n/)
+        .filter((text) => text.trim())
+        .map((text, index) => ({
+            label: index < 26 ? String.fromCharCode(65 + index) : String(index + 1),
+            text: text.trim(),
+        }));
+}
+
+function evidenceForSentence(sentence: string | null, paragraphs: ReturnType<typeof toParagraphs>): ReviewEvidence[] {
+    const quote = sentence?.trim();
+    if (!quote) return [];
+
+    const evidence: ReviewEvidence[] = [];
+    for (const paragraph of paragraphs) {
+        const start = paragraph.text.indexOf(quote);
+        if (start !== -1) evidence.push({ paragraph: paragraph.label, start, end: start + quote.length });
+    }
+    return evidence;
+}
+
+export function toReview(result: AttemptResultDto): ReviewPayload {
+    const paragraphs = toParagraphs(result.passageBody);
+    const questions: ReviewQuestion[] = [...result.questions]
+        .sort((first, second) => first.sortOrder - second.sortOrder)
+        .map((question, index): ReviewQuestion => {
+            const submittedAnswer = question.selectedAnswer?.trim() || null;
+            const type = question.type === "TrueFalseNotGiven" ? "tfng" : "completion";
+            return {
+                id: question.questionId,
+                number: index + 1,
+                type,
+                prompt: question.prompt,
+                passageId: result.passageId,
+                status: !submittedAnswer ? "unanswered" : question.isCorrect ? "correct" : "incorrect",
+                submittedAnswer,
+                correctAnswers: question.correctAnswer ? [question.correctAnswer] : [],
+                explanation: question.explanation,
+                evidence: evidenceForSentence(question.evidenceSentence, paragraphs),
+                paraphrases: question.paraphrasePairs.map((pair) => ({
+                    passage: pair.sourceSentence,
+                    question: pair.equivalentSentence,
+                })),
+                lesson: question.relatedLessonId
+                    ? {
+                        title: "Related lesson",
+                        href: `/dashboard/lessons?lessonId=${encodeURIComponent(question.relatedLessonId)}`,
+                    }
+                    : null,
+                unspecifiedPart: question.unspecifiedPart,
+            };
+        });
+
+    return {
+        submitted: true,
+        attemptId: result.attemptId,
+        passageId: result.passageId,
+        title: result.passageTitle,
+        correct: result.rawScore,
+        total: result.totalQuestions,
+        passages: [{
+            id: result.passageId,
+            title: result.passageTitle,
+            eyebrow: "Academic Reading",
+            paragraphs,
+        }],
+        questions,
     };
 }

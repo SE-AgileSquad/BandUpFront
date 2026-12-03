@@ -3,9 +3,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { submitAttempt } from "../lib/submit-attempt";
 import { readingApi } from "./index";
+import { ApiError } from "@/types/api";
 
 export const queryKeys = {
     passages: ["reading", "passages"] as const,
+    review: (attemptId: string) => ["reading", "review", attemptId] as const,
     result: (attemptId: string) => ["reading", "result", attemptId] as const,
 };
 
@@ -54,5 +56,15 @@ export function useResultQuery(attemptId: string) {
         queryKey: queryKeys.result(attemptId),
         queryFn: () => readingApi.getResult(attemptId),
         staleTime: Infinity,
+    });
+}
+
+export function useReviewQuery(attemptId: string) {
+    return useQuery({
+        queryKey: queryKeys.review(attemptId),
+        queryFn: () => readingApi.getReview(attemptId),
+        staleTime: 0,
+        retry: (count, error) =>
+            !(error instanceof ApiError && [401, 403, 404].includes(error.status)) && count < 1,
     });
 }
