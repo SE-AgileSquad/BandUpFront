@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSubmissionsQuery } from "../../_shared/api/writing.queries";
-import { Decorations } from "../../_shared/components/decorations";
 import { WRITING_PATHS } from "../../_shared/constants/writing";
 import { ESSAYS_COPY } from "./essays";
 import { EssayCard } from "./essay-row";
@@ -13,12 +12,8 @@ import { EssaysSkeleton } from "./essays-skeleton";
 
 export function EssaysView() {
     const { data, isPending, isError, refetch } = useSubmissionsQuery();
-    const showDecor = !isPending && !isError && data.length > 0;
-
     return (
         <div className="relative flex flex-1 flex-col lg:-mx-10 lg:-my-9 lg:px-10 lg:py-9">
-            {showDecor && <Decorations variant="books" />}
-
             <div className="relative z-10 flex flex-col gap-[14px] lg:gap-5">
                 <div className="flex items-center gap-3">
                     <Link
