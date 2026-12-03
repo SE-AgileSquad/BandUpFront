@@ -1,6 +1,6 @@
 import { ApiError } from "@/types/api";
 import { SUBMIT_TIMEOUT_MS } from "../constants/reading";
-import type { PassageSummary, ReadingApi, ResultPayload, ReviewPayload } from "../types";
+import type { PassageSummary, ReadingApi, ResultPayload } from "../types";
 import {
     ANSWER_KEY,
     PASSAGE_CATALOG,

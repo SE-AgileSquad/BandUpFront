@@ -17,6 +17,10 @@ import { useForgotFlow, useForgotFlowReady } from "../hooks/use-forgot-flow";
 import { maskEmail } from "../lib/mask-email";
 import { emailSchema, type EmailFormValues } from "../schemas/forgot.schema";
 
+function currentTimeMs() {
+    return Date.now();
+}
+
 function EmailFormFields() {
     const router = useRouter();
     const sendCode = useSendResetCodeMutation();
@@ -41,7 +45,7 @@ function EmailFormFields() {
         const email = values.email.trim().toLowerCase();
         try {
             await sendCode.mutateAsync({ email });
-            const now = Date.now();
+            const now = currentTimeMs();
             useForgotFlow.getState().startChallenge(email, {
                 maskedEmail: maskEmail(email),
                 expiresAt: now + FORGOT_LIMITS.codeTtlMs,
