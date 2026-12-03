@@ -104,6 +104,30 @@
       var(--gradient-to) 71.4%);
 }
 
+* {
+  scrollbar-color: var(--primary-disabled) var(--background);
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 3px solid var(--background);
+  border-radius: 9999px;
+  background: var(--primary-disabled);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
