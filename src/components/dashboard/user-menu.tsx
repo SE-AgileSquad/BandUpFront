@@ -16,7 +16,13 @@ import { cn } from "@/lib/utils";
 
 const { userMenu } = DASHBOARD_COPY;
 
-export function UserMenu({ variant = "avatar" }: { variant?: "sidebar" | "avatar" }) {
+export function UserMenu({
+    variant = "avatar",
+    compact = false,
+}: {
+    variant?: "sidebar" | "avatar";
+    compact?: boolean;
+}) {
     const { user } = useAuth();
     const logout = useLogout();
     const sidebar = variant === "sidebar";
@@ -27,7 +33,11 @@ export function UserMenu({ variant = "avatar" }: { variant?: "sidebar" | "avatar
                 aria-hidden
                 className={cn(
                     "animate-pulse bg-muted",
-                    sidebar ? "h-12 flex-1 rounded-nav" : "size-9 rounded-full",
+                    sidebar
+                        ? compact
+                            ? "mx-auto size-10 rounded-full"
+                            : "h-12 flex-1 rounded-nav"
+                        : "size-9 rounded-full",
                 )}
             />
         );
@@ -46,9 +56,12 @@ export function UserMenu({ variant = "avatar" }: { variant?: "sidebar" | "avatar
                     className={cn(
                         "flex items-center gap-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         sidebar
-                            ? "h-12 min-w-0 flex-1 rounded-nav px-2 hover:bg-primary-soft/60"
+                            ? compact
+                                ? "mx-auto size-12 justify-center rounded-nav hover:bg-primary-soft/60"
+                                : "h-12 min-w-0 flex-1 rounded-nav px-2 hover:bg-primary-soft/60"
                             : "rounded-full",
                     )}
+                    title={compact ? fullName : undefined}
                 >
                     <span
                         aria-hidden
@@ -56,7 +69,7 @@ export function UserMenu({ variant = "avatar" }: { variant?: "sidebar" | "avatar
                     >
                         {initial}
                     </span>
-                    {sidebar && (
+                    {sidebar && !compact && (
                         <>
                             <span className="min-w-0 flex-1 truncate text-left text-[14px] leading-[21px] font-semibold text-foreground">
                                 {firstName}
@@ -71,7 +84,7 @@ export function UserMenu({ variant = "avatar" }: { variant?: "sidebar" | "avatar
             </DropdownMenuTrigger>
             <DropdownMenuContent
                 align={sidebar ? "start" : "end"}
-                side={sidebar ? "top" : "bottom"}
+                side={compact ? "right" : sidebar ? "top" : "bottom"}
                 className="min-w-52"
             >
                 <DropdownMenuLabel className="truncate font-semibold">

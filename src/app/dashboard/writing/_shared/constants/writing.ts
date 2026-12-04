@@ -9,6 +9,7 @@ const enc = encodeURIComponent;
 
 export const WRITING_PATHS = {
     HOME: DASHBOARD_ROUTES.WRITING,
+    TOPICS: `${DASHBOARD_ROUTES.WRITING}/topics`,
     ESSAYS: `${DASHBOARD_ROUTES.WRITING}/essays`,
     editor: (promptId: string) => `${DASHBOARD_ROUTES.WRITING}/write/${enc(promptId)}`,
     feedback: (submissionId: string) =>
@@ -23,3 +24,6 @@ export const WRITING_DECOR: Record<
     books: { src: undefined },
     star: { src: undefined },
 };
+
+export const STATUS_POLL_MS = 2500;
+export const SUBMIT_TIMEOUT_MS = 15_000;

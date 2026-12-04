@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -38,7 +38,6 @@ export function PasswordLoginForm({ next }: { next: string | null }) {
         handleSubmit,
         setError,
         setValue,
-        watch,
         formState: { errors, isSubmitted },
     } = useForm<PasswordLoginValues>({
         resolver: zodResolver(passwordLoginSchema),
@@ -51,13 +50,8 @@ export function PasswordLoginForm({ next }: { next: string | null }) {
         },
     });
 
-    useEffect(() => {
-        const subscription = watch((values, { name }) => {
-            setNotice(null);
-            if (name === "email") useLoginFlow.getState().setEmail(values.email ?? "");
-        });
-        return () => subscription.unsubscribe();
-    }, [watch]);
+    const emailField = register("email");
+    const passwordField = register("password");
 
     const hasErrors = Object.keys(errors).length > 0;
     const submitDisabled = mutation.isPending || (isSubmitted && hasErrors);
@@ -113,7 +107,12 @@ export function PasswordLoginForm({ next }: { next: string | null }) {
                     inputMode="email"
                     placeholder={fields.email.placeholder}
                     autoComplete="username"
-                    {...register("email")}
+                    {...emailField}
+                    onChange={(event) => {
+                        void emailField.onChange(event);
+                        setNotice(null);
+                        useLoginFlow.getState().setEmail(event.currentTarget.value);
+                    }}
                 />
             </FormField>
 
@@ -122,7 +121,11 @@ export function PasswordLoginForm({ next }: { next: string | null }) {
                     <PasswordInput
                         placeholder={fields.password.placeholder}
                         autoComplete="current-password"
-                        {...register("password")}
+                        {...passwordField}
+                        onChange={(event) => {
+                            void passwordField.onChange(event);
+                            setNotice(null);
+                        }}
                     />
                 </FormField>
                 <div className="flex justify-end">
@@ -142,7 +145,10 @@ export function PasswordLoginForm({ next }: { next: string | null }) {
                     <CaptchaField
                         ref={field.ref}
                         value={field.value}
-                        onChange={field.onChange}
+                        onChange={(value) => {
+                            setNotice(null);
+                            field.onChange(value);
+                        }}
                         error={errors.captchaToken?.message}
                     />
                 )}

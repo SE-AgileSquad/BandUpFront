@@ -2,7 +2,6 @@ import { api } from "@/lib/axios";
 import type {
     LoginApi,
     LoginResponse,
-    ResendCodeResponse,
     SendCodeResponse,
     VerifyCodeResponse,
 } from "../types";

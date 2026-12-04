@@ -1,18 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
 import { FieldInput, FormField } from "@/components/auth/form-field";
+import { StatusNotice } from "@/components/auth/status-notice";
 import { ROUTES } from "@/constants/routes";
-import { FORGOT_COPY } from "../constants/forgot";
+import { ApiError } from "@/types/api";
+import { useSendResetCodeMutation } from "../api/forgot.queries";
+import { FORGOT_COPY, FORGOT_LIMITS } from "../constants/forgot";
 import { useForgotFlow, useForgotFlowReady } from "../hooks/use-forgot-flow";
+import { maskEmail } from "../lib/mask-email";
 import { emailSchema, type EmailFormValues } from "../schemas/forgot.schema";
+
+function currentTimeMs() {
+    return Date.now();
+}
 
 function EmailFormFields() {
     const router = useRouter();
+    const sendCode = useSendResetCodeMutation();
+    const [notice, setNotice] = useState<"rateLimited" | "general" | null>(null);
 
     const {
         register,
@@ -26,11 +38,24 @@ function EmailFormFields() {
     });
 
     const hasErrors = Object.keys(errors).length > 0;
-    const submitDisabled = isSubmitted && hasErrors;
+    const submitDisabled = sendCode.isPending || (isSubmitted && hasErrors);
 
-    const onSubmit = handleSubmit((values) => {
-        useForgotFlow.getState().setEmail(values.email);
-        router.push(ROUTES.FORGOT_PASSWORD_NEW);
+    const onSubmit = handleSubmit(async (values) => {
+        setNotice(null);
+        const email = values.email.trim().toLowerCase();
+        try {
+            await sendCode.mutateAsync({ email });
+            const now = currentTimeMs();
+            useForgotFlow.getState().startChallenge(email, {
+                maskedEmail: maskEmail(email),
+                expiresAt: now + FORGOT_LIMITS.codeTtlMs,
+                resendAvailableAt: now + FORGOT_LIMITS.resendCooldownMs,
+                lockedUntil: null,
+            });
+            router.push(ROUTES.FORGOT_PASSWORD_VERIFY);
+        } catch (error) {
+            setNotice(error instanceof ApiError && error.status === 429 ? "rateLimited" : "general");
+        }
     });
 
     const copy = FORGOT_COPY.email;
@@ -63,14 +88,22 @@ function EmailFormFields() {
                     />
                 </FormField>
 
+                {notice === "rateLimited" && (
+                    <StatusNotice variant="error" title={copy.rateLimited.title} description={copy.rateLimited.description} />
+                )}
+                {notice === "general" && (
+                    <StatusNotice variant="error" title={copy.generalError.title} description={copy.generalError.description} />
+                )}
+
                 <Button
                     type="submit"
                     variant="gradient"
                     size="default"
                     className="w-full"
                     disabled={submitDisabled}
+                    aria-busy={sendCode.isPending}
                 >
-                    {copy.submit}
+                    {sendCode.isPending ? <><Loader2 aria-hidden className="size-5 animate-spin" /> Sending code…</> : copy.submit}
                 </Button>
             </form>
 

@@ -119,3 +119,7 @@ export function scoreAnswers(
         newParaphraseCount: wrong > 0 ? wrong : undefined,
     };
 }
+
+export const SEED_TEA_ANSWERS: Record<string, string> = Object.fromEntries(
+  Object.entries({ ...ANSWER_KEY, q2: "FALSE", q9: "TRUE" }).filter(([key]) => key !== "q3"),
+);

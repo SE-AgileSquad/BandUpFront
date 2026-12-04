@@ -29,7 +29,7 @@ export function EssaysEmpty() {
                     {copy.description(credits ?? null)}
                 </p>
                 <Button asChild variant="gradient" className="h-[50px] w-full">
-                    <Link href={WRITING_PATHS.HOME}>{copy.cta}</Link>
+                    <Link href={WRITING_PATHS.TOPICS}>{copy.cta}</Link>
                 </Button>
             </div>
         </div>

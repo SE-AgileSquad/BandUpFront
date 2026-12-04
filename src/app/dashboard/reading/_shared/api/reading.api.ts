@@ -5,6 +5,7 @@ import { READING_API_PREFIX, SUBMIT_TIMEOUT_MS } from "../constants/reading";
 import type { ReadingApi } from "../types";
 import {
   toPassageSummary,
+  toReview,
   toResult,
   toStartedAttempt,
   type AttemptDto,
@@ -76,5 +77,11 @@ export const readingApi: ReadingApi = {
   async getResult(attemptId) {
     const { data } = await api.get<AttemptResultDto>(`${attemptsPath}/${encodeURIComponent(attemptId)}/result`);
     return toResult(data);
+  },
+  async getReview(attemptId) {
+    const { data } = await api.get<AttemptResultDto>(
+      `${attemptsPath}/${encodeURIComponent(attemptId)}/result`,
+    );
+    return toReview(data);
   },
 };

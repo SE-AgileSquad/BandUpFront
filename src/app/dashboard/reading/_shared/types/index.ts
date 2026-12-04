@@ -83,4 +83,54 @@ export type ReadingApi = {
     waitForAnswerUpdates: (attemptId: string) => Promise<void>;
     submitAttempt: (attemptId: string, payload: SubmitPayload) => Promise<ResultPayload>;
     getResult: (attemptId: string) => Promise<ResultPayload>;
+    getReview: (attemptId: string) => Promise<ReviewPayload>;
 };
+
+export type ReviewStatus = "correct" | "incorrect" | "unanswered";
+
+export type ReviewEvidence = { paragraph: string; start: number; end: number };
+
+export type ReviewParaphrase = { passage: string; question: string };
+
+export type ReviewQuestion = {
+    id: string;
+    number: number;
+    type: QuestionType;
+    prompt: string;
+    passageId: string | null;
+    status: ReviewStatus;
+    submittedAnswer: string | null;
+    correctAnswers: string[];
+    explanation: string | null;
+    evidence: ReviewEvidence[];
+    paraphrases: ReviewParaphrase[];
+    lesson: { title: string; href: string } | null;
+    unspecifiedPart?: string | null;
+};
+
+export type ReviewPassage = {
+    id: string;
+    title: string;
+    eyebrow: string | null;
+    paragraphs: { label: string; text: string }[];
+};
+
+export type ReviewPayload =
+    | {
+        submitted: true;
+        attemptId: string;
+        passageId: string;
+        title: string;
+        correct: number;
+        total: number;
+        passages: ReviewPassage[];
+        questions: ReviewQuestion[];
+    }
+    | {
+        submitted: false;
+        attemptId: string;
+        passageId: string;
+        title: string;
+        savedCount: number;
+        total: number;
+    };

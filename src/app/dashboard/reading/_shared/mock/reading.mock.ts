@@ -4,9 +4,16 @@ import type { PassageSummary, ReadingApi, ResultPayload } from "../types";
 import {
     ANSWER_KEY,
     PASSAGE_CATALOG,
+    SEED_TEA_ANSWERS,
     buildPassage,
     scoreAnswers,
 } from "./reading.mock-data";
+import {
+    MULTI_PASSAGE_ATTEMPT_ID,
+    buildMultiPassageReview,
+    buildSubmittedReview,
+    buildUnsubmittedReview,
+} from "./reading.review-mock";
 
 const STORAGE_KEY = "bandup:mock:reading:v1";
 const DURATION_MS = 20 * 60_000;
@@ -59,7 +66,7 @@ function clearFlag(name: string) {
 function seed(): MockState {
     const now = Date.now();
     const teaAnswers = { ...ANSWER_KEY, q2: "FALSE", q5: "TRUE", q9: "TRUE" };
-    const tea = scoreAnswers("history-of-tea", "mock-attempt-tea", "The History of Tea", teaAnswers);
+    const tea = scoreAnswers("history-of-tea", "mock-attempt-tea", "The History of Tea", SEED_TEA_ANSWERS);
 
     return {
         attempts: {
@@ -183,7 +190,7 @@ export const readingMockApi: ReadingApi = {
 
         if (!attempt) {
             attempt = Object.values(state.attempts).find(
-                (entry) => entry.passageId === passageId && entry.submittedAt !== null && entry.endsAt <= now,
+                (entry) => entry.passageId === passageId && entry.submittedAt !== null && entry.endsAt <= now
             );
         }
 
@@ -218,7 +225,7 @@ export const readingMockApi: ReadingApi = {
         persist(state);
     },
 
-    async waitForAnswerUpdates() {},
+    async waitForAnswerUpdates() { },
 
     async submitAttempt(attemptId, payload) {
         if (flag("failSubmit")) {
@@ -252,6 +259,7 @@ export const readingMockApi: ReadingApi = {
         const title = PASSAGE_CATALOG.find((p) => p.id === attempt.passageId)?.title ?? "";
         const result = scoreAnswers(attempt.passageId, attempt.id, title, payload.answers);
 
+        attempt.answers = payload.answers;
         attempt.submittedAt = now;
         state.results[attempt.id] = result;
         state.keys[payload.idempotencyKey] = attempt.id;
@@ -279,5 +287,31 @@ export const readingMockApi: ReadingApi = {
         }
         if (!result) fail(404, "NOT_FOUND");
         return result;
+    },
+
+    async getReview(attemptId) {
+        await sleep(DELAY_MS);
+        if (attemptId === MULTI_PASSAGE_ATTEMPT_ID) return buildMultiPassageReview();
+
+        const attempt = load().attempts[attemptId];
+        if (!attempt) fail(404, "NOT_FOUND");
+
+        const title = PASSAGE_CATALOG.find((passage) => passage.id === attempt.passageId)?.title ?? "";
+
+        if (attempt.submittedAt === null) {
+            return buildUnsubmittedReview({
+                attemptId,
+                passageId: attempt.passageId,
+                title,
+                savedCount: 4,
+            });
+        }
+
+        return buildSubmittedReview({
+            attemptId,
+            passageId: attempt.passageId,
+            title,
+            answers: attemptId === "mock-attempt-tea" ? SEED_TEA_ANSWERS : (attempt.answers ?? {}),
+        });
     },
 };

@@ -31,14 +31,14 @@ export const FORGOT_PANEL: {
 export const FORGOT_COPY = {
     email: {
         title: "Forgot your password?",
-        subtitle: "Enter your email and choose a new password to continue.",
+        subtitle: "Enter your email and we’ll send you a password reset code.",
         label: "Email",
         placeholder: "you@example.com",
         helper: "We’ll only use this email for account recovery.",
         errors: {
             email: "Enter a valid email address.",
         },
-        submit: "Continue",
+        submit: "Send reset code",
         back: "Back to sign in",
         rateLimited: {
             title: "Too many attempts",
@@ -62,13 +62,16 @@ export const FORGOT_COPY = {
             mix: "Include both letters and numbers.",
             mismatch: "Passwords don’t match.",
         },
-        submit: "Send verification code",
-        sending: "Sending code…",
+        submit: "Reset password",
+        saving: "Resetting password…",
+        passwordFallback: "Choose a different password.",
+        invalidTokenTitle: "Your reset session expired",
+        invalidTokenDescription: "Request a new code and verify it to choose a password.",
+        requestAnotherCode: "Request a new code",
         back: "Back to sign in",
     },
     verify: {
         changeLabel: "Change email",
-        passwordFallback: "Choose a different password.",
         verifyError: {
             title: "Something went wrong",
             description:

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -29,7 +29,6 @@ export function EmailLoginForm({ next }: { next: string | null }) {
         handleSubmit,
         setError,
         setValue,
-        watch,
         formState: { errors, isSubmitted },
     } = useForm<EmailLoginValues>({
         resolver: zodResolver(emailLoginSchema),
@@ -41,13 +40,7 @@ export function EmailLoginForm({ next }: { next: string | null }) {
         },
     });
 
-    useEffect(() => {
-        const subscription = watch((values, { name }) => {
-            setGeneralError(false);
-            if (name === "email") useLoginFlow.getState().setEmail(values.email ?? "");
-        });
-        return () => subscription.unsubscribe();
-    }, [watch]);
+    const emailField = register("email");
 
     const hasErrors = Object.keys(errors).length > 0;
     const submitDisabled = mutation.isPending || (isSubmitted && hasErrors);
@@ -104,7 +97,12 @@ export function EmailLoginForm({ next }: { next: string | null }) {
                     inputMode="email"
                     placeholder={fields.email.placeholder}
                     autoComplete="email"
-                    {...register("email")}
+                    {...emailField}
+                    onChange={(event) => {
+                        void emailField.onChange(event);
+                        setGeneralError(false);
+                        useLoginFlow.getState().setEmail(event.currentTarget.value);
+                    }}
                 />
             </FormField>
 
@@ -115,7 +113,10 @@ export function EmailLoginForm({ next }: { next: string | null }) {
                     <CaptchaField
                         ref={field.ref}
                         value={field.value}
-                        onChange={field.onChange}
+                        onChange={(value) => {
+                            setGeneralError(false);
+                            field.onChange(value);
+                        }}
                         error={errors.captchaToken?.message}
                     />
                 )}

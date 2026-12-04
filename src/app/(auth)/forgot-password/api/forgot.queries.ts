@@ -2,7 +2,7 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { forgotApi } from "./index";
-import type { ResendCodePayload, ResetPayload, SendCodePayload } from "../types";
+import type { ResendCodePayload, ResetPayload, SendCodePayload, VerifyResetCodePayload } from "../types";
 
 export const queryKeys = {
     send: ["auth", "password", "forgot"] as const,
@@ -21,6 +21,14 @@ export function useResendResetCodeMutation() {
     return useMutation({
         mutationKey: queryKeys.resend,
         mutationFn: (payload: ResendCodePayload) => forgotApi.resendCode(payload),
+    });
+}
+
+export function useVerifyResetCodeMutation() {
+    return useMutation({
+        mutationKey: [...queryKeys.reset, "verify-code"],
+        retry: 0,
+        mutationFn: (payload: VerifyResetCodePayload) => forgotApi.verifyCode(payload),
     });
 }
 

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 const letters = "BandUp".split("");
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, iconOnly = false }: { className?: string; iconOnly?: boolean }) {
   return (
     <Link
       href={ROUTES.HOME}
@@ -23,20 +23,22 @@ export function Logo({ className }: { className?: string }) {
         priority
         className="size-8 md:size-10"
       />
-      <span aria-hidden="true" className="inline-flex text-logo">
-        {letters.map((letter, index) => (
-          <span
-            key={`${letter}-${index}`}
-            style={{ animationDelay: `${index * 80}ms` }}
-            className={cn(
-              "inline-flex text-2xl font-bold leading-none md:text-3xl motion-safe:animate-bandup-bounce",
-              index < 4 ? "text-foreground" : "text-primary",
-            )}
-          >
-            {letter}
-          </span>
-        ))}
-      </span>
+      {!iconOnly && (
+        <span aria-hidden="true" className="inline-flex text-logo">
+          {letters.map((letter, index) => (
+            <span
+              key={`${letter}-${index}`}
+              style={{ animationDelay: `${index * 80}ms` }}
+              className={cn(
+                "inline-flex text-2xl font-bold leading-none md:text-3xl motion-safe:animate-bandup-bounce",
+                index < 4 ? "text-foreground" : "text-primary",
+              )}
+            >
+              {letter}
+            </span>
+          ))}
+        </span>
+      )}
     </Link>
   );
 }

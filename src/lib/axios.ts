@@ -48,7 +48,7 @@ function refreshSession() {
 }
 
 function isAuthFlowRequest(url = "") {
-  return /\/(?:api\/)?auth\/(login|register|otp\/request|otp\/verify)(\/|$)/.test(url) || /\/(?:api\/)?auth\/(refresh|logout)(\/|$)/.test(url);
+  return /\/(?:api\/)?auth\/(login|register|otp\/request|otp\/verify|forgot-password|verify-reset-code|reset-password)(\/|$)/.test(url) || /\/(?:api\/)?auth\/(refresh|logout)(\/|$)/.test(url);
 }
 
 function redirectToLogin() {
