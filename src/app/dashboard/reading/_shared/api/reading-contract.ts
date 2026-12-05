@@ -56,6 +56,15 @@ export type AttemptResultDto = {
         unspecifiedPart: string | null;
         relatedLessonId: string | null;
         paraphrasePairs: { sourceSentence: string; equivalentSentence: string }[];
+    vocabulary?: {
+        id: string;
+        word: string;
+        paraphrase: string | null;
+        contextSentence: string;
+        isActive: boolean;
+        isSaved?: boolean;
+        cardId?: string | null;
+    }[];
     }[];
     passageBody: string;
     passageVersion: number;
@@ -200,6 +209,7 @@ export function toReview(result: AttemptResultDto): ReviewPayload {
                     passage: pair.sourceSentence,
                     question: pair.equivalentSentence,
                 })),
+                vocabulary: question.vocabulary ?? [],
                 lesson: question.relatedLessonId
                     ? {
                         title: "Related lesson",
