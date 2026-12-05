@@ -1,13 +1,11 @@
 "use client";
 
-import { ChevronsUpDown, CreditCard, LogOut, UserRound } from "lucide-react";
+import { ChevronsUpDown, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DASHBOARD_COPY } from "@/constants/dashboard-nav";
@@ -89,15 +87,8 @@ export function UserMenu({
                 side={compact ? "right" : sidebar ? "top" : "bottom"}
                 className="min-w-52"
             >
-                <DropdownMenuLabel className="truncate font-semibold">
-                    {fullName}
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                     <Link href={DASHBOARD_ROUTES.PROFILE}><UserRound aria-hidden />Profile</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                    <Link href={DASHBOARD_ROUTES.BILLING}><CreditCard aria-hidden />Billing</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     disabled={logout.isPending}

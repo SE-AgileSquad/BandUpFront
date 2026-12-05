@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Circle } from "lucide-react";
+import { Check, Circle, LockKeyhole } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { FormField } from "@/components/auth/form-field";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -20,7 +20,7 @@ export function PasswordCard({ blocked, pending, updatePassword }: PasswordCardP
     const [open, setOpen] = useState(false);
 
     return (
-        <ProfileCard title="Password">
+        <ProfileCard title="Password" icon={LockKeyhole} description="Change the password you use to sign in.">
             {open ? (
                 <PasswordForm blocked={blocked} pending={pending} updatePassword={updatePassword} close={() => setOpen(false)} />
             ) : (
@@ -35,6 +35,7 @@ export function PasswordCard({ blocked, pending, updatePassword }: PasswordCardP
 function PasswordForm({ blocked, pending, updatePassword, close }: PasswordCardProps & { close: () => void }) {
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
     const [currentError, setCurrentError] = useState<string>();
     const [newPasswordError, setNewPasswordError] = useState<string>();
     const [generalError, setGeneralError] = useState<string>();
@@ -47,7 +48,11 @@ function PasswordForm({ blocked, pending, updatePassword, close }: PasswordCardP
     const reusedPassword = newPassword.length > 0 && newPassword === currentPassword;
     const newError = newPasswordError
         ?? (reusedPassword ? "Choose a password different from your current password." : undefined);
+    const confirmationError = confirmPassword && newPassword !== confirmPassword
+        ? "The new passwords don’t match."
+        : undefined;
     const canSubmit = !blocked && !pending && currentPassword.length > 0
+        && confirmPassword.length > 0 && !confirmationError
         && !currentError && !newError && requirements.every(({ met }) => met);
 
     async function submit(event: FormEvent<HTMLFormElement>) {
@@ -103,7 +108,19 @@ function PasswordForm({ blocked, pending, updatePassword, close }: PasswordCardP
                     }}
                 />
             </FormField>
-            <ul aria-label="New password requirements" className="space-y-1 text-xs text-muted-foreground">
+            <FormField label="Confirm new password" error={confirmationError}>
+                <PasswordInput
+                    name="confirmPassword"
+                    placeholder="Re-enter your new password"
+                    required
+                    maxLength={128}
+                    className="bg-card"
+                    value={confirmPassword}
+                    readOnly={pending}
+                    onChange={(event) => setConfirmPassword(event.target.value)}
+                />
+            </FormField>
+            <ul aria-label="New password requirements" className="flex flex-wrap gap-x-4 gap-y-2 rounded-nav bg-primary-soft px-4 py-3 text-xs text-muted-foreground">
                 {requirements.map(({ label, met }) => {
                     const Icon = met ? Check : Circle;
                     return (

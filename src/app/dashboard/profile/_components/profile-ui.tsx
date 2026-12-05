@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck, type LucideIcon } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -6,12 +6,30 @@ export const profileButtonClass = "h-11 self-start rounded-nav px-6 font-semibol
 export const profileOutlineClass = "text-foreground";
 export const profileSubmitClass = "disabled:bg-primary-disabled disabled:opacity-100";
 
-export function ProfileCard({ title, children }: { title: string; children: ReactNode }) {
+type ProfileCardProps = {
+    title: string;
+    icon?: LucideIcon;
+    description?: string;
+    className?: string;
+    children: ReactNode;
+};
+
+export function ProfileCard({ title, icon: Icon, description, className, children }: ProfileCardProps) {
     const titleId = useId();
 
     return (
-        <section aria-labelledby={titleId} className="flex flex-col gap-4 rounded-card border border-border bg-card p-6">
-            <h2 id={titleId} className="text-lg/tight font-semibold text-foreground">{title}</h2>
+        <section aria-labelledby={titleId} className={cn("flex min-w-0 flex-col gap-5 rounded-card border border-border bg-card p-5 shadow-sm shadow-primary/5 sm:p-6", className)}>
+            <div className="flex items-center gap-3">
+                {Icon && (
+                    <span className="grid size-10 shrink-0 place-items-center rounded-nav bg-primary-soft text-accent-foreground">
+                        <Icon aria-hidden className="size-[18px]" />
+                    </span>
+                )}
+                <div>
+                    <h2 id={titleId} className="text-lg/tight font-semibold text-foreground">{title}</h2>
+                    {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+                </div>
+            </div>
             {children}
         </section>
     );
@@ -35,30 +53,12 @@ export function ProfileNotice({ tone, children }: { tone: "error" | "success"; c
     );
 }
 
-export function ProfileIdentity({ fullName, email }: { fullName: string; email: string }) {
-    const initials = fullName.trim().split(/\s+/).slice(0, 2)
-        .map((part) => Array.from(part)[0] ?? "").join("").toUpperCase() || "?";
-
-    return (
-        <div className="flex items-center gap-4">
-            <span aria-hidden className="grid size-[72px] shrink-0 place-items-center rounded-full bg-primary-soft text-lg font-semibold text-accent-foreground">
-                {initials}
-            </span>
-            <div className="min-w-0">
-                <p dir="auto" className="text-lg/snug font-semibold wrap-anywhere">{fullName}</p>
-                <p className="mt-0.5 text-sm wrap-anywhere text-muted-foreground">{email}</p>
-            </div>
-        </div>
-    );
-}
-
 export function ProfileSkeleton() {
     return (
-        <div role="status" className="flex flex-col gap-4 lg:gap-6">
+        <div role="status" className="grid gap-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] xl:gap-6">
             <span className="sr-only">Loading profile</span>
-            <div aria-hidden className="h-[324px] rounded-card bg-muted motion-safe:animate-pulse" />
-            <div aria-hidden className="h-[136px] rounded-card bg-muted motion-safe:animate-pulse" />
-            <div aria-hidden className="h-[152px] rounded-card bg-muted motion-safe:animate-pulse" />
+            <div aria-hidden className="h-80 rounded-card bg-muted motion-safe:animate-pulse" />
+            <div aria-hidden className="h-40 rounded-card bg-muted motion-safe:animate-pulse" />
         </div>
     );
 }
