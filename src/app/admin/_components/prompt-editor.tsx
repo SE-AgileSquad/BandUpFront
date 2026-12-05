@@ -8,9 +8,10 @@ import { isResourceId, type Prompt, type PromptInput } from "../_lib/contracts";
 import { useUnsavedChanges } from "../_lib/use-unsaved";
 import { Confirm, dateLabel, Empty, Field, formData, intRange, nonblank, Panel, Pill, value } from "./ui";
 import { EditorFeedback, EditorHeading, EditorLoading, Preview, SaveButton } from "./editor-ui";
+import { ContentPhoto } from "./content-photo";
 
 const back = { href: "/admin/prompts", label: "Writing Prompts" };
-const fields = ["title", "taskText", "essayType", "minWords", "maxWords"];
+const fields = ["title", "taskText", "essayType", "minWords", "maxWords", "durationMinutes"];
 
 export function PromptEditor({ id }: { id: string }) {
   const isNew = id === "new";
@@ -46,7 +47,7 @@ function PromptForm({ prompt }: { prompt?: Prompt }) {
     {prompt?.isReadOnly ? <>
       <Panel className="space-y-2">
         <h2 className="text-xl font-semibold">Prompt details</h2>
-        <p className="text-sm text-muted-foreground">{prompt.essayType} · {prompt.minWords}–{prompt.maxWords} words · Updated {dateLabel(prompt.updatedAt)}</p>
+        <p className="text-sm text-muted-foreground">{prompt.essayType} · {prompt.minWords}–{prompt.maxWords} words · {prompt.durationMinutes} minutes · Updated {dateLabel(prompt.updatedAt)}</p>
         <p className="text-sm text-muted-foreground">Duplicate this prompt to edit a new draft.</p>
       </Panel>
       <Preview title="Task text" text={prompt.taskText} />
@@ -56,6 +57,7 @@ function PromptForm({ prompt }: { prompt?: Prompt }) {
         if (!busy) save.mutate({
           title: value(data, "title"), taskText: value(data, "taskText"), essayType: value(data, "essayType"),
           minWords: Number(data.get("minWords")), maxWords: Number(data.get("maxWords")),
+          durationMinutes: Number(data.get("durationMinutes")),
         });
       }}>
         <h2 className="text-xl font-semibold">Prompt details</h2>
@@ -63,6 +65,7 @@ function PromptForm({ prompt }: { prompt?: Prompt }) {
           <Field label="Title" name="title" error={save.error}>{(props) => <input {...props} defaultValue={prompt?.title} maxLength={320} required onInput={nonblank} />}</Field>
           <Field label="Task text" name="taskText" error={save.error}>{(props) => <textarea {...props} defaultValue={prompt?.taskText} rows={8} required onInput={nonblank} />}</Field>
           <Field label="Essay type" name="essayType" error={save.error}>{(props) => <input {...props} defaultValue={prompt?.essayType ?? "Opinion essay"} maxLength={100} required onInput={nonblank} />}</Field>
+          <Field label="Duration (minutes)" name="durationMinutes" error={save.error}>{(props) => <input {...props} type="number" min={1} max={2147483647} step={1} defaultValue={prompt?.durationMinutes ?? 40} required />}</Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Minimum words" name="minWords" error={save.error}>{(props) => <input {...props} type="number" {...intRange} min={1} defaultValue={minimum}
               onChange={(event) => setMinimum(event.currentTarget.valueAsNumber || 1)} required />}</Field>
@@ -72,13 +75,15 @@ function PromptForm({ prompt }: { prompt?: Prompt }) {
         <EditorFeedback error={save.error} fields={fields}><SaveButton pending={save.isPending} disabled={busy || Boolean(prompt && !dirty)}>{prompt ? "Save draft" : "Create draft"}</SaveButton></EditorFeedback>
       </form>
     </Panel>}
+    {prompt && <ContentPhoto path={path} photo={prompt.photo} readOnly={prompt.isReadOnly} />}
     {prompt && <Panel className="space-y-3">
       <h2 className="text-xl font-semibold">Publication</h2>
       {!prompt.isReadOnly && <Preview title="Saved task preview" text={prompt.taskText} />}
       {dirty && <p className="text-sm text-muted-foreground">Save your changes before publishing or duplicating.</p>}
       <div className="flex flex-wrap gap-2">
         {prompt.status === "Draft" && <>
-          <Confirm label="Publish prompt" title="Publish this prompt?" description="The published prompt becomes read-only. To edit it later, create a new draft copy." action={() => update.mutateAsync("publish")} disabled={dirty || busy} />
+          {(prompt.minWords !== 100 || prompt.maxWords !== 350) && <p className="w-full text-sm text-muted-foreground">Publishing requires a word range of 100–350.</p>}
+          <Confirm label="Publish prompt" title="Publish this prompt?" description="The published prompt becomes read-only. To edit it later, create a new draft copy." action={() => update.mutateAsync("publish")} disabled={dirty || busy || prompt.minWords !== 100 || prompt.maxWords !== 350} />
           <Confirm label="Delete draft" title="Delete this prompt draft?" description="This permanently removes the draft if it has no references." action={() => remove.mutateAsync()} disabled={busy} destructive />
         </>}
         {prompt.status === "Published" && <Confirm label="Archive prompt" title="Archive this prompt?" description="The original prompt and its history will be retained." action={() => update.mutateAsync("archive")} disabled={busy} destructive />}

@@ -10,9 +10,10 @@ import { useUnsavedChanges } from "../_lib/use-unsaved";
 import { Confirm, dateLabel, Empty, Field, formData, nonblank, Panel, Pill, ReadinessNotice, SectionLinks, value } from "./ui";
 import { EditorFeedback, EditorHeading, EditorLoading, Preview, SaveButton } from "./editor-ui";
 import { QuestionCard, QuestionDialog, passageResources } from "./passage-questions";
+import { ContentPhoto } from "./content-photo";
 
 const back = { href: "/admin/passages", label: "Passages" };
-const fields = ["title", "sourceNote", "usageBasis", "body"];
+const fields = ["title", "sourceNote", "usageBasis", "body", "durationMinutes"];
 const sections = [["details", "Details"], ["text", "Text"], ["questions", "Questions"], ["review", "Review & publish"]] as const;
 
 export function PassageEditor({ id }: { id: string }) {
@@ -52,7 +53,7 @@ function PassageForm({ passage }: { passage?: Passage }) {
 
   return <>
     <EditorHeading resource="passage" title={passage?.title} status={passage?.status} back={back}>
-      <div className="flex flex-wrap gap-2"><Pill tone="brand">Academic Reading · 20 minutes</Pill>{passage && <Pill>Version {passage.version}</Pill>}</div>
+      <div className="flex flex-wrap gap-2"><Pill tone="brand">Academic Reading</Pill>{passage && <><Pill>{passage.durationMinutes} minutes</Pill><Pill>Version {passage.version}</Pill></>}</div>
     </EditorHeading>
     <SectionLinks sections={passage ? sections : sections.slice(0, 2)} />
     {passage?.isReadOnly ? <>
@@ -65,12 +66,13 @@ function PassageForm({ passage }: { passage?: Passage }) {
       <div id="text" className="scroll-mt-20"><Preview title="Passage text" text={passage.body} /></div>
     </> : <form className="grid gap-4" onChange={() => { setDirty(true); setReviewed(false); }} onSubmit={(event) => {
       const data = formData(event);
-      if (!busy) save.mutate({ title: value(data, "title"), body: String(data.get("body") ?? ""), sourceNote: value(data, "sourceNote"), usageBasis: value(data, "usageBasis") });
+      if (!busy) save.mutate({ title: value(data, "title"), body: String(data.get("body") ?? ""), sourceNote: value(data, "sourceNote"), usageBasis: value(data, "usageBasis"), durationMinutes: Number(data.get("durationMinutes")) });
     }}>
       <Panel id="details" className="scroll-mt-20 space-y-4">
         <h2 className="text-xl font-semibold">Passage details</h2>
         <fieldset className="grid gap-4" disabled={busy}>
           <Field label="Title" name="title" error={save.error}>{(props) => <input {...props} defaultValue={passage?.title} required onInput={nonblank} />}</Field>
+          <Field label="Duration (minutes)" name="durationMinutes" error={save.error}>{(props) => <input {...props} type="number" min={1} max={2147483647} step={1} defaultValue={passage?.durationMinutes ?? 20} required />}</Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Source note" name="sourceNote" error={save.error}>{(props) => <input {...props} defaultValue={passage?.sourceNote ?? "BandUp team"} required onInput={nonblank} />}</Field>
             <Field label="Usage basis" name="usageBasis" error={save.error}>{(props) => <input {...props} defaultValue={passage?.usageBasis ?? "Original content"} required onInput={nonblank} />}</Field>
@@ -92,6 +94,7 @@ function PassageForm({ passage }: { passage?: Passage }) {
       </Panel>
     </form>}
     {passage && <>
+      <ContentPhoto path={path} photo={passage.photo} readOnly={passage.isReadOnly} />
       <section id="questions" className="grid scroll-mt-20 gap-3">
         <Panel className="flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="text-xl font-semibold">Questions</h2><p className="text-sm text-muted-foreground">{passage.questions.length} saved · {passage.questions.filter((item) => item.answerKey?.isVerified).length} verified</p></div>

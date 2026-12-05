@@ -93,7 +93,7 @@ export function ContentList({ kind, initialStatus = "" }: { kind: Kind; initialS
 }
 
 function itemSummary(item: Item) {
-  if ("questionCount" in item) return `${item.questionCount} questions · Academic Reading · Version ${item.version} · Updated ${dateLabel(item.updatedAt)}`;
+  if ("questionCount" in item) return `${item.questionCount} questions · ${item.durationMinutes} min · Version ${item.version} · Updated ${dateLabel(item.updatedAt)}`;
   if ("exampleCount" in item) return `${questionLabels[item.questionType]} · Order ${item.sortOrder} · ${item.exampleCount} examples${item.hasPractice ? " · Practice included" : ""}`;
-  return `Task ${item.taskNumber} · ${item.essayType} · ${item.minWords}–${item.maxWords} words · Updated ${dateLabel(item.updatedAt)}`;
+  return `Task ${item.taskNumber} · ${item.essayType} · ${item.minWords}–${item.maxWords} words · ${item.durationMinutes} min · Updated ${dateLabel(item.updatedAt)}`;
 }

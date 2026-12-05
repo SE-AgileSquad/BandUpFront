@@ -27,4 +27,5 @@ export const DASHBOARD_ROUTES = {
   ASSISTANT: "/dashboard/assistant",
   SEARCH: "/dashboard/search",
   HISTORY: "/dashboard/history",
+  BILLING: "/dashboard/billing",
 } as const;

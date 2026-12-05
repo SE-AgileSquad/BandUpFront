@@ -2,7 +2,9 @@
 
 import { useId } from "react";
 import { Coins } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { DASHBOARD_ROUTES } from "@/constants/routes";
 import { EDITOR_COPY } from "../constants/editor";
 import { EssayTextarea } from "./essay-textarea";
 import { Notice } from "./notice";
@@ -53,6 +55,7 @@ export function EditorCard({
             {noCredits && (
                 <Notice tone="danger" title={EDITOR_COPY.noCredits.title}>
                     {EDITOR_COPY.noCredits.body}
+                    {" "}<Link href={DASHBOARD_ROUTES.BILLING} className="font-semibold text-accent-foreground underline underline-offset-4">Open Billing</Link>
                 </Notice>
             )}
 

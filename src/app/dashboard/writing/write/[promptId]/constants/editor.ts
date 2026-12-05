@@ -43,7 +43,7 @@ export const EDITOR_COPY = {
     },
     noCredits: {
         title: "You’re out of Writing credits",
-        body: "Submission is disabled. An admin can add more credits to your account. Your draft is saved.",
+        body: "Your draft is saved. You need one credit to submit it.",
     },
     confirm: {
         title: "Submit for Writing feedback?",

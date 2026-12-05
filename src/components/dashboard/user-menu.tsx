@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronsUpDown, LogOut } from "lucide-react";
+import { ChevronsUpDown, CreditCard, LogOut } from "lucide-react";
+import Link from "next/link";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -10,6 +11,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DASHBOARD_COPY } from "@/constants/dashboard-nav";
+import { DASHBOARD_ROUTES } from "@/constants/routes";
 import { useAuth } from "@/hooks/use-auth";
 import { useLogout } from "@/hooks/use-logout";
 import { cn } from "@/lib/utils";
@@ -91,6 +93,9 @@ export function UserMenu({
                     {fullName}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                    <Link href={DASHBOARD_ROUTES.BILLING}><CreditCard aria-hidden />Billing</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem
                     disabled={logout.isPending}
                     onSelect={() => logout.mutate()}

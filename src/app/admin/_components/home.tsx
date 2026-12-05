@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, FileText, GraduationCap, Network, PenLine, Plus, Users } from "lucide-react";
+import { Activity, ArrowRight, BookOpen, FileText, GraduationCap, Languages, Layers, Network, PenLine, Plus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { canAccessAdmin, roleLabel } from "@/lib/admin-access";
@@ -9,6 +9,8 @@ import { useAdminQuery } from "../_lib/api";
 import type { Dashboard } from "../_lib/contracts";
 import { AdminArt } from "./admin-art";
 import { Heading, Panel, Pending, Pill, QueryError } from "./ui";
+import { ActivityLink, RecentContent } from "./activity";
+import { ContentMetrics } from "./monitoring";
 
 const stats = [
   { key: "publishedPassages", label: "Published passages", Icon: BookOpen, href: "/admin/passages?status=Published" },
@@ -50,6 +52,13 @@ export function AdminHome() {
         <Button asChild className="h-11 rounded-xl bg-[#6341e8]"><Link href="/admin/passages?status=Draft">Review draft passages<ArrowRight aria-hidden /></Link></Button>
       </div>
     </Panel>
+    <div className="grid items-start gap-4 xl:grid-cols-2">
+      <ContentMetrics />
+      <Panel className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-semibold">Recent activity</h2><ActivityLink /></div>
+        <RecentContent limit={4} />
+      </Panel>
+    </div>
     <Panel className="space-y-4">
       <h2 className="text-xl font-semibold">Quick actions</h2>
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
@@ -57,6 +66,9 @@ export function AdminHome() {
         <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/lessons/new"><Plus aria-hidden />New lesson</Link></Button>
         <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/prompts"><PenLine aria-hidden />Writing Prompts</Link></Button>
         <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/mapping"><Network aria-hidden />Lesson mapping</Link></Button>
+        <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/vocabulary"><Layers aria-hidden />Vocabulary</Link></Button>
+        <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/paraphrase"><Languages aria-hidden />Paraphrase exercises</Link></Button>
+        <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/monitoring"><Activity aria-hidden />System monitoring</Link></Button>
         {canManageUsers && <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/users"><Users aria-hidden />Manage users</Link></Button>}
       </div>
     </Panel>

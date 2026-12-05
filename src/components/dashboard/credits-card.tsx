@@ -1,16 +1,22 @@
 "use client";
 
 import { DASHBOARD_COPY } from "@/constants/dashboard-nav";
+import { DASHBOARD_ROUTES } from "@/constants/routes";
 import { useWritingCredits } from "@/hooks/use-writing-credits";
+import { useBillingQuery } from "@/lib/billing";
 import { Coins } from "lucide-react";
+import Link from "next/link";
 
 const { credits } = DASHBOARD_COPY;
 
 export function CreditsCard() {
-    const { data, isPending, isError } = useWritingCredits();
+    const account = useWritingCredits();
+    const balance = useBillingQuery<{ balance: number }>("credits");
+    const data = balance.dataUpdatedAt >= account.dataUpdatedAt ? balance.data?.balance ?? account.data : account.data;
+    const isPending = account.isPending && data == null;
 
     return (
-        <div
+        <Link href={DASHBOARD_ROUTES.BILLING}
             aria-busy={isPending}
             className="group relative flex flex-col gap-2 overflow-hidden rounded-btn border border-border bg-linear-to-br from-primary-soft to-card/60 p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.5)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/20 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]"
         >
@@ -30,7 +36,7 @@ export function CreditsCard() {
                     <div className="h-4 w-28 animate-pulse rounded-pill bg-card" />
                     <div className="h-2 w-full animate-pulse rounded-pill bg-card" />
                 </div>
-            ) : isError || data === null || data === undefined ? (
+            ) : data === null || data === undefined ? (
                 <p className="relative text-[16px] leading-[24px] font-bold text-muted-foreground">
                     {credits.unavailable}
                 </p>
@@ -43,6 +49,6 @@ export function CreditsCard() {
                     {credits.none}
                 </p>
             )}
-        </div>
+        </Link>
     );
 }
