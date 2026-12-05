@@ -1,30 +1,9 @@
 import { Fragment, useId } from "react";
 import type { ReviewPassage } from "@/app/dashboard/reading/_shared/types";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { REVIEW_COPY } from "../constants/review";
 import { buildSegments } from "../lib/segments";
 import type { ReviewQuestionModel } from "../types";
-
-function WordCardsButton() {
-    const noteId = useId();
-    return (
-        <>
-            <Button
-                type="button"
-                variant="brand-outline"
-                disabled
-                aria-describedby={noteId}
-                className="h-10 px-4 text-[14px]"
-            >
-                {REVIEW_COPY.wordCards}
-            </Button>
-            <span id={noteId} className="sr-only">
-                {REVIEW_COPY.wordCardsUnavailable}
-            </span>
-        </>
-    );
-}
 
 function PassagePanel({
     passage,
@@ -54,7 +33,6 @@ function PassagePanel({
                         {passage.title}
                     </h2>
                 </div>
-                <WordCardsButton />
             </div>
 
             {passage.paragraphs.map((paragraph) => {
