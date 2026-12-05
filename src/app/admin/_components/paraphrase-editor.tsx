@@ -45,7 +45,7 @@ function ExerciseForm({ exercise }: { exercise?: ParaphraseExercise }) {
   useUnsavedChanges(dirty);
 
   return <>
-    <Heading title={exercise ? "Paraphrase exercise" : "New paraphrase exercise"} back={back}
+    <Heading title={exercise ? "Paraphrase exercise" : "New paraphrase exercise"} back={back} art="paraphrase"
       action={exercise && <Pill tone={exercise.isTrainerEligible ? "success" : "neutral"}>{exercise.trainerWithdrawnAt ? "Withdrawn" : exercise.status}</Pill>} />
     {approved ? <Panel className="space-y-4">
       {fields.map(([name, label]) => <div key={name}><h2 className="text-sm font-semibold">{label}</h2>

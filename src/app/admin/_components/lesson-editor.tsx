@@ -13,7 +13,7 @@ import { EditorFeedback, EditorHeading, EditorLoading, Preview, SaveButton } fro
 import { ContentPhoto } from "./content-photo";
 
 const back = { href: "/admin/lessons", label: "Lessons" };
-const resources = ["lessons", "lesson-mappings", "dashboard"];
+const resources = ["lessons", "dashboard"];
 const lessonFields = ["title", "body", "questionType", "sortOrder"];
 const exampleFields = ["evidenceSentence", "paraphrase", "sortOrder"];
 type Example = Lesson["examples"][number];

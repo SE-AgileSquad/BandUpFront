@@ -15,7 +15,7 @@ export default function ParaphrasePage() {
   const [status, setStatus] = useState("");
   const query = useAdminQuery<Page<ParaphraseExercise>>("paraphrase-exercises", { page, pageSize: 10, status: status || undefined });
   return <>
-    <Heading title="Paraphrase exercises" description="Write and review exercises for the Paraphrase Trainer." action={<Button asChild><Link href="/admin/paraphrase/new"><Plus aria-hidden />New exercise</Link></Button>} />
+    <Heading title="Paraphrase exercises" description="Write and review exercises for the Paraphrase Trainer." art="paraphrase" action={<Button asChild><Link href="/admin/paraphrase/new"><Plus aria-hidden />New exercise</Link></Button>} />
     <Filters label="Exercise status" choices={filters} value={status} onChange={(value) => { setStatus(value); setPage(1); }} />
     {query.isPending ? <Pending label="Loading exercises…" /> : query.isError ?
       <QueryError error={query.error} retry={() => void query.refetch()} /> : <>

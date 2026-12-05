@@ -1,16 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { WordDialog } from "../_components/word-dialog";
 import { SearchField, useListSearch } from "../_components/content-list";
-import { EditorFeedback, SaveButton } from "../_components/editor-ui";
-import { Confirm, dateLabel, Empty, Field, formData, Heading, nonblank, Pagination, Panel, Pending, Pill, QueryError, value } from "../_components/ui";
+import { Confirm, dateLabel, Empty, Heading, Pagination, Panel, Pending, Pill, QueryError } from "../_components/ui";
 import { useAdminAction, useAdminQuery, writeAdmin } from "../_lib/api";
-import type { Page, VocabularyInput, VocabularyWord } from "../_lib/contracts";
-
-const fields = [["word", "Word or phrase"], ["paraphrase", "Paraphrase"], ["contextSentence", "Context sentence"]] as const;
+import type { Page, VocabularyWord } from "../_lib/contracts";
 
 export default function VocabularyPage() {
   const { input, search, setInput } = useListSearch();
@@ -19,7 +14,7 @@ export default function VocabularyPage() {
   const page = position.search === search ? position.page : 1;
   const query = useAdminQuery<Page<VocabularyWord>>("vocabulary", { page, pageSize: 10, search: search || undefined, includeInactive });
   return <>
-    <Heading title="Vocabulary" description="Manage the shared words and paraphrases available to Reading questions." action={<WordDialog />} />
+    <Heading title="Vocabulary" description="Manage the shared words and paraphrases available to Reading questions." action={<WordDialog />} art="vocabulary" />
     <Panel className="grid gap-3">
       <SearchField label="Search vocabulary" placeholder="Search by word…" value={input} onChange={(next) => {
         setInput(next); setPosition({ page: 1, search });
@@ -52,35 +47,4 @@ function WordCard({ word }: { word: VocabularyWord }) {
         disabled={remove.isPending} destructive action={() => remove.mutateAsync()} />
     </div>
   </Panel>;
-}
-
-function WordDialog({ id }: { id?: string }) {
-  const [open, setOpen] = useState(false);
-  const query = useAdminQuery<VocabularyWord>(`vocabulary/${id}`, undefined, open && Boolean(id));
-  const save = useAdminAction((input: VocabularyInput) => writeAdmin(id ? "put" : "post", id ? `vocabulary/${id}` : "vocabulary", input),
-    ["vocabulary"], id ? "Word updated." : "Word created.", () => setOpen(false));
-  return <Dialog open={open} onOpenChange={(next) => {
-    if (save.isPending) return;
-    if (next) save.reset();
-    setOpen(next);
-  }}>
-    <DialogTrigger asChild><Button type="button" variant={id ? "outline" : "default"}>{!id && <Plus aria-hidden />}{id ? "Edit word" : "Add word"}</Button></DialogTrigger>
-    <DialogContent showCloseButton={!save.isPending} className="max-h-[90dvh] overflow-auto rounded-card">
-      <DialogHeader><DialogTitle>{id ? "Edit vocabulary" : "Add vocabulary"}</DialogTitle><DialogDescription>Save a word, its paraphrase and an example sentence.</DialogDescription></DialogHeader>
-      {id && !query.data ? query.isError ? <QueryError error={query.error} retry={() => void query.refetch()} /> : <Pending label="Loading word…" /> :
-        <form className="grid gap-4" onSubmit={(event) => {
-          const data = formData(event);
-          if (!save.isPending) save.mutate({ word: value(data, "word"), paraphrase: value(data, "paraphrase"), contextSentence: value(data, "contextSentence") });
-        }}>
-          <fieldset disabled={save.isPending} className="grid gap-3">
-            {fields.map(([name, label]) => <Field key={name} name={name} label={label} error={save.error}>{(props) =>
-              name === "contextSentence" ? <textarea {...props} defaultValue={query.data?.[name]} rows={3} required onInput={nonblank} /> :
-                <input {...props} defaultValue={query.data?.[name]} required onInput={nonblank} />}</Field>)}
-          </fieldset>
-          <EditorFeedback error={save.error} fields={fields.map(([name]) => name)} />
-          <DialogFooter><Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={save.isPending}>Cancel</Button>
-            <SaveButton pending={save.isPending}>Save word</SaveButton></DialogFooter>
-        </form>}
-    </DialogContent>
-  </Dialog>;
 }
