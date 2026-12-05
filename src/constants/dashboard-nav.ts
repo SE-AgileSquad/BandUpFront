@@ -4,6 +4,7 @@ import {
     BookOpenCheck,
     BookOpen,
     CircleX,
+    CreditCard,
     GraduationCap,
     History,
     House,
@@ -32,6 +33,7 @@ export const DASHBOARD_PAGE_TITLES = {
     assistant: "Assistant",
     search: "Search",
     history: "Test history",
+    billing: "Billing",
 } as const;
 
 const T = DASHBOARD_PAGE_TITLES;
@@ -47,6 +49,7 @@ export const SIDEBAR_ITEMS: NavItem[] = [
     { label: T.writing, href: R.WRITING, icon: PenLine },
     { label: T.assistant, href: R.ASSISTANT, icon: Bot },
     { label: T.search, href: R.SEARCH, icon: Search },
+    { label: T.billing, href: R.BILLING, icon: CreditCard },
 ];
 
 export const PRACTICE_ITEMS: NavItem[] = [
@@ -73,9 +76,9 @@ export const DASHBOARD_COPY = {
     practiceNavLabel: "Practice",
     loading: "Loading",
     credits: {
-        title: "Writing credits",
+        title: "Credit balance",
         unavailable: "Credits unavailable",
-        none: "No free checks left",
+        none: "0 credits left",
         remaining: (count: number) =>
             count === 1 ? "1 Credit left" : `${count} Credits left`,
     },

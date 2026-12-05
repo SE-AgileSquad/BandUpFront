@@ -8,8 +8,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useAdminAction, useAdminQuery, writeAdmin } from "../_lib/api";
 import { isResourceId, questionLabels, questionTypes, type ExampleInput, type Lesson, type LessonInput, type QuestionType } from "../_lib/contracts";
 import { useUnsavedChanges } from "../_lib/use-unsaved";
-import { Confirm, Empty, Field, formData, intRange, nonblank, Panel, ReadinessNotice, SectionLinks, value } from "./ui";
+import { Confirm, Empty, Field, formData, intRange, nonblank, Panel, Pending, QueryError, ReadinessNotice, SectionLinks, value } from "./ui";
 import { EditorFeedback, EditorHeading, EditorLoading, Preview, SaveButton } from "./editor-ui";
+import { ContentPhoto } from "./content-photo";
 
 const back = { href: "/admin/lessons", label: "Lessons" };
 const resources = ["lessons", "lesson-mappings", "dashboard"];
@@ -76,6 +77,7 @@ function LessonForm({ lesson }: { lesson?: Lesson }) {
       </form>}
     </Panel>
     {lesson && <>
+      <ContentPhoto path={path} photo={lesson.photo} readOnly={lesson.isReadOnly} />
       <LessonExamples lesson={lesson} disabled={busy} />
       <div id="review" className="grid scroll-mt-20 gap-4">
         <Preview title="Saved lesson preview" text={lesson.body} />
@@ -99,10 +101,12 @@ function LessonForm({ lesson }: { lesson?: Lesson }) {
 
 function LessonExamples({ lesson, disabled }: { lesson: Lesson; disabled: boolean }) {
   const path = `lessons/${lesson.id}/examples`;
+  const query = useAdminQuery<Example[]>(path);
+  const examples = query.data ?? lesson.examples;
   const reorder = useAdminAction((exampleIds: string[]) => writeAdmin("put", `${path}/order`, { exampleIds }), resources, "Example order saved.");
 
   function move(index: number, offset: number) {
-    const ids = lesson.examples.map((example) => example.id);
+    const ids = examples.map((example) => example.id);
     const next = index + offset;
     [ids[index], ids[next]] = [ids[next], ids[index]];
     reorder.mutate(ids);
@@ -111,19 +115,20 @@ function LessonExamples({ lesson, disabled }: { lesson: Lesson; disabled: boolea
   return <section id="examples" className="grid scroll-mt-20 gap-3">
     <Panel className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="text-xl font-semibold">Examples</h2><p className="text-sm text-muted-foreground">{lesson.exampleCount} saved · {lesson.hasPractice ? "Practice included" : "Add at least one example to publish"}</p></div>
-      {!lesson.isReadOnly && <ExampleDialog path={path} nextOrder={Math.min(intRange.max, (lesson.examples.at(-1)?.sortOrder ?? 0) + 1)} disabled={disabled || reorder.isPending} />}
+      {!lesson.isReadOnly && <ExampleDialog path={path} nextOrder={Math.min(intRange.max, (examples.at(-1)?.sortOrder ?? 0) + 1)} disabled={disabled || reorder.isPending} />}
     </Panel>
-    {!lesson.examples.length && <Empty title="No examples yet" description="Add an evidence sentence and its paraphrase." />}
-    {lesson.examples.map((example, index) => <ExampleCard key={example.id} {...{ example, index, lesson, path, move }} disabled={disabled || reorder.isPending} />)}
+    {query.isError && <QueryError error={query.error} retry={() => void query.refetch()} />}
+    {!examples.length && <Empty title="No examples yet" description="Add an evidence sentence and its paraphrase." />}
+    {examples.map((example, index) => <ExampleCard key={example.id} {...{ example, index, lesson, path, move }} count={examples.length} disabled={disabled || reorder.isPending} />)}
     <EditorFeedback error={reorder.error} />
   </section>;
 }
 
-function ExampleCard({ example, lesson, index, path, move, disabled }: {
-  example: Example; lesson: Lesson; index: number; path: string; move: (index: number, offset: number) => void; disabled: boolean;
+function ExampleCard({ example, lesson, index, count, path, move, disabled }: {
+  example: Example; lesson: Lesson; index: number; count: number; path: string; move: (index: number, offset: number) => void; disabled: boolean;
 }) {
   const remove = useAdminAction(() => writeAdmin("delete", `${path}/${example.id}`), resources, "Example deleted.");
-  const protectedExample = lesson.status === "Published" && lesson.examples.length === 1;
+  const protectedExample = lesson.status === "Published" && count === 1;
   return <Panel className="space-y-3">
     <h3 className="font-semibold">Example {index + 1}</h3>
     <dl className="grid gap-3 text-sm sm:grid-cols-2">
@@ -133,7 +138,7 @@ function ExampleCard({ example, lesson, index, path, move, disabled }: {
     {!lesson.isReadOnly && <div className="flex flex-wrap gap-2">
       <ExampleDialog path={path} example={example} disabled={disabled || remove.isPending} />
       <Button type="button" variant="outline" size="icon" aria-label={`Move example ${index + 1} up`} disabled={disabled || index === 0} onClick={() => move(index, -1)}><ArrowUp aria-hidden /></Button>
-      <Button type="button" variant="outline" size="icon" aria-label={`Move example ${index + 1} down`} disabled={disabled || index === lesson.examples.length - 1} onClick={() => move(index, 1)}><ArrowDown aria-hidden /></Button>
+      <Button type="button" variant="outline" size="icon" aria-label={`Move example ${index + 1} down`} disabled={disabled || index === count - 1} onClick={() => move(index, 1)}><ArrowDown aria-hidden /></Button>
       {!protectedExample && <Confirm label="Delete example" title="Delete this example?" description="This removes both the evidence sentence and paraphrase."
         action={() => remove.mutateAsync()} disabled={disabled || remove.isPending} destructive />}
     </div>}
@@ -143,6 +148,8 @@ function ExampleCard({ example, lesson, index, path, move, disabled }: {
 
 function ExampleDialog({ path, example, disabled, nextOrder = 1 }: { path: string; example?: Example; nextOrder?: number; disabled: boolean }) {
   const [open, setOpen] = useState(false);
+  const query = useAdminQuery<Example>(`${path}/${example?.id}`, undefined, open && Boolean(example));
+  const details = query.data;
   const save = useAdminAction(
     (input: ExampleInput) => example ? writeAdmin("put", `${path}/${example.id}`, input) : writeAdmin("post", path, input),
     resources, "Example saved.", () => setOpen(false),
@@ -151,21 +158,22 @@ function ExampleDialog({ path, example, disabled, nextOrder = 1 }: { path: strin
     <DialogTrigger asChild><Button type="button" variant="outline" disabled={disabled}>{!example && <Plus aria-hidden />}{example ? "Edit example" : "Add example"}</Button></DialogTrigger>
     <DialogContent showCloseButton={!save.isPending} className="max-h-[90dvh] overflow-auto rounded-card">
       <DialogHeader><DialogTitle>{example ? "Edit example" : "Add example"}</DialogTitle><DialogDescription>Provide an evidence sentence and its paraphrase.</DialogDescription></DialogHeader>
-      <form className="space-y-4" onSubmit={(event) => {
+      {example && !details ? query.isError ? <QueryError error={query.error} retry={() => void query.refetch()} /> :
+        <Pending label="Loading example…" /> : <form className="space-y-4" onSubmit={(event) => {
         const data = formData(event);
         if (!save.isPending) save.mutate({ evidenceSentence: value(data, "evidenceSentence"), paraphrase: value(data, "paraphrase"), sortOrder: Number(data.get("sortOrder")) });
       }}>
         <fieldset className="grid gap-4" disabled={save.isPending}>
-          <Field label="Evidence sentence" name="evidenceSentence" error={save.error}>{(props) => <textarea {...props} rows={3} defaultValue={example?.evidenceSentence} required onInput={nonblank} />}</Field>
-          <Field label="Paraphrase" name="paraphrase" error={save.error}>{(props) => <textarea {...props} rows={3} defaultValue={example?.paraphrase} required onInput={nonblank} />}</Field>
-          <Field label="Sort order" name="sortOrder" error={save.error}>{(props) => <input {...props} type="number" {...intRange} defaultValue={example?.sortOrder ?? nextOrder} required />}</Field>
+          <Field label="Evidence sentence" name="evidenceSentence" error={save.error}>{(props) => <textarea {...props} rows={3} defaultValue={details?.evidenceSentence} required onInput={nonblank} />}</Field>
+          <Field label="Paraphrase" name="paraphrase" error={save.error}>{(props) => <textarea {...props} rows={3} defaultValue={details?.paraphrase} required onInput={nonblank} />}</Field>
+          <Field label="Sort order" name="sortOrder" error={save.error}>{(props) => <input {...props} type="number" {...intRange} defaultValue={details?.sortOrder ?? nextOrder} required />}</Field>
         </fieldset>
         <EditorFeedback error={save.error} fields={exampleFields} />
         <DialogFooter>
           <Button type="button" variant="outline" disabled={save.isPending} onClick={() => setOpen(false)}>Cancel</Button>
           <SaveButton pending={save.isPending}>Save example</SaveButton>
         </DialogFooter>
-      </form>
+      </form>}
     </DialogContent>
   </Dialog>;
 }

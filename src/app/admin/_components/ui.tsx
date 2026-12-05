@@ -66,7 +66,7 @@ export function ErrorNotice({ error, omitFields = [] }: { error: unknown; omitFi
 }
 
 export function QueryError({ error, retry }: { error: unknown; retry: () => void }) {
-  return <Panel className="space-y-3"><ErrorNotice error={error} /><Button variant="outline" onClick={retry}>Try again</Button></Panel>;
+  return <Panel className="space-y-3"><ErrorNotice error={error} /><Button type="button" variant="outline" onClick={retry}>Try again</Button></Panel>;
 }
 
 export function Field({ label, name, error, hint, children }: {
@@ -108,8 +108,8 @@ export function Pagination({ result, setPage }: { result: Page<unknown>; setPage
       {items.length ? `${(page - 1) * pageSize + 1}–${(page - 1) * pageSize + items.length} of ${totalCount}` : `${totalCount} results`} · Page {Math.min(page, pages)} of {pages}
     </p>
     <div className="flex flex-wrap gap-2">
-      <Button variant="outline" disabled={page <= 1} onClick={() => setPage(Math.min(page - 1, pages))}><ChevronLeft aria-hidden />Previous</Button>
-      <Button variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next<ChevronRight aria-hidden /></Button>
+      <Button type="button" variant="outline" disabled={page <= 1} onClick={() => setPage(Math.min(page - 1, pages))}><ChevronLeft aria-hidden />Previous</Button>
+      <Button type="button" variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next<ChevronRight aria-hidden /></Button>
     </div>
   </nav>;
 }

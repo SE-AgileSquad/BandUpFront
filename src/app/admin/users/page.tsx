@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useAuth } from "@/hooks/use-auth";
 import { adminRoles, roleLabel, type UserRole } from "@/lib/admin-access";
 import { SearchField, useListSearch } from "../_components/content-list";
+import { AccountCredits } from "../_components/account-credits";
 import { Confirm, dateLabel, Empty, ErrorNotice, Field, Filters, formData, Heading, nonblank, Pagination, Panel, Pending, Pill, QueryError, value } from "../_components/ui";
 import { useAdminAction, useAdminQuery, writeAdmin } from "../_lib/api";
 import type { AdminUser, Page } from "../_lib/contracts";
@@ -54,7 +55,6 @@ export default function UsersPage() {
         ) : <Empty title={accountState === "active" ? "No active accounts found" : "No deactivated accounts found"} description="Try another search or filter." />}
         <Pagination result={query.data} setPage={goToPage} />
       </>}
-    <p className="text-sm text-muted-foreground">Credit balances are view-only. Manual adjustments are unavailable.</p>
   </>;
 }
 
@@ -69,12 +69,14 @@ function AccountRow({ account, isSelf }: { account: AdminUser; isSelf: boolean }
     <AccountCell label="Credits">{account.creditBalance ?? "No balance"}</AccountCell>
     <AccountCell label="Joined">{dateLabel(account.createdAt)}</AccountCell>
     <td className="col-span-2 lg:px-2 lg:py-4">
-      {isSelf ? <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck aria-hidden className="size-4" /> Your account is protected</span> :
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <AccountCredits account={account} />
+        {isSelf ? <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck aria-hidden className="size-4" /> Your account is protected</span> : <>
           <AccountDialog account={account} />
           {account.isActive && <Confirm label="Deactivate" title="Deactivate this account?" description={`${account.displayName} will lose access and be signed out. Their account history is retained.`}
             action={() => deactivate.mutateAsync()} disabled={deactivate.isPending} destructive />}
-        </div>}
+        </>}
+      </div>
     </td>
   </tr>;
 }

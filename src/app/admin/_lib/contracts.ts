@@ -12,7 +12,8 @@ export const questionLabels: Record<QuestionType, string> = {
 export type Page<T> = { items: T[]; page: number; pageSize: number; totalCount: number };
 export type Readiness = { isReady: boolean; errors: Record<string, string[]> };
 export const isResourceId = (id: string) => /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id);
-type Content = { id: string; title: string; status: Status };
+export type AdminPhoto = { id: string; url: string; contentType: string; sizeBytes: number };
+type Content = { id: string; title: string; status: Status; photo?: AdminPhoto | null };
 
 export type Dashboard = {
   publishedPassages: number;
@@ -31,12 +32,13 @@ export type AdminUser = {
   creditBalance: number | null;
 };
 
-export type PassageInput = { title: string; body: string; sourceNote: string; usageBasis: string };
+export type PassageInput = { title: string; body: string; sourceNote: string; usageBasis: string; durationMinutes: number };
 export type PassageSummary = Content & {
   version: number;
   publishedAt: string | null;
   updatedAt: string | null;
   questionCount: number;
+  durationMinutes: number;
 };
 export type Question = {
   id: string;
@@ -47,10 +49,12 @@ export type Question = {
   evidenceSentence: string | null;
   misleadingSentence: string | null;
   unspecifiedPart: string | null;
+  vocabularyIds: string[];
   answerKey: {
     correctAnswer: string;
     acceptedVariants: string[];
     verifiedAt: string | null;
+    verifiedBy?: string | null;
     isVerified: boolean;
   } | null;
 };
@@ -81,8 +85,24 @@ export type Mapping = {
   selectedLesson: Content | null;
   isEnabled: boolean;
   options: { id: string; title: string }[];
+  supportedErrorPatterns: string[];
+  patternMappings: { errorPattern: string; selectedLesson: Content | null; isEnabled: boolean }[];
 };
 
-export type PromptInput = { title: string; taskText: string; essayType: string; minWords: number; maxWords: number };
+export type PromptInput = { title: string; taskText: string; essayType: string; minWords: number; maxWords: number; durationMinutes: number };
 export type PromptSummary = Content & Omit<PromptInput, "taskText"> & { taskNumber: number; updatedAt: string };
 export type Prompt = PromptSummary & PromptInput & { isReadOnly: boolean; publishedAt: string | null };
+
+export type VocabularyInput = { word: string; paraphrase: string; contextSentence: string };
+export type VocabularyWord = VocabularyInput & { id: string; isActive: boolean; createdAt: string; updatedAt: string };
+
+export type ParaphraseInput = {
+  sourceSentence: string; equivalentSentence: string; distractorOne: string; distractorTwo: string;
+  exerciseExplanation: string; questionId: string | null; lessonId: string | null;
+};
+export type ParaphraseExercise = Omit<ParaphraseInput, "distractorOne" | "distractorTwo" | "exerciseExplanation"> & {
+  id: string; status: "Draft" | "Approved"; isTrainerEligible: boolean;
+  distractorOne: string | null; distractorTwo: string | null; exerciseExplanation: string | null;
+  createdBy: string; trainerApprovedBy: string | null; trainerApprovedAt: string | null;
+  trainerWithdrawnBy: string | null; trainerWithdrawnAt: string | null;
+};

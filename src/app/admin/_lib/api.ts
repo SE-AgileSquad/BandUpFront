@@ -3,24 +3,28 @@ import { toast } from "sonner";
 import { api } from "@/lib/axios";
 import { authKeys } from "@/lib/auth-api";
 import { ApiError } from "@/types/api";
+import type { AuthUser } from "@/types/auth";
 
 type Params = Record<string, string | number | boolean | undefined>;
+export type AdminActionEntry = { id: string; createdAt: string; message: string };
+export const activityKey = (userId?: string) => ["admin-session-activity", userId] as const;
 
 export function adminQueryKey(path: string, params?: Params) {
   return ["admin", path, params] as const;
 }
 
-export function useAdminQuery<T>(path: string, params?: Params, enabled = true) {
+export function useAdminQuery<T>(path: string, params?: Params, enabled = true, options?: { staleTime?: number }) {
   return useQuery({
     queryKey: adminQueryKey(path, params),
     queryFn: async ({ signal }) => (await api.get<T>(`/api/admin/${path}`, { params, signal })).data,
     enabled,
     retry: false,
+    ...options,
   });
 }
 
 export async function writeAdmin<T = void>(method: "post" | "put" | "patch" | "delete", path: string, data: object = {}) {
-  return (await api.request<T>({ method, url: `/api/admin/${path}`, data })).data;
+  return (await api.request<T>({ method, url: `/api/admin/${path}`, data, timeout: 20000 })).data;
 }
 
 export function useAdminAction<T, Input>(
@@ -30,9 +34,15 @@ export function useAdminAction<T, Input>(
   complete?: (result: T) => void,
 ) {
   const client = useQueryClient();
+  const actor = client.getQueryData<AuthUser | null>(authKeys.me)?.id;
   return useMutation({
     mutationFn: action,
     onSuccess: async (result) => {
+      if (actor && success && client.getQueryData<AuthUser | null>(authKeys.me)?.id === actor) {
+        const entry = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), message: success };
+        client.setQueryDefaults(activityKey(actor), { gcTime: Infinity });
+        client.setQueryData<AdminActionEntry[]>(activityKey(actor), (entries = []) => [entry, ...entries].slice(0, 40));
+      }
       await client.invalidateQueries({
         predicate: ({ queryKey: [scope, key] }) =>
           scope === "admin" && typeof key === "string" &&

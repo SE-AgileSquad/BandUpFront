@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, BookOpen, FileText, House, Menu, Network, PenLine, Shield, Users } from "lucide-react";
+import { Activity, ArrowLeft, BookOpen, FileText, History, House, Languages, Layers, Menu, Network, PenLine, Shield, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
+import { Toaster } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { authKeys, fetchMe } from "@/lib/auth-api";
 import { canAccessAdmin, roleLabel } from "@/lib/admin-access";
@@ -18,12 +20,20 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { Pending, QueryError, Panel } from "./ui";
 
 const navigation = [
-  { href: "/admin", label: "Home", Icon: House },
-  { href: "/admin/passages", label: "Passages", Icon: BookOpen },
-  { href: "/admin/lessons", label: "Lessons", Icon: FileText },
-  { href: "/admin/prompts", label: "Writing Prompts", Icon: PenLine },
-  { href: "/admin/mapping", label: "Lesson mapping", Icon: Network },
-  { href: "/admin/users", label: "Users", Icon: Users },
+  { title: "Workspace", items: [
+    { href: "/admin", label: "Home", Icon: House },
+    { href: "/admin/activity", label: "Activity", Icon: History },
+    { href: "/admin/monitoring", label: "Monitoring", Icon: Activity },
+  ] },
+  { title: "Reading", items: [
+    { href: "/admin/passages", label: "Passages", Icon: BookOpen },
+    { href: "/admin/lessons", label: "Lessons", Icon: FileText },
+    { href: "/admin/mapping", label: "Lesson mapping", Icon: Network },
+    { href: "/admin/vocabulary", label: "Vocabulary", Icon: Layers },
+    { href: "/admin/paraphrase", label: "Paraphrase exercises", Icon: Languages },
+  ] },
+  { title: "Writing", items: [{ href: "/admin/prompts", label: "Writing Prompts", Icon: PenLine }] },
+  { title: "Accounts", items: [{ href: "/admin/users", label: "Users", Icon: Users }], superAdmin: true },
 ];
 
 export function AdminGate({ children }: { children: React.ReactNode }) {
@@ -64,22 +74,24 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
 function AdminNavigation({ role, close }: { role?: string; close?: () => void }) {
   const pathname = usePathname().replace(/\/$/, "");
   return (
-    <nav aria-label="Admin navigation" className="grid gap-1">
-      {navigation.filter(({ href }) => href !== "/admin/users" || canAccessAdmin(role, true)).map(({ href, label, Icon }) => {
-        const active = href === pathname || (href !== "/admin" && pathname.startsWith(`${href}/`));
-        return (
-          <Link key={href} href={href} onClick={close} aria-current={active ? "page" : undefined}
-            className={cn("flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring", active ? "bg-primary-soft text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-            <Icon className="size-4" aria-hidden />{label}
-          </Link>
-        );
-      })}
+    <nav aria-label="Admin navigation" className="grid gap-4">
+      {navigation.filter((group) => !group.superAdmin || canAccessAdmin(role, true)).map(({ title, items }) => <section key={title} aria-label={title} className="grid gap-0.5">
+        <h2 className="px-3 pb-1 text-xs font-semibold text-muted-foreground">{title}</h2>
+        {items.map(({ href, label, Icon }) => {
+          const active = href === pathname || (href !== "/admin" && pathname.startsWith(`${href}/`));
+          return <Link key={href} href={href} onClick={close} aria-current={active ? "page" : undefined}
+            className={cn("flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring", active ? "bg-primary-soft text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+            <Icon className="size-4 shrink-0" aria-hidden />{label}
+          </Link>;
+        })}
+      </section>)}
     </nav>
   );
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
+  const { resolvedTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const back = <Button asChild variant="ghost" className="justify-start text-muted-foreground"><Link href={ROUTES.DASHBOARD}><ArrowLeft aria-hidden /> Back to dashboard</Link></Button>;
   return (
@@ -102,7 +114,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <ThemeToggle />
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild><Button variant="outline" size="icon" aria-label="Open admin navigation"><Menu aria-hidden /></Button></SheetTrigger>
-            <SheetContent className="gap-4 bg-card p-5">
+            <SheetContent className="gap-4 overflow-y-auto bg-card p-5">
               <SheetHeader className="p-0"><SheetTitle>Admin workspace</SheetTitle><SheetDescription>{user && `${user.displayName} · ${roleLabel(user.role)}`}</SheetDescription></SheetHeader>
               <AdminNavigation role={user?.role} close={() => setOpen(false)} />
               {back}
@@ -112,6 +124,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main id="admin-main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-7xl space-y-6 px-4 py-6 sm:px-7 lg:px-10 lg:py-10">{children}</main>
+      <Toaster theme={resolvedTheme === "dark" ? "dark" : "light"} position="bottom-right" richColors />
     </div>
   );
 }
