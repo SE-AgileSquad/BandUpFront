@@ -17,7 +17,18 @@ export type DashboardActionKind =
   | "StartReading"
   | "ResumeReading"
   | "ReviewReadingResult"
-  | "ReviewVocabulary";
+  | "ReviewVocabulary"
+  | "ReviewParaphrases"
+  | "PracticeMistakes";
+
+export type LessonRecommendation = {
+  lessonId: string;
+  questionType: "TrueFalseNotGiven" | "SentenceCompletion";
+  errorPattern?: string | null;
+  action: "Learn" | "Review";
+  reasonCode: string;
+  isCompleted: boolean;
+};
 
 export type DashboardSummary = {
   context: DashboardContext;
@@ -32,14 +43,22 @@ export type DashboardSummary = {
     studyTimeTracking: boolean;
     paraphraseReviews: boolean;
     writingSubmissionEnabled: boolean;
+    reviewSummary: boolean;
   };
-  nextActions: Array<{ kind: DashboardActionKind; title: string; resourceId?: string }>;
+  nextActions: Array<{
+    kind: DashboardActionKind;
+    title: string;
+    resourceId?: string;
+    recommendation?: LessonRecommendation;
+  }>;
   suggestedLesson: null | {
     lessonId: string;
     title: string;
     reason: "Starter" | "ReadingMistakes";
     questionType?: "TrueFalseNotGiven" | "SentenceCompletion";
+    recommendation?: LessonRecommendation;
   };
+  mistakesNeedingPracticeCount: number;
 };
 
 export type ReadingAccuracyResponse = {
@@ -112,6 +131,9 @@ export type ReviewsResponse = {
   period: { startDate: string; endDateExclusive: string };
   reviews: DashboardWidget<{
     dueCount: number;
+    dueVocabularyCount: number;
+    dueParaphraseCount: number;
+    totalDueCount: number;
     reviewedThisWeek: number;
     previewItems: Array<{ reviewId: string; word: string; paraphrase: string | null; dueDate: string }>;
   }>;
@@ -130,8 +152,10 @@ export type DueReviewsResponse = {
   items: Array<{
     id: string;
     vocabCardId: string;
+    vocabularyId: string;
     word: string;
     contextSentence: string;
+    paraphrase: string;
     dueDate: string;
     leitnerBox: number;
   }>;
