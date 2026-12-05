@@ -35,7 +35,8 @@ export function SearchField({ label, placeholder, value, onChange }: {
   return <Field label={label} name="search">{(props) => <div className="relative">
     <Search aria-hidden className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground" />
     <input {...props} type="search" className={`${props.className} pl-9`} placeholder={placeholder} maxLength={320}
-      value={value} onChange={(event) => onChange(event.target.value)} />
+      value={value} onChange={(event) => onChange(event.target.value)}
+      onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }} />
   </div>}</Field>;
 }
 

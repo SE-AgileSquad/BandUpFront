@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Activity, ArrowLeft, BookOpen, FileText, History, House, Languages, Layers, Menu, Network, PenLine, Shield, Users } from "lucide-react";
+import { Activity, ArrowLeft, BookOpen, FileText, History, House, Languages, Layers, Menu, PenLine, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -17,7 +17,8 @@ import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/dashboard/user-menu";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Pending, QueryError, Panel } from "./ui";
+import { ErrorScreen } from "@/components/layout/error-screen";
+import { Pending, QueryError } from "./ui";
 
 const navigation = [
   { title: "Workspace", items: [
@@ -28,7 +29,6 @@ const navigation = [
   { title: "Reading", items: [
     { href: "/admin/passages", label: "Passages", Icon: BookOpen },
     { href: "/admin/lessons", label: "Lessons", Icon: FileText },
-    { href: "/admin/mapping", label: "Lesson mapping", Icon: Network },
     { href: "/admin/vocabulary", label: "Vocabulary", Icon: Layers },
     { href: "/admin/paraphrase", label: "Paraphrase exercises", Icon: Languages },
   ] },
@@ -59,14 +59,15 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   if (session.isError) state = <QueryError error={session.error} retry={() => void session.refetch()} />;
   else if (!session.isFetchedAfterMount || signedOut) state = <Pending label="Checking your access…" />;
   else if (canAccessAdmin(session.data?.role, usersOnly)) return children;
-  else state = (
-    <Panel className="grid gap-4 text-center">
-      <Shield aria-hidden className="mx-auto size-8 text-primary" />
-      <h1 className="text-2xl font-semibold">403 · Access denied</h1>
-      <p className="text-muted-foreground">{usersOnly && canAccessAdmin(session.data?.role) ? "Only a Super Admin can manage accounts." : "You don’t have access to the admin workspace."}</p>
-      <Button asChild variant="outline"><Link href={canAccessAdmin(session.data?.role) ? ROUTES.ADMIN : ROUTES.DASHBOARD}>Back to {canAccessAdmin(session.data?.role) ? "admin home" : "dashboard"}</Link></Button>
-    </Panel>
-  );
+  else {
+    const admin = canAccessAdmin(session.data?.role);
+    return <main><ErrorScreen
+      code="403"
+      title="You don't have access to this page"
+      description={admin ? "Only a Super Admin can manage accounts." : undefined}
+      action={{ href: admin ? ROUTES.ADMIN : ROUTES.DASHBOARD, label: admin ? "Back to admin home" : "Back to dashboard" }}
+    /></main>;
+  }
 
   return <main className="mx-auto mt-16 max-w-lg px-5">{state}</main>;
 }

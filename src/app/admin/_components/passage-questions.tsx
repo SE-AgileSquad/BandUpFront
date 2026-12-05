@@ -9,6 +9,8 @@ import { questionLabels, questionTypes, type Page, type Passage, type Question, 
 import { Confirm, dateLabel, Field, formData, intRange, nonblank, Pagination, Panel, Pending, Pill, QueryError, value } from "./ui";
 import { EditorFeedback, SaveButton } from "./editor-ui";
 import { SearchField, useListSearch } from "./content-list";
+import { QuestionLessonPicker, SelectedLesson } from "./question-lesson";
+import { WordDialog } from "./word-dialog";
 
 export const passageResources = ["passages", "dashboard"];
 
@@ -33,6 +35,9 @@ export function QuestionCard({ passage, question, index, disabled, changed }: {
     <dl className="grid gap-1 text-sm wrap-break-word">{details.map(([label, detail]) => detail && <div key={label}>
       <dt className="inline font-semibold">{label} </dt><dd className="inline">{detail}</dd>
     </div>)}</dl>
+    {question.lessonId && <div className="flex flex-wrap items-center gap-2 text-sm"><span className="font-semibold">Linked lesson</span>
+      <SelectedLesson id={question.lessonId} />
+    </div>}
     {!!question.vocabularyIds?.length && <div className="flex flex-wrap items-center gap-2 text-sm"><span className="font-semibold">Linked vocabulary</span>
       {question.vocabularyIds.map((id) => <SelectedWord key={id} id={id} />)}
     </div>}
@@ -90,6 +95,7 @@ function QuestionForm({ path, question, passage, onDirty, onBusy, close, saved }
   const [answer, setAnswer] = useState(question?.answerKey?.correctAnswer ?? "");
   const [verified, setVerified] = useState(Boolean(question?.answerKey?.isVerified));
   const [vocabulary, setVocabulary] = useState(question?.vocabularyIds ?? []);
+  const [lessonId, setLessonId] = useState(question?.lessonId ?? null);
   const [showSource, setShowSource] = useState(false);
   const [evidence, setEvidence] = useState(question?.evidenceSentence ?? "");
   const [selectionError, setSelectionError] = useState(false);
@@ -112,13 +118,13 @@ function QuestionForm({ path, question, passage, onDirty, onBusy, close, saved }
       explanation: value(data, "explanation") || null, misleadingSentence: value(data, "misleadingSentence") || null,
       evidenceSentence: notGiven ? null : evidence.trim() || null,
       unspecifiedPart: notGiven ? value(data, "unspecifiedPart") || null : null,
-      isVerified: verified, vocabularyIds: vocabulary,
+      isVerified: verified, vocabularyIds: vocabulary, lessonId,
     }).catch(() => undefined).finally(() => onBusy(false));
   }}>
     <fieldset disabled={save.isPending} className="grid gap-3">
       {question ? <Pill tone="brand">{questionLabels[type]}</Pill> :
         <Field label="Question type" name="type" error={save.error}>{(props) => <select {...props} value={type} onChange={(event) => {
-          setType(event.target.value as QuestionType); setAnswer(""); changed();
+          setType(event.target.value as QuestionType); setAnswer(""); setLessonId(null); changed();
         }}>{questionTypes.map((option) => <option key={option} value={option}>{questionLabels[option]}</option>)}</select>}</Field>}
       <Field label="Question text" name="prompt" error={save.error}>{(props) => <textarea {...props} defaultValue={question?.prompt} rows={3} required onInput={nonblank} onChange={changed} />}</Field>
       <Field label="Sort order" name="sortOrder" error={save.error}>{(props) => <input {...props} {...intRange} type="number" defaultValue={question?.sortOrder ?? nextOrder} required onChange={changed} />}</Field>
@@ -151,6 +157,7 @@ function QuestionForm({ path, question, passage, onDirty, onBusy, close, saved }
       <Field label="Misleading sentence (optional)" name="misleadingSentence" error={save.error}>{(props) =>
         <textarea {...props} rows={2} defaultValue={question?.misleadingSentence ?? ""} onChange={changed} />}</Field>
       <VocabularyPicker selected={vocabulary} onChange={(ids) => { setVocabulary(ids); changed(); }} />
+      <QuestionLessonPicker key={type} questionType={type} selected={lessonId} onChange={(id) => { setLessonId(id); changed(); }} />
       <label className="flex items-start gap-2 text-sm font-medium"><input type="checkbox" className="mt-1 size-4 accent-primary" checked={verified}
         onChange={(event) => { onDirty(true); setVerified(event.target.checked); }} />I verified the answer and explanation for this question.</label>
     </fieldset>
@@ -181,6 +188,7 @@ function VocabularyPicker({ selected, onChange }: { selected: string[]; onChange
     {!!selected.length && <div className="flex flex-wrap gap-2">{selected.map((id) => <SelectedWord key={id} id={id} remove={() => onChange(selected.filter((item) => item !== id))} />)}</div>}
     {browse && <>
       <SearchField label="Search vocabulary" placeholder="Search by word…" value={input} onChange={(next) => { setInput(next); setPosition({ page: 1, search }); }} />
+      <div><WordDialog initialWord={input.trim()} onCreated={(id) => onChange([...selected, id])} /></div>
       {words.isPending ? <p role="status" className="text-sm text-muted-foreground">Loading vocabulary…</p> : words.isError ?
         <><EditorFeedback error={words.error} /><Button type="button" variant="outline" onClick={() => void words.refetch()}>Retry vocabulary</Button></> : <>
           {words.data.items.map((word) => <Button key={word.id} type="button" variant="outline" disabled={selected.includes(word.id)} className="h-auto min-h-9 justify-start whitespace-normal" onClick={() => onChange([...selected, word.id])}>

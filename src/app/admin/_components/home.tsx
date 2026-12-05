@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Activity, ArrowRight, BookOpen, FileText, GraduationCap, Languages, Layers, Network, PenLine, Plus, Users } from "lucide-react";
+import { Activity, ArrowRight, BookOpen, FileText, GraduationCap, Languages, Layers, PenLine, Plus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { canAccessAdmin, roleLabel } from "@/lib/admin-access";
@@ -65,7 +65,6 @@ export function AdminHome() {
         <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/passages/new"><Plus aria-hidden />New passage</Link></Button>
         <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/lessons/new"><Plus aria-hidden />New lesson</Link></Button>
         <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/prompts"><PenLine aria-hidden />Writing Prompts</Link></Button>
-        <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/mapping"><Network aria-hidden />Lesson mapping</Link></Button>
         <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/vocabulary"><Layers aria-hidden />Vocabulary</Link></Button>
         <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/paraphrase"><Languages aria-hidden />Paraphrase exercises</Link></Button>
         <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/monitoring"><Activity aria-hidden />System monitoring</Link></Button>

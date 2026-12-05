@@ -50,6 +50,7 @@ export type Question = {
   misleadingSentence: string | null;
   unspecifiedPart: string | null;
   vocabularyIds: string[];
+  lessonId: string | null;
   answerKey: {
     correctAnswer: string;
     acceptedVariants: string[];
@@ -80,15 +81,6 @@ export type Lesson = LessonSummary & LessonInput & {
   canChangeQuestionType: boolean;
   publishReadiness: Readiness;
 };
-export type Mapping = {
-  questionType: QuestionType;
-  selectedLesson: Content | null;
-  isEnabled: boolean;
-  options: { id: string; title: string }[];
-  supportedErrorPatterns: string[];
-  patternMappings: { errorPattern: string; selectedLesson: Content | null; isEnabled: boolean }[];
-};
-
 export type PromptInput = { title: string; taskText: string; essayType: string; minWords: number; maxWords: number; durationMinutes: number };
 export type PromptSummary = Content & Omit<PromptInput, "taskText"> & { taskNumber: number; updatedAt: string };
 export type Prompt = PromptSummary & PromptInput & { isReadOnly: boolean; publishedAt: string | null };
