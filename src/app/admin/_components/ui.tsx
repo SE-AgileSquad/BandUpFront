@@ -22,7 +22,7 @@ export function Heading({ title, description, action, back, art }: {
           {description && <p className="text-sm leading-6 text-muted-foreground sm:text-base">{description}</p>}
           {art && action && <div className="pt-1">{action}</div>}
         </div>
-        {art ? <AdminArt name={art} sizes="(min-width: 640px) 128px, 76px" className="aspect-square w-full drop-shadow-md" /> : action}
+        {art ? <AdminArt name={art} sizes="(min-width: 640px) 128px, 76px" loading="eager" className="aspect-square w-full drop-shadow-md" /> : action}
       </div>
     </header>
   );
