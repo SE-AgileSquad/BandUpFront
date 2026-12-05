@@ -11,6 +11,16 @@ type SessionNoticeProps = {
 export function SessionNotice({ reason, next }: SessionNoticeProps) {
     const { session } = LOGIN_COPY;
 
+    if (reason === "password-updated") {
+        return (
+            <StatusNotice
+                variant="success"
+                title="Password updated"
+                description="Sign in again with your new password."
+            />
+        );
+    }
+
     if (reason === "session-expired") {
         return (
             <StatusNotice

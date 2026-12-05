@@ -10,7 +10,10 @@ import { LoginView } from "./login-view";
 export function LoginRoute() {
     const searchParams = useSearchParams();
     const next = sanitizeNextPath(searchParams.get("next"));
-    const reason = searchParams.get("reason") === "session-expired" ? "session-expired" : null;
+    const requestedReason = searchParams.get("reason");
+    const reason = requestedReason === "session-expired" || requestedReason === "password-updated"
+        ? requestedReason
+        : null;
     const method = searchParams.get("method") === "email" ? "email" : "password";
 
     return (

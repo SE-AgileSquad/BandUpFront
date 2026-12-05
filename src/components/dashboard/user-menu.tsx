@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, CreditCard, LogOut } from "lucide-react";
+import { ChevronsUpDown, CreditCard, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import {
     DropdownMenu,
@@ -93,6 +93,9 @@ export function UserMenu({
                     {fullName}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                    <Link href={DASHBOARD_ROUTES.PROFILE}><UserRound aria-hidden />Profile</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                     <Link href={DASHBOARD_ROUTES.BILLING}><CreditCard aria-hidden />Billing</Link>
                 </DropdownMenuItem>
