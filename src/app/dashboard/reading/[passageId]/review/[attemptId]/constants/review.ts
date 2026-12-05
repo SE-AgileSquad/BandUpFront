@@ -32,8 +32,6 @@ export const REVIEW_COPY = {
     retry: "Try this question again",
     retryUnavailable: "Retrying a single question isn’t available yet.",
     lesson: (title: string) => `Suggested lesson: ${title} ›`,
-    wordCards: "+ Add to Word Cards",
-    wordCardsUnavailable: "Word Cards are not available yet.",
     paraphrases: (number: number) => `Question ${number} · paraphrases`,
     locked: {
         title: "Submit your test first",

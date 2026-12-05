@@ -146,7 +146,7 @@ export function CaptchaField({ value, onChange, error, ref }: CaptchaFieldProps)
             aria-label="CAPTCHA verification"
             aria-describedby={message ? messageId : undefined}
             className={cn(
-                "flex min-h-[78px] flex-col gap-2 rounded-field border border-field-border bg-card p-3",
+                "flex min-h-[78px] flex-col items-center justify-center gap-2 rounded-field border border-field-border bg-card p-3",
                 message && "border-destructive",
             )}
         >
@@ -160,9 +160,9 @@ export function CaptchaField({ value, onChange, error, ref }: CaptchaFieldProps)
                     />
                     Verify for local testing
                 </label>
-            ) : <div ref={containerRef} />}
+            ) : <div ref={containerRef} className="flex w-full justify-center" />}
             {message && (
-                <p id={messageId} role="alert" className="text-[12px] leading-[18px] text-destructive">
+                <p id={messageId} role="alert" className="text-center text-[12px] leading-[18px] text-destructive">
                     {message}
                 </p>
             )}

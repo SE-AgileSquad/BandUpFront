@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { ArrowRight, BookOpen, Check, Layers3, LoaderCircle, RotateCcw, Search, Sparkles, Trash2 } from "lucide-react";
+import { ArrowRight, Check, Layers3, LoaderCircle, RotateCcw, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDeleteVocabularyCardMutation, useVocabularyCardsQuery } from "@/app/dashboard/vocabulary/api/vocabulary.queries";
 
@@ -62,14 +62,6 @@ export function WordCardsLibrary() {
 
     return (
         <div className="flex flex-col gap-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-border bg-card px-5 py-4">
-                <div className="flex items-center gap-3">
-                    <span className="grid size-10 place-items-center rounded-2xl bg-primary/[0.08] text-primary"><BookOpen className="size-5" aria-hidden="true" /></span>
-                    <div><p className="text-sm font-bold">Your collection</p><p className="text-xs text-muted-foreground">{cards.length} {cards.length === 1 ? "card" : "cards"} saved</p></div>
-                </div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-primary/[0.07] px-3 py-1.5 text-xs font-semibold text-primary"><Sparkles className="size-3.5" aria-hidden="true" /> Click a card to reveal its meaning</div>
-            </div>
-
             <div className="relative w-full max-w-xl">
                 <label htmlFor="word-card-search" className="sr-only">Search word cards</label>
                 <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -89,7 +81,7 @@ export function WordCardsLibrary() {
                     <p className="mt-1 text-sm text-muted-foreground">Try another word, meaning, or phrase.</p>
                     <Button type="button" variant="outline" size="sm" className="mt-4" onClick={() => setSearch("")}>Clear search</Button>
                 </div>
-            ) : <ul aria-label="Your word cards" className="flex flex-wrap justify-center gap-4">
+            ) : <ul aria-label="Your word cards" className="flex flex-wrap justify-start gap-4">
                 {filteredCards.map((card, index) => {
                     const isRevealed = revealed.includes(card.id);
                     const meaning = card.meaning?.trim();
