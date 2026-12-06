@@ -34,7 +34,16 @@ export function EssayPage({ submissionId }: { submissionId: string }) {
     const elapsedSeconds = useElapsedSeconds(submission?.submittedAt ?? null, stage === "queued");
 
     if (stage === "ready") {
-        return <FeedbackView submissionId={submissionId} promptTitle={promptTitle} />;
+        return (
+            <FeedbackView
+                submissionId={submissionId}
+                promptTitle={promptTitle}
+                essayText={detail?.essayText}
+                essayLoading={detailQuery.isPending}
+                essayError={detailQuery.isError}
+                onRetryEssay={() => void detailQuery.refetch()}
+            />
+        );
     }
 
     return (
