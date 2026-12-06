@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Coins, Sparkles } from "lucide-react";
+import { ArrowRight, BadgeDollarSign, CreditCard, Flame, Gem, History, List, ShoppingCart, Star, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Empty, ErrorNotice, Heading, Panel, Pending, Pill } from "@/app/admin/_components/ui";
+import { Empty, ErrorNotice, Pending } from "@/app/admin/_components/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { createOrder, formatPrice, isBillingUnavailable, isUncertain, readPurchaseIntent, savePurchaseIntent, useBillingQuery, type BillingPage, type CreditPackage, type PurchaseOrder } from "@/lib/billing";
 import { billing, BillingError, BillingUnavailable, OrdersTable, orderHref, TestCheckout } from "./billing-ui";
@@ -19,56 +19,117 @@ export function BillingOverview() {
   const balance = useBillingQuery<{ balance: number }>("credits");
   const orders = useBillingQuery<BillingPage<PurchaseOrder>>("orders", 1, 3);
   const offers = packs.data ?? [];
-  const ranked = [...offers].sort((a, b) => a.amountMinor / a.credits - b.amountMinor / b.credits);
-  const [lowest] = ranked;
-  const highest = ranked.at(-1);
-  const best = lowest && highest && ranked.every((item) => item.currency === lowest.currency) &&
-    lowest.amountMinor / lowest.credits < highest.amountMinor / highest.credits ? lowest.id : null;
+  const displayOffers = [...offers].sort((a, b) => a.credits - b.credits);
+  const popularId = displayOffers.length > 1 ? displayOffers[Math.floor(displayOffers.length / 2)]?.id : null;
 
-  return <>
-    <Heading title="Billing" description="Buy credits and review your purchases." action={<div className="grid w-full gap-2 sm:flex sm:w-auto">
-      <Button variant="outline" className="h-11" asChild><Link href={`${billing}/purchases`}>Purchase history</Link></Button>
-      <Button variant="outline" className="h-11" asChild><Link href={`${billing}/credits`}>Credit history</Link></Button>
-    </div>} />
-    {isBillingUnavailable(packs.error) ? <BillingUnavailable /> : <>
-      <section className="relative isolate overflow-hidden rounded-card bg-linear-to-br from-[#6545ed] via-[#5834e3] to-[#4426bd] p-5 text-white sm:p-7 dark:from-[#4d31c7] dark:via-[#39248e] dark:to-[#281961]">
-        <div className="relative z-10 grid min-h-32 max-w-[70%] content-center justify-items-start gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold"><Coins className="size-4" aria-hidden />Credit balance</span>
-          <p aria-live="polite" className="text-4xl font-bold tabular-nums sm:text-5xl">
-            {balance.data?.balance.toLocaleString("en-US") ?? (balance.isPending ? "…" : "—")} <span className="text-sm font-medium sm:text-base">credits</span>
-          </p>
-          {balance.isError ? <Button size="sm" variant="outline" className="bg-white text-[#4426bd]" onClick={() => void balance.refetch()}>Retry balance</Button> :
-            <p className="text-sm text-white/90">Choose a package to top up your balance.</p>}
+  return <div className="flex flex-col gap-7">
+    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="grid size-16 shrink-0 place-items-center rounded-[20px] bg-primary-soft text-primary shadow-sm">
+          <CreditCard className="size-8" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Billing</h1>
+          <p className="mt-1 text-sm text-muted-foreground sm:text-base">Buy credits and review your purchases.</p>
         </div>
-        <Image src="/images/auth/img_mascot_celebrating.png" alt="" width={164} height={164} preload className="absolute top-1/2 right-2 w-24 -translate-y-1/2 object-contain drop-shadow-lg sm:right-6 sm:w-37" />
+      </div>
+      <div className="grid w-full gap-2 sm:flex sm:w-auto">
+        <Button variant="outline" className="h-11 rounded-full bg-card px-4 shadow-sm" asChild>
+          <Link href={`${billing}/purchases`}><History className="size-4 text-primary" aria-hidden="true" />Purchase history</Link>
+        </Button>
+        <Button variant="outline" className="h-11 rounded-full bg-card px-4 shadow-sm" asChild>
+          <Link href={`${billing}/credits`}><List className="size-4 text-primary" aria-hidden="true" />Credit history</Link>
+        </Button>
+      </div>
+    </header>
+    {isBillingUnavailable(packs.error) ? <BillingUnavailable /> : <>
+      <section className="relative isolate min-h-[176px] rounded-[26px] bg-linear-to-r from-[#4320bd] via-[#6438ed] to-[#8458ff] p-6 text-white shadow-[0_16px_38px_-24px_rgba(74,42,197,0.65)] sm:min-h-[190px] sm:p-8">
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 1200 220" preserveAspectRatio="none">
+          <path d="M0 220V178C180 166 232 103 400 124C550 143 585 210 746 176C898 144 930 58 1050 67C1111 72 1152 97 1200 80V220Z" fill="white" fillOpacity=".09" />
+          <path d="M520 220C654 172 693 101 830 106C948 110 1024 190 1200 145V220Z" fill="white" fillOpacity=".12" />
+          <path d="M690 0H1200V132C1083 152 1018 117 925 77C843 41 782 31 690 0Z" fill="white" fillOpacity=".07" />
+        </svg>
+        <Image
+          src="/images/billing/balance.png"
+          alt=""
+          width={340}
+          height={220}
+          priority
+          className="pointer-events-none absolute -right-4 bottom-[-34px] z-0 w-44 object-contain drop-shadow-lg sm:right-4 sm:bottom-[-48px] sm:w-64 lg:right-10 lg:w-[300px]"
+        />
+        <div className="relative z-10 grid min-h-[124px] max-w-[72%] content-center justify-items-start gap-2 sm:min-h-[132px]">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm"><BadgeDollarSign className="size-4" aria-hidden="true" />Credit balance</span>
+          <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-3 text-5xl font-extrabold leading-none tabular-nums sm:text-6xl">
+            {balance.data?.balance.toLocaleString("en-US") ?? (balance.isPending ? "…" : "—")} <span className="text-lg font-medium sm:text-xl">credits</span>
+          </p>
+          {balance.isError ? <Button size="sm" variant="outline" className="border-white/60 bg-white/95 text-[#4426bd] hover:bg-white" onClick={() => void balance.refetch()}>Retry balance</Button> :
+            <p className="text-sm text-white/95 sm:text-base">Choose a package to top up your balance.</p>}
+        </div>
       </section>
-      <section aria-labelledby="buy-credits" className="space-y-4">
-        <div><h2 id="buy-credits" className="text-xl font-semibold">Buy credits</h2><p className="text-sm text-muted-foreground">Compare packages and choose how many credits to add.</p></div>
+      <section aria-labelledby="buy-credits" className="space-y-3">
+        <div className="flex items-start gap-3">
+          <ShoppingCart className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
+          <div><h2 id="buy-credits" className="text-xl font-bold">Buy credits</h2><p className="text-sm text-muted-foreground">Compare packages and choose how many credits to add.</p></div>
+        </div>
         {packs.isPending ? <Pending label="Loading packages…" /> : packs.isError ?
           <BillingError error={packs.error} retry={() => void packs.refetch()} /> : offers.length === 0 ?
             <Empty title="No packages available" description="Check back when credit sales reopen." /> :
-            <div className={`grid gap-4 sm:grid-cols-2 ${offers.length > 2 ? "xl:grid-cols-3" : ""}`}>
-              {offers.map((offer) => <Panel key={offer.id} className={`flex flex-col gap-3 ${best === offer.id ? "border-primary/55 bg-linear-to-b from-primary-soft/45 to-card" : ""}`}>
-                <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold wrap-break-word">{offer.name}</h3>
-                  {best === offer.id && <Pill tone="brand"><Sparkles className="mr-1 size-3" aria-hidden />Best value per credit</Pill>}
-                </div>
-                <p className="text-3xl font-bold tabular-nums">{offer.credits.toLocaleString("en-US")} <span className="text-sm font-medium text-muted-foreground">credits</span></p>
-                <p className="mt-auto text-lg font-semibold">{formatPrice(offer)} <span className="text-sm font-medium text-muted-foreground">{offer.currency}</span></p>
-                {user && <BuyPackage key={user.id} offer={offer} userId={user.id} />}
-              </Panel>)}
+            <div className="grid gap-4 pt-2 md:grid-cols-2 xl:grid-cols-3">
+              {displayOffers.map((offer, index) => <PackageCard
+                key={offer.id}
+                offer={offer}
+                userId={user?.id}
+                imageSrc={PACKAGE_IMAGES[Math.min(index, PACKAGE_IMAGES.length - 1)]}
+                icon={PACKAGE_ICONS[Math.min(index, PACKAGE_ICONS.length - 1)]}
+                popular={offer.id === popularId}
+              />)}
             </div>}
       </section>
       <section aria-labelledby="recent-purchases" className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="recent-purchases" className="text-xl font-semibold">Recent purchases</h2>
-          <Button variant="ghost" asChild><Link href={`${billing}/purchases`}>View all<ArrowRight aria-hidden /></Link></Button></div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-start gap-3">
+            <History className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
+            <div><h2 id="recent-purchases" className="text-xl font-bold">Recent purchases</h2><p className="text-sm text-muted-foreground">View your latest transactions.</p></div>
+          </div>
+          <Button variant="outline" className="h-10 rounded-full bg-card px-4" asChild><Link href={`${billing}/purchases`}>View all<ArrowRight aria-hidden /></Link></Button>
+        </div>
         {orders.isPending ? <Pending label="Loading purchases…" /> : orders.isError ?
           <BillingError error={orders.error} retry={() => void orders.refetch()} /> : <OrdersTable orders={orders.data.items} />}
       </section>
     </>}
-  </>;
+  </div>;
 }
 
-function BuyPackage({ offer, userId }: { offer: CreditPackage; userId: string }) {
+const PACKAGE_IMAGES = [
+  "/images/billing/small.png",
+  "/images/billing/medium.png",
+  "/images/billing/large.png",
+] as const;
+
+const PACKAGE_ICONS = [Star, Zap, Gem] as const;
+
+function PackageCard({ offer, userId, imageSrc, icon: PackageIcon, popular }: {
+  offer: CreditPackage;
+  userId: string | undefined;
+  imageSrc: string;
+  icon: typeof Star | typeof Zap | typeof Gem;
+  popular: boolean;
+}) {
+  return <article className={`relative mt-3 flex min-h-[218px] min-w-0 flex-col overflow-visible rounded-[24px] border bg-card p-5 shadow-[0_10px_28px_-22px_rgba(50,35,130,0.55)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-22px_rgba(50,35,130,0.55)] ${popular ? "border-primary bg-linear-to-br from-primary-soft/35 via-card to-card ring-1 ring-primary/60" : "border-border"}`}>
+    {popular && <span className="absolute -top-4 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-linear-to-r from-[#754dff] to-[#5c35e8] px-3 py-1.5 text-xs font-bold text-white shadow-md"><Flame className="size-3.5 fill-amber-300 text-amber-300" aria-hidden="true" />Most popular</span>}
+    <Image src={imageSrc} alt="" width={180} height={160} className="pointer-events-none absolute top-3 right-2 z-0 h-[132px] w-[142px] object-contain sm:h-[145px] sm:w-[155px]" />
+    <span className="relative z-10 inline-flex w-fit items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary"><PackageIcon className="size-3.5 fill-current" aria-hidden="true" />{offer.name}</span>
+    <div className="relative z-10 mt-3 max-w-[65%]">
+      <p className="text-3xl font-extrabold leading-none tracking-tight text-foreground tabular-nums">{offer.credits.toLocaleString("en-US")} <span className="text-sm font-semibold tracking-normal text-muted-foreground">credits</span></p>
+      <p className="mt-3 text-base font-bold text-foreground">{formatPrice(offer)} <span className="font-medium text-muted-foreground">{offer.currency}</span></p>
+    </div>
+    <div className="relative z-10 mt-auto pt-4">
+      {userId && <BuyPackage offer={offer} userId={userId} popular={popular} />}
+    </div>
+  </article>;
+}
+
+function BuyPackage({ offer, userId, popular }: { offer: CreditPackage; userId: string; popular: boolean }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const client = useQueryClient();
@@ -104,7 +165,15 @@ function BuyPackage({ offer, userId }: { offer: CreditPackage; userId: string })
     if (next) purchase.reset();
     setOpen(next);
   }}>
-    <DialogTrigger asChild><Button className="h-11 w-full rounded-xl bg-[#6341e8] text-white" aria-label={`Buy ${offer.name} credits`}>Buy credits</Button></DialogTrigger>
+    <DialogTrigger asChild>
+      <Button
+        variant={popular ? "default" : "outline"}
+        className={`h-11 w-full rounded-full font-semibold ${popular ? "border-0 bg-linear-to-r from-[#7148f5] to-[#5835df] text-white shadow-sm hover:brightness-105" : "border-primary/65 bg-card text-primary hover:bg-primary-soft"}`}
+        aria-label={`Buy ${offer.name} credits`}
+      >
+        Buy credits
+      </Button>
+    </DialogTrigger>
     <DialogContent showCloseButton={!purchase.isPending} className="max-h-[90dvh] overflow-auto rounded-card">
       <DialogHeader><DialogTitle>Confirm package</DialogTitle><DialogDescription>Review the package before creating your order.</DialogDescription></DialogHeader>
       <TestCheckout />
