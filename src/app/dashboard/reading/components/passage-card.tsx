@@ -40,7 +40,7 @@ export function PassageCard({ item, onSelect }: PassageCardProps) {
         <button
             type="button"
             onClick={() => onSelect(item)}
-            className="flex w-full flex-col gap-[10px] rounded-card border border-border bg-card p-3 text-left outline-none transition-colors hover:bg-primary-soft/40 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex w-full flex-col gap-[10px] rounded-card border border-border bg-card p-3 text-left outline-none transition-colors hover:bg-primary-soft/80 focus-visible:ring-2 focus-visible:ring-ring"
         >
             <PassageImage src={passage.imageUrl} seed={passage.title} id={passage.id} />
             <span className="text-[18px] leading-[26px] font-bold text-foreground">
