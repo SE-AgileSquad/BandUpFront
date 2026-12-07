@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ImageSlot } from "@/components/shared/image-slot";
 import { HERO } from "../constants/landing";
 import { AuthCta } from "./auth-cta";
+import { HeroWheel } from "./hero-wheel";
 
 export function HeroSection() {
     return (
@@ -34,12 +34,9 @@ export function HeroSection() {
                     </ul>
                 </div>
                 <div className="relative aspect-square w-80 max-w-full shrink-0 md:w-[420px] lg:w-[480px] xl:w-[560px]">
-                    <ImageSlot
-                        src={HERO.image.src}
-                        alt={HERO.image.alt}
-                        priority
-                        sizes="(min-width: 1280px) 560px, (min-width: 1024px) 480px, (min-width: 768px) 420px, 320px"
-                        className="rounded-frame"
+                    <HeroWheel
+                        image={HERO.image.src as string}
+                        imageAlt={HERO.image.alt}
                     />
                 </div>
             </div>
