@@ -18,7 +18,7 @@ export function ProfileCard({ title, icon: Icon, description, className, childre
     const titleId = useId();
 
     return (
-        <section aria-labelledby={titleId} className={cn("flex min-w-0 flex-col gap-5 rounded-card border border-border bg-card p-5 shadow-sm shadow-primary/5 sm:p-6", className)}>
+        <section aria-labelledby={titleId} className={cn("flex min-w-0 flex-col gap-5 rounded-card border border-border/80 bg-card/80 p-5 shadow-sm shadow-primary/5 backdrop-blur-md sm:p-6", className)}>
             <div className="flex items-center gap-3">
                 {Icon && (
                     <span className="grid size-10 shrink-0 place-items-center rounded-nav bg-primary-soft text-accent-foreground">

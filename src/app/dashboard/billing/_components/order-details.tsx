@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, CircleAlert, Clock3 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Empty, ErrorNotice, Heading, Panel, Pending, QueryError } from "@/app/admin/_components/ui";
 import { isResourceId } from "@/app/admin/_lib/contracts";
@@ -86,18 +87,18 @@ function OrderView({ userId, order, check, checking, checkError }: {
   if (pending) return <>
     <Heading title="Review order" description="Review the order and choose a test payment result." back={billingBack} />
     {order.provider === "Mock" && <TestCheckout />}
-    <div className="grid items-start gap-4 xl:grid-cols-[1.4fr_1fr]">
+    <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(340px,0.9fr)]">
       <OrderSummary order={order} />
-      <Panel className="grid gap-3">
-        <h2 className="text-lg font-semibold">Payment</h2>
+      <Panel className="grid content-start gap-3 rounded-[26px] border-primary/10 p-5 shadow-[0_12px_34px_-26px_rgba(47,32,118,0.45)] sm:p-6">
+        <h2 className="text-xl font-semibold">Payment</h2>
         {order.provider === "Mock" && <>
-          <p className="text-sm text-muted-foreground" aria-live="polite">{payment.isPending ? "Submitting payment result…" : intent ? "Confirm the result of your previous payment attempt." : "Credits are added after a successful payment."}</p>
-          {intent ? <Button disabled={payment.isPending || checking} onClick={() => submit(intent)}>Retry {intent.toLowerCase()} result</Button> :
-            outcomes.map(({ label, value }) => <Button key={value} className="min-h-11" variant={value === "Succeeded" ? "default" : "outline"}
+          <p className="mb-1 text-sm leading-6 text-muted-foreground" aria-live="polite">{payment.isPending ? "Submitting payment result…" : intent ? "Confirm the result of your previous payment attempt." : "Credits are added after a successful payment."}</p>
+          {intent ? <Button className="min-h-14 rounded-2xl text-base" disabled={payment.isPending || checking} onClick={() => submit(intent)}>Retry {intent.toLowerCase()} result</Button> :
+            outcomes.map(({ label, value }) => <Button key={value} className={`min-h-14 rounded-2xl text-base font-semibold ${value === "Succeeded" ? "bg-primary text-primary-foreground shadow-sm" : "border-primary/20 bg-card text-primary hover:bg-primary-soft"}`} variant={value === "Succeeded" ? "default" : "outline"}
               disabled={payment.isPending || checking} onClick={() => submit(value)}>{label}</Button>)}
         </>}
         <ErrorNotice error={payment.error ?? checkError} />
-        <Button variant="ghost" disabled={payment.isPending || checking} onClick={check}>{checking ? "Checking…" : "Check payment status"}</Button>
+        <Button variant="ghost" className="mt-1 min-h-11 text-foreground" disabled={payment.isPending || checking} onClick={check}>{checking ? "Checking…" : "Check payment status"}</Button>
       </Panel>
     </div>
   </>;
@@ -136,18 +137,29 @@ function OrderView({ userId, order, check, checking, checkError }: {
 }
 
 function OrderSummary({ order }: { order: PurchaseOrder }) {
-  return <Panel className="space-y-4">
-    <h2 className="text-lg font-semibold">Order summary</h2>
-    <dl className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-x-3 gap-y-3 text-sm [&_dd]:text-right [&_dd]:font-semibold [&_dt]:text-muted-foreground">
-      <dt>Package</dt><dd className="wrap-break-word">{order.packageName}</dd>
-      <dt>Credits</dt><dd>{order.credits}</dd>
-      <dt className="border-t pt-3">Total</dt><dd className="border-t pt-3">{formatPrice(order)} {order.currency}</dd>
-      <dt>Created</dt><dd>{billingDate(order.createdAt, true)}</dd>
-      <dt>Payment deadline</dt><dd>{billingDate(order.expiresAt, true)}</dd>
-      {order.paymentResolvedAt && <><dt>Payment resolved</dt><dd>{billingDate(order.paymentResolvedAt, true)}</dd></>}
-      {order.fulfilledAt && <><dt>Credits granted</dt><dd>{billingDate(order.fulfilledAt, true)}</dd></>}
-      <dt>Status</dt><dd><PaymentBadge status={order.paymentStatus} /></dd>
-      <dt>Order ID</dt><dd className="wrap-break-word font-mono text-xs">{order.id}</dd>
-    </dl>
+  return <Panel className="grid items-stretch gap-5 rounded-[26px] border-primary/10 p-4 shadow-[0_12px_34px_-26px_rgba(47,32,118,0.45)] sm:grid-cols-[minmax(130px,0.72fr)_minmax(0,1.5fr)] sm:gap-6 sm:p-6">
+    <div className="relative min-h-[150px] overflow-hidden rounded-[20px] bg-linear-to-br from-primary-soft via-card to-primary-soft/60 sm:min-h-full">
+      <Image
+        src="/images/billing/payment.png"
+        alt=""
+        fill
+        sizes="(min-width: 640px) 25vw, 100vw"
+        className="object-contain p-3"
+      />
+    </div>
+    <div className="min-w-0 space-y-4 py-1">
+      <h2 className="text-xl font-semibold">Order summary</h2>
+      <dl className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-x-3 gap-y-3 text-sm sm:gap-y-4 [&_dd]:text-right [&_dd]:font-semibold [&_dt]:text-muted-foreground">
+        <dt>Package</dt><dd className="wrap-break-word">{order.packageName}</dd>
+        <dt>Credits</dt><dd>{order.credits}</dd>
+        <dt className="border-t pt-3">Total</dt><dd className="border-t pt-3">{formatPrice(order)} {order.currency}</dd>
+        <dt>Created</dt><dd>{billingDate(order.createdAt, true)}</dd>
+        <dt>Payment deadline</dt><dd>{billingDate(order.expiresAt, true)}</dd>
+        {order.paymentResolvedAt && <><dt>Payment resolved</dt><dd>{billingDate(order.paymentResolvedAt, true)}</dd></>}
+        {order.fulfilledAt && <><dt>Credits granted</dt><dd>{billingDate(order.fulfilledAt, true)}</dd></>}
+        <dt>Status</dt><dd><PaymentBadge status={order.paymentStatus} /></dd>
+        <dt>Order ID</dt><dd className="wrap-break-word font-mono text-xs">{order.id}</dd>
+      </dl>
+    </div>
   </Panel>;
 }

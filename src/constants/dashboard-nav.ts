@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
 import {
-    Bot,
     BookOpenCheck,
     BookOpen,
-    CircleX,
-    CreditCard,
     GraduationCap,
     History,
     House,
     Languages,
     Layers,
     PenLine,
-    Search,
     type LucideIcon,
 } from "lucide-react";
 import { DASHBOARD_ROUTES } from "./routes";
@@ -43,13 +39,9 @@ export const SIDEBAR_ITEMS: NavItem[] = [
     { label: T.home, href: R.HOME, icon: House },
     { label: T.lessons, href: R.LESSONS, icon: GraduationCap },
     { label: T.reading, href: R.READING, icon: BookOpenCheck },
-    { label: T.mistakes, href: R.MISTAKES, icon: CircleX },
     { label: T.paraphrase, href: R.PARAPHRASE, icon: Languages },
     { label: T.wordCards, href: R.WORD_CARDS, icon: Layers },
     { label: T.writing, href: R.WRITING, icon: PenLine },
-    { label: T.assistant, href: R.ASSISTANT, icon: Bot },
-    { label: T.search, href: R.SEARCH, icon: Search },
-    { label: T.billing, href: R.BILLING, icon: CreditCard },
 ];
 
 export const PRACTICE_ITEMS: NavItem[] = [
@@ -58,14 +50,11 @@ export const PRACTICE_ITEMS: NavItem[] = [
     { label: T.paraphrase, href: R.PARAPHRASE, icon: Languages },
     { label: T.wordCards, href: R.WORD_CARDS, icon: Layers },
     { label: T.writing, href: R.WRITING, icon: PenLine },
-    { label: T.assistant, href: R.ASSISTANT, icon: Bot },
 ];
 
 export const MOBILE_TABS: MobileTab[] = [
     { kind: "link", label: "Home", href: R.HOME, icon: House },
     { kind: "practice", label: "Practice", icon: BookOpen },
-    { kind: "link", label: "Mistakes", href: R.MISTAKES, icon: CircleX },
-    { kind: "link", label: "Search", href: R.SEARCH, icon: Search },
     { kind: "link", label: "History", href: R.HISTORY, icon: History },
 ];
 
