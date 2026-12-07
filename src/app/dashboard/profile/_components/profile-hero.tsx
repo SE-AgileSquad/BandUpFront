@@ -6,7 +6,7 @@ export function ProfileHero({ fullName, email }: { fullName: string; email: stri
         .map((part) => Array.from(part)[0] ?? "").join("").toUpperCase() || "?";
 
     return (
-        <header className="relative isolate overflow-hidden rounded-card border border-white/10 bg-linear-to-br from-[#32206c] via-[#4a2ca1] to-[#652fce] p-5 text-white sm:p-8 dark:from-[#211544] dark:via-[#322073] dark:to-[#522a9f]">
+        <header className="relative isolate overflow-hidden rounded-card border border-white/15 bg-linear-to-br from-[#32206c]/90 via-[#4a2ca1]/90 to-[#652fce]/90 p-5 text-white backdrop-blur-md sm:p-8 dark:from-[#211544]/90 dark:via-[#322073]/90 dark:to-[#522a9f]/90">
             <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
                 <div className="absolute -top-20 -right-20 size-[245px] rounded-full border border-white/20 bg-white/10 sm:-top-24 sm:-right-12 sm:size-[390px]" />
                 <div className="absolute -top-32 -right-24 size-[315px] rounded-full border border-white/15 sm:-top-40 sm:-right-20 sm:size-[525px]" />
@@ -31,7 +31,7 @@ export function ProfileHero({ fullName, email }: { fullName: string; email: stri
                         {initials}
                     </span>
                     <div className="min-w-0">
-                        <p dir="auto" className="text-lg/tight font-semibold wrap-anywhere sm:text-xl">{fullName}</p>
+                        <p dir="auto" className="text-lg/tight font-semibold text-white wrap-anywhere sm:text-xl">{fullName}</p>
                         <p className="mt-1.5 flex items-start gap-1.5 text-sm wrap-anywhere text-[#ebe1ff]">
                             <Mail aria-hidden className="mt-0.5 size-3.5 shrink-0" />
                             <span className="min-w-0">{email}</span>

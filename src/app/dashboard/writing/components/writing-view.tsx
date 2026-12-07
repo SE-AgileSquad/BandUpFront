@@ -34,7 +34,7 @@ export function WritingView() {
                                 src={option.image}
                                 alt={option.imageAlt}
                                 sizes="(min-width: 768px) 350px, 300px"
-                                className="scale-[1.1] grayscale opacity-60 transition duration-300 group-hover:scale-[1.18] group-hover:grayscale-0 group-hover:opacity-100 group-focus-visible:scale-[1.18] group-focus-visible:grayscale-0 group-focus-visible:opacity-100"
+                                className="scale-[1.1] grayscale transition duration-300 group-hover:scale-[1.18] group-hover:grayscale-0 group-hover:opacity-100 group-focus-visible:scale-[1.18] group-focus-visible:grayscale-0 group-focus-visible:opacity-100"
                             />
                         </div>
                         <h2 className="relative z-10 text-[25px] leading-[34px] font-bold text-foreground/65 transition-colors group-hover:text-foreground group-focus-visible:text-foreground md:text-[28px]">

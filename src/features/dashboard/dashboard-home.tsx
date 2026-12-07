@@ -164,7 +164,7 @@ export function DashboardHome() {
   return <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
     <header className="overflow-hidden rounded-card bg-linear-to-br from-gradient-from to-gradient-to p-6 text-white shadow-lg shadow-primary/15 sm:p-8">
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-        <div><p className="text-sm text-white/75">Welcome back</p><h1 className="mt-1 text-3xl font-bold sm:text-4xl">Hi, {summary.learner.displayName.split(" ")[0]}</h1><p className="mt-2 max-w-xl text-sm text-white/80">Your learning progress, next activities and recent results—all in one place.</p></div>
+        <div><p className="text-sm text-white/75">Welcome back</p><h1 className="mt-1 text-3xl font-bold sm:text-4xl text-white">Hi, {summary.learner.displayName.split(" ")[0]}</h1><p className="mt-2 max-w-xl text-sm text-white/80">Your learning progress, next activities and recent results—all in one place.</p></div>
         {summary.nextActions[0] && <ActionButton action={summary.nextActions[0]} primary />}
       </div>
     </header>

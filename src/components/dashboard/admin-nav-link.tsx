@@ -25,7 +25,11 @@ export function AdminNavLink({
             size={mobile || compact ? "icon" : "lg"}
             className={cn(
                 "rounded-xl",
-                mobile || compact ? "size-10" : "mt-3 w-full justify-start px-3",
+                compact
+                    ? "mx-auto mt-2 flex size-10"
+                    : mobile
+                      ? "size-10"
+                      : "mt-3 w-full justify-start px-3",
             )}
         >
             <Link
@@ -33,7 +37,7 @@ export function AdminNavLink({
                 aria-label="Admin Panel"
                 title={mobile || compact ? "Admin Panel" : undefined}
             >
-                <Shield aria-hidden />
+                <Shield aria-hidden className="size-[18px] shrink-0" strokeWidth={1.8} />
                 {!mobile && !compact && "Admin Panel"}
             </Link>
         </Button>

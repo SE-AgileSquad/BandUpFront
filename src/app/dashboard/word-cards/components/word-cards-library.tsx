@@ -60,7 +60,7 @@ export function WordCardsLibrary() {
                     type="search"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Search words, meanings, or contextâ€¦"
+                    placeholder="Search words, meanings, or context"
                     className="h-12 w-full rounded-2xl border border-border bg-card pl-11 pr-11 text-sm outline-none transition placeholder:text-muted-foreground focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
                 />
             </div>
@@ -81,7 +81,7 @@ export function WordCardsLibrary() {
                             <div className="flex flex-col gap-2">
                             <div className="relative w-full [perspective:1200px]">
                                 <div className="relative grid w-full transition-transform duration-700 [transform-style:preserve-3d] motion-reduce:transition-none" style={{ transform: isRevealed ? "rotateY(180deg)" : "rotateY(0deg)" }}>
-                                <button type="button" aria-hidden={isRevealed} tabIndex={isRevealed ? -1 : 0} aria-label={`Reveal meaning for ${card.word}`} aria-pressed={false} onClick={flipCard} style={{ pointerEvents: isRevealed ? "none" : "auto" }} className="group col-start-1 row-start-1 flex min-h-[350px] w-full flex-col overflow-hidden rounded-[24px] border border-border bg-card text-left shadow-[0_12px_34px_-26px_rgba(29,39,71,0.5)] outline-none transition hover:border-primary/25 hover:shadow-[0_18px_38px_-26px_rgba(29,39,71,0.55)] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 [backface-visibility:hidden]">
+                                <button type="button" aria-hidden={isRevealed} tabIndex={isRevealed ? -1 : 0} aria-label={`Reveal meaning for ${card.word}`} aria-pressed={false} onClick={flipCard} style={{ pointerEvents: isRevealed ? "none" : "auto" }} className="group relative col-start-1 row-start-1 flex min-h-[350px] w-full flex-col overflow-hidden rounded-[24px] border border-border bg-card text-left shadow-[0_12px_34px_-26px_rgba(29,39,71,0.5)] outline-none transition hover:border-primary/25 hover:shadow-[0_18px_38px_-26px_rgba(29,39,71,0.55)] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 [backface-visibility:hidden]">
                                             <SeededPattern seed={card.word} id={card.id} />
                                             <div className="relative z-10 flex items-center justify-between bg-gradient-to-r from-card/90 via-card/75 to-card/55 px-5 py-4">
                                                 <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Card {String(index + 1).padStart(2, "0")}</span>

@@ -3,6 +3,7 @@
 import { SubmitFailedDialog } from "@/app/dashboard/reading/_shared/components/submit-failed-dialog";
 import { SubmittingDialog } from "@/app/dashboard/reading/_shared/components/submitting-dialog";
 import { Button } from "@/components/ui/button";
+import { DashboardWaves } from "@/components/dashboard/dashboard-waves";
 import { cn } from "@/lib/utils";
 import { PANEL_IDS, TEST_COPY } from "../constants/test";
 import { useTestSession } from "../hooks/use-test-session";
@@ -17,7 +18,7 @@ import { TimerNotice } from "./timer-notice";
 
 function LoadingView() {
     return (
-        <div role="status" aria-busy="true" className="min-h-screen bg-background">
+        <div role="status" aria-busy="true" className="min-h-screen">
             <span className="sr-only">{TEST_COPY.loading}</span>
             <div aria-hidden className="h-[76px] animate-pulse border-b border-border bg-card" />
             <div aria-hidden className="flex flex-col gap-5 px-4 py-7 lg:flex-row lg:px-10">
@@ -31,7 +32,7 @@ function LoadingView() {
 function ErrorView({ onRetry, onBack }: { onRetry: () => void; onBack: () => void }) {
     const copy = TEST_COPY.loadError;
     return (
-        <div className="grid min-h-screen place-items-center bg-background px-4">
+        <div className="grid min-h-screen place-items-center px-4">
             <div className="flex max-w-sm flex-col items-center gap-3 rounded-card border border-border bg-card p-8 text-center">
                 <p className="text-[20px] leading-[28px] font-bold">{copy.title}</p>
                 <p className="text-[14px] leading-[21px] text-muted-foreground">{copy.text}</p>
@@ -46,20 +47,40 @@ function ErrorView({ onRetry, onBack }: { onRetry: () => void; onBack: () => voi
     );
 }
 
+function ReadingTestFrame({ passageId, children }: { passageId: string; children: React.ReactNode }) {
+    return (
+        <div className="relative isolate min-h-screen bg-background">
+            <DashboardWaves pathname={`/dashboard/reading/${passageId}/test`} />
+            <div className="relative z-10">{children}</div>
+        </div>
+    );
+}
+
 export function TestScreen({ passageId }: { passageId: string }) {
     const session = useTestSession(passageId);
     const { phase, passage, progress } = session;
 
     if (phase.kind === "error") {
-        return <ErrorView onRetry={session.retryLoad} onBack={session.leave} />;
+        return (
+            <ReadingTestFrame passageId={passageId}>
+                <ErrorView onRetry={session.retryLoad} onBack={session.leave} />
+            </ReadingTestFrame>
+        );
     }
-    if (!passage || !progress) return <LoadingView />;
+    if (!passage || !progress) {
+        return (
+            <ReadingTestFrame passageId={passageId}>
+                <LoadingView />
+            </ReadingTestFrame>
+        );
+    }
 
     const total = session.questions.length;
     const tab = progress.mobileTab;
 
     return (
-        <div className="min-h-screen bg-background">
+        <ReadingTestFrame passageId={passageId}>
+          <div className="min-h-screen">
             <TestTopBar
                 answered={session.answeredCount}
                 total={total}
@@ -138,6 +159,7 @@ export function TestScreen({ passageId }: { passageId: string }) {
                 questionNumber={progress.currentIndex + 1}
                 onSignIn={session.signIn}
             />
-        </div>
+          </div>
+        </ReadingTestFrame>
     );
 }

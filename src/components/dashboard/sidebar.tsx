@@ -17,7 +17,7 @@ export function Sidebar() {
     return (
         <aside
             className={cn(
-                "sticky top-0 hidden h-screen shrink-0 flex-col gap-1.5 overflow-y-auto border-r border-border bg-card py-6 transition-[width,padding] duration-200 ease-out motion-reduce:transition-none lg:flex",
+                "sticky top-0 hidden h-screen shrink-0 flex-col gap-1.5 overflow-y-auto border-r border-border/70 bg-card/65 py-6 shadow-[8px_0_32px_-24px_rgba(70,50,130,0.28)] backdrop-blur-xl transition-[width,padding] duration-200 ease-out motion-reduce:transition-none lg:flex",
                 collapsed ? "w-[76px] px-3" : "w-65 px-5",
             )}
         >
