@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,11 +17,12 @@ const fields = [["word", "Word or phrase"], ["paraphrase", "Paraphrase"], ["cont
 export function WordDialog({ id, initialWord, onCreated }: {
   id?: string; initialWord?: string; onCreated?: (id: string) => void;
 }) {
+  const t = useTranslate();
   const [open, setOpen] = useState(false);
   const query = useAdminQuery<VocabularyWord>(`vocabulary/${id}`, undefined, open && Boolean(id));
   const save = useAdminAction<{ id: string } | void, VocabularyInput>(
     (input) => id ? writeAdmin("put", `vocabulary/${id}`, input) : writeAdmin<{ id: string }>("post", "vocabulary", input),
-    ["vocabulary"], id ? "Word updated." : "Word created.", (result) => {
+    ["vocabulary"], id ? t("Word updated.") : t("Word created."), (result) => {
       if (result) onCreated?.(result.id);
       setOpen(false);
     });
@@ -31,10 +34,10 @@ export function WordDialog({ id, initialWord, onCreated }: {
     if (next) save.reset();
     setOpen(next);
   }}>
-    <DialogTrigger asChild><Button type="button" variant={id || onCreated ? "outline" : "default"}>{!id && <Plus aria-hidden />}{id ? "Edit word" : "Add word"}</Button></DialogTrigger>
+    <DialogTrigger asChild><Button type="button" variant={id || onCreated ? "outline" : "default"}>{!id && <Plus aria-hidden />}{id ? t("Edit word") : t("Add word")}</Button></DialogTrigger>
     <DialogContent showCloseButton={!save.isPending} className="max-h-[90dvh] overflow-auto rounded-card">
-      <DialogHeader><DialogTitle>{id ? "Edit vocabulary" : "Add vocabulary"}</DialogTitle><DialogDescription>{onCreated ? "Add a word to the catalog and select it for this question." : "Save a word, its paraphrase and an example sentence."}</DialogDescription></DialogHeader>
-      {id && !query.data ? query.isError ? <QueryError error={query.error} retry={() => void query.refetch()} /> : <Pending label="Loading word…" /> :
+      <DialogHeader><DialogTitle>{id ? t("Edit vocabulary") : t("Add vocabulary")}</DialogTitle><DialogDescription>{onCreated ? t("Add a word to the catalog and select it for this question.") : t("Save a word, its paraphrase and an example sentence.")}</DialogDescription></DialogHeader>
+      {id && !query.data ? query.isError ? <QueryError error={query.error} retry={() => void query.refetch()} /> : <Pending label={t("Loading word…")} /> :
         <form className="grid gap-4" onSubmit={(event) => {
           event.stopPropagation();
           const data = formData(event);
@@ -42,9 +45,9 @@ export function WordDialog({ id, initialWord, onCreated }: {
         }}>
           <fieldset disabled={save.isPending} className="grid gap-3">
             {fields.map(([name, label]) => <Field key={name} name={name} label={label} error={fieldError}
-              hint={name === "word" && duplicate ? <span role="alert" className="font-medium text-destructive">This word or phrase already exists in the vocabulary catalog.</span> : undefined}>{(props) =>
-              name === "contextSentence" ? <textarea {...props} defaultValue={query.data?.[name]} rows={3} required onInput={nonblank} /> :
-                <input {...props} defaultValue={query.data?.[name] ?? (name === "word" ? initialWord : undefined)}
+              hint={name === "word" && duplicate ? <span role="alert" className="font-medium text-destructive">{t("This word or phrase already exists in the vocabulary catalog.")}</span> : undefined}>{(props) =>
+              name === "contextSentence" ? <textarea dir="ltr" lang="en" {...props} defaultValue={query.data?.[name]} rows={3} required onInput={nonblank} /> :
+                <input dir="ltr" lang="en" {...props} defaultValue={query.data?.[name] ?? (name === "word" ? initialWord : undefined)}
                   aria-invalid={props["aria-invalid"] || (name === "word" && duplicate)}
                   required onInput={(event) => {
                     nonblank(event);
@@ -52,8 +55,8 @@ export function WordDialog({ id, initialWord, onCreated }: {
                   }} />}</Field>)}
           </fieldset>
           <EditorFeedback error={fieldError} fields={fields.map(([name]) => name)} />
-          <DialogFooter><Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={save.isPending}>Cancel</Button>
-            <SaveButton pending={save.isPending}>{onCreated ? "Save and select word" : "Save word"}</SaveButton></DialogFooter>
+          <DialogFooter><Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={save.isPending}>{t("Cancel")}</Button>
+            <SaveButton pending={save.isPending}>{onCreated ? t("Save and select word") : t("Save word")}</SaveButton></DialogFooter>
         </form>}
     </DialogContent>
   </Dialog>;

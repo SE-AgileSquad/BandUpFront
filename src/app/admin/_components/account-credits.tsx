@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Coins } from "lucide-react";
@@ -17,15 +19,16 @@ type AdjustmentResult = { balance: number; delta: number; adjustmentId: string; 
 const max = 2147483647;
 
 export function AccountCredits({ account }: { account: AdminUser }) {
+  const t = useTranslate();
   const [open, setOpen] = useState(false);
   const [intent, setIntent] = useState<Adjustment | null>(null);
   const [pending, setPending] = useState(false);
   return <Dialog open={open} onOpenChange={(next) => {
     if (!pending) setOpen(next);
   }}>
-    <DialogTrigger asChild><Button type="button" variant="outline"><Coins aria-hidden />Credits</Button></DialogTrigger>
+    <DialogTrigger asChild><Button type="button" variant="outline"><Coins aria-hidden />{t("Credits")}</Button></DialogTrigger>
     <DialogContent showCloseButton={!pending} className="max-h-[90dvh] overflow-auto rounded-card sm:max-w-2xl">
-      <DialogHeader><DialogTitle>Manage credits</DialogTitle><DialogDescription>{account.displayName} · {account.email}</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{t("Manage credits")}</DialogTitle><DialogDescription>{account.displayName} · {account.email}</DialogDescription></DialogHeader>
       {open && <CreditsForm account={account} intent={intent} setIntent={setIntent} setPending={setPending} />}
     </DialogContent>
   </Dialog>;
@@ -34,6 +37,7 @@ export function AccountCredits({ account }: { account: AdminUser }) {
 function CreditsForm({ account, intent, setIntent, setPending }: {
   account: AdminUser; intent: Adjustment | null; setIntent: (intent: Adjustment | null) => void; setPending: (pending: boolean) => void;
 }) {
+  const t = useTranslate();
   const client = useQueryClient();
   const [deltaText, setDelta] = useState(intent ? String(intent.delta) : "");
   const [note, setNote] = useState(intent?.note ?? "");
@@ -72,32 +76,32 @@ function CreditsForm({ account, intent, setIntent, setPending }: {
   }
 
   return <>
-    {balance.isPending ? <Pending label="Loading balance…" /> : balance.isError ?
+    {balance.isPending ? <Pending label={t("Loading balance…")} /> : balance.isError ?
       <QueryError error={balance.error} retry={() => void balance.refetch()} /> :
-      <p className="rounded-xl bg-primary-soft p-3 text-sm">Current balance <strong className="ml-1">{current == null ? "No credit account" : `${current.toLocaleString("en-US")} credits`}</strong></p>}
+      <p className="rounded-xl bg-primary-soft p-3 text-sm">{t("Current balance")} <strong className="ml-1">{current == null ? t("No credit account") : t("{0} credits", current.toLocaleString("en-US"))}</strong></p>}
     {(current != null || intent) && <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); submit(); }}>
       <fieldset disabled={Boolean(intent) || save.isPending} className="grid gap-3">
-        <div className="flex flex-wrap gap-2" aria-label="Suggested amounts">{[1, 3, 5].map((amount) =>
+        <div className="flex flex-wrap gap-2" aria-label={t("Suggested amounts")}>{[1, 3, 5].map((amount) =>
           <Button type="button" key={amount} variant={delta === amount ? "default" : "outline"} aria-pressed={delta === amount}
             className="rounded-full" onClick={() => setDelta(String(amount))}>+{amount}</Button>)}</div>
-        <Field label="Credit adjustment" name="delta" error={save.error} hint="Use a positive number to add credits or a negative number to deduct them.">
+        <Field label={t("Credit adjustment")} name="delta" error={save.error} hint={t("Use a positive number to add credits or a negative number to deduct them.")}>
           {(props) => <input {...props} type="number" step={1} min={-max} max={max} value={deltaText} onChange={(event) => setDelta(event.target.value)} required />}
         </Field>
-        <Field label="Note (optional)" name="note" error={save.error}>{(props) =>
+        <Field label={t("Note (optional)")} name="note" error={save.error}>{(props) =>
           <input {...props} maxLength={200} value={note} onChange={(event) => setNote(event.target.value)} />}</Field>
       </fieldset>
       {preview != null && !intent && <p className={`rounded-xl border p-3 text-sm ${validPreview ? "bg-primary-soft" : "bg-destructive-bg text-destructive"}`} role="status">
-        {validPreview ? `Balance after adjustment · ${preview.toLocaleString("en-US")} credits` : "The resulting balance must be between 0 and 2,147,483,647."}</p>}
+        {validPreview ? t("Balance after adjustment · {0} credits", preview.toLocaleString("en-US")) : t("The resulting balance must be between 0 and 2,147,483,647.")}</p>}
       <ErrorNotice error={save.error} omitFields={["delta", "note"]} />
-      {intent && !save.isPending && <p className="text-sm text-muted-foreground">Retry to confirm the same adjustment. Its request ID prevents duplicate credits.</p>}
+      {intent && !save.isPending && <p className="text-sm text-muted-foreground">{t("Retry to confirm the same adjustment. Its request ID prevents duplicate credits.")}</p>}
       <Button type="submit" disabled={save.isPending || (!intent && (!validPreview || balance.isFetching || balance.isError))}>
-        {save.isPending ? "Saving adjustment…" : intent ? "Retry adjustment" : validDelta ? `${delta > 0 ? "Add" : "Deduct"} ${Math.abs(delta)} ${Math.abs(delta) === 1 ? "credit" : "credits"}` : "Apply adjustment"}
+        {save.isPending ? t("Saving adjustment…") : intent ? t("Retry adjustment") : validDelta ? `${delta > 0 ? t("Add") : t("Deduct")} ${Math.abs(delta)} ${Math.abs(delta) === 1 ? t("credit") : t("credits")}` : t("Apply adjustment")}
       </Button>
     </form>}
-    {result && <p role="status" className="rounded-xl bg-success-bg p-3 text-sm font-medium text-success">Credits updated. Confirmed balance · {result.balance.toLocaleString("en-US")}</p>}
+    {result && <p role="status" className="rounded-xl bg-success-bg p-3 text-sm font-medium text-success">{t("Credits updated. Confirmed balance ·")} {result.balance.toLocaleString("en-US")}</p>}
     <section className="space-y-3 border-t pt-4">
-      <h3 className="font-semibold">Credit activity log</h3>
-      {history.isPending ? <Pending label="Loading credit history…" /> : history.isError ?
+      <h3 className="font-semibold">{t("Credit activity log")}</h3>
+      {history.isPending ? <Pending label={t("Loading credit history…")} /> : history.isError ?
         <QueryError error={history.error} retry={() => void history.refetch()} /> : <>
           {history.data.items.length ? <ul className="divide-y rounded-xl border">
             {history.data.items.map((entry) => <li key={entry.id} className="grid gap-1 p-3 text-sm">
@@ -105,10 +109,10 @@ function CreditsForm({ account, intent, setIntent, setPending }: {
                 <span className={entry.delta > 0 ? "text-success" : "text-destructive"}>{entry.delta > 0 ? "+" : ""}{entry.delta}</span></div>
               <p className="text-xs text-muted-foreground">{dateLabel(entry.createdAt)}</p>
               {entry.note && <p className="wrap-break-word">{entry.note}</p>}
-              {entry.createdByAdminId && <p className="wrap-break-word text-xs text-muted-foreground">Admin {entry.createdByAdminId}</p>}
-              {entry.referenceId && <p className="wrap-break-word text-xs text-muted-foreground">Reference {entry.referenceId}</p>}
+              {entry.createdByAdminId && <p className="wrap-break-word text-xs text-muted-foreground">{t("Admin")} {entry.createdByAdminId}</p>}
+              {entry.referenceId && <p className="wrap-break-word text-xs text-muted-foreground">{t("Reference")} {entry.referenceId}</p>}
             </li>)}
-          </ul> : <p className="text-sm text-muted-foreground">No credit activity yet.</p>}
+          </ul> : <p className="text-sm text-muted-foreground">{t("No credit activity yet.")}</p>}
           <Pagination result={history.data} setPage={setPage} />
         </>}
     </section>

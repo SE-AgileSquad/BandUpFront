@@ -529,3 +529,12 @@ html:lang(fa) :where(h1, h2, h3):lang(fa) { line-height: 1.5; }
   .lucide-chevron-right, .lucide-panel-left-open, .lucide-panel-left-close) {
   scale: -1 1;
 }
+
+html[dir="rtl"] input:is([type="email"], [type="password"], [type="url"], [type="number"]) {
+  direction: ltr;
+}
+html[dir="rtl"] input[dir="ltr"]::placeholder { text-align: right; }
+html[dir="rtl"] :where([data-slot="dialog-close"], [data-slot="sheet-close"]).absolute {
+  right: auto;
+  left: 1rem;
+}
