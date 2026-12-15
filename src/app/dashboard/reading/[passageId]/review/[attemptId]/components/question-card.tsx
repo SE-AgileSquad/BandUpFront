@@ -1,5 +1,8 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
+import { useCopy } from "@/i18n/language";
 import { useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, LoaderCircle, Minus, Plus, Trash2, X, type LucideIcon } from "lucide-react";
@@ -8,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { useAddVocabularyCardMutation, useDeleteVocabularyCardMutation } from "@/app/dashboard/vocabulary/api/vocabulary.queries";
-import { REVIEW_COPY } from "../constants/review";
+import { createReviewCopy } from "../constants/review";
 import type { ReviewQuestionModel } from "../types";
 
 const STATUS: Record<ReviewStatus, { style: string; Icon: LucideIcon }> = {
@@ -42,6 +45,8 @@ function escapeRegExp(value: string) {
 }
 
 export function QuestionCard({ question, active, onShowEvidence, passage }: QuestionCardProps) {
+    const t = useTranslate();
+    const REVIEW_COPY = useCopy(createReviewCopy);
     const retryNoteId = useId();
     const [selectedWord, setSelectedWord] = useState<ReadingVocabulary | null>(null);
     const [saveOverride, setSaveOverride] = useState<{ vocabularyId: string; cardId: string | null; saved: boolean } | null>(null);
@@ -124,7 +129,7 @@ export function QuestionCard({ question, active, onShowEvidence, passage }: Ques
                 </span>
             </div>
 
-            <h3 className="text-[19px] leading-[27px] font-semibold text-foreground">
+            <h3 dir="ltr" lang="en" className="text-[19px] leading-[27px] font-semibold text-foreground">
                 {promptParts.map((part) => part.word ? (
                     <button key={part.key} type="button" className="mx-0.5 rounded-md bg-primary/10 px-1 text-primary underline decoration-primary/35 decoration-dotted underline-offset-4 outline-none transition hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-primary" onClick={() => setSelectedWord(part.word ?? null)} aria-haspopup="dialog">
                         {part.text}
@@ -135,28 +140,28 @@ export function QuestionCard({ question, active, onShowEvidence, passage }: Ques
             <Dialog open={selectedWord !== null} onOpenChange={(open) => { if (!open) setSelectedWord(null); }}>
                 <DialogContent className="max-h-[85vh] overflow-y-auto rounded-[24px] sm:max-w-lg">
                     {selectedWord && <>
-                        <DialogHeader className="pr-6 text-left">
-                            <span className="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-primary">Question {question.number} · vocabulary</span>
+                        <DialogHeader className="pr-6 text-start">
+                            <span className="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-primary">{t("Question")} {question.number} {t("· vocabulary")}</span>
                             <DialogTitle className="text-2xl font-bold">{selectedWord.word}</DialogTitle>
-                            <DialogDescription>{selectedWord.paraphrase || "Word from this reading question"}</DialogDescription>
+                            <DialogDescription>{selectedWord.paraphrase || t("Word from this reading question")}</DialogDescription>
                         </DialogHeader>
                         <div className="rounded-2xl bg-muted/60 p-4">
-                            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">In context</p>
-                            <p className="mt-1.5 text-sm leading-6 text-foreground">{selectedWord.contextSentence}</p>
+                            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">{t("In context")}</p>
+                            <p className="mt-1.5 text-sm leading-6 text-foreground" dir="ltr" lang="en">{selectedWord.contextSentence}</p>
                         </div>
                         <DialogFooter className="flex-row justify-between sm:justify-between">
                             {saved ? (
                                 <Button type="button" variant="outline" disabled={!savedCardId || deleteCard.isPending} className="text-destructive hover:text-destructive" onClick={() => void removeSelectedWord().catch(() => undefined)}>
-                                    {deleteCard.isPending ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Trash2 className="size-4" aria-hidden="true" />} Remove from Word Cards
+                                    {deleteCard.isPending ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Trash2 className="size-4" aria-hidden="true" />} {t("Remove from Word Cards")}
                                 </Button>
                             ) : (
                                 <Button type="button" variant="gradient" disabled={!selectedWord.isActive || addCard.isPending} onClick={() => void saveSelectedWord().catch(() => undefined)}>
-                                    {addCard.isPending ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />} Save to Word Cards
+                                    {addCard.isPending ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />} {t("Save to Word Cards")}
                                 </Button>
                             )}
                         </DialogFooter>
-                        {(addCard.isError || deleteCard.isError) && <p className="text-sm text-destructive" role="alert">Couldn’t update this word card. Please try again.</p>}
-                        {!selectedWord.isActive && !saved && <p className="text-sm text-muted-foreground">This word is no longer available to save.</p>}
+                        {(addCard.isError || deleteCard.isError) && <p className="text-sm text-destructive" role="alert">{t("Couldn’t update this word card. Please try again.")}</p>}
+                        {!selectedWord.isActive && !saved && <p className="text-sm text-muted-foreground">{t("This word is no longer available to save.")}</p>}
                     </>}
                 </DialogContent>
             </Dialog>
@@ -164,7 +169,7 @@ export function QuestionCard({ question, active, onShowEvidence, passage }: Ques
             <dl className="flex flex-col gap-1.5 text-[14px] leading-[21px]">
                 <div className="flex flex-wrap gap-x-2">
                     <dt className="text-muted-foreground">{REVIEW_COPY.yourAnswer}</dt>
-                    <dd className="min-w-0 font-semibold break-words text-foreground">
+                    <dd dir="auto" className="min-w-0 font-semibold break-words text-foreground">
                         {question.yourAnswer ?? REVIEW_COPY.notAnswered}
                     </dd>
                 </div>
@@ -172,7 +177,7 @@ export function QuestionCard({ question, active, onShowEvidence, passage }: Ques
                     <dt className="text-muted-foreground">
                         {multiple ? REVIEW_COPY.acceptedAnswers : REVIEW_COPY.correctAnswer}
                     </dt>
-                    <dd className="min-w-0 font-semibold break-words text-foreground">
+                    <dd dir="auto" className="min-w-0 font-semibold break-words text-foreground">
                         {question.correctLabels.join(" / ")}
                     </dd>
                 </div>
@@ -183,7 +188,7 @@ export function QuestionCard({ question, active, onShowEvidence, passage }: Ques
                     <p className="text-[13px] leading-[1.4] font-semibold text-primary">
                         {REVIEW_COPY.explanation}
                     </p>
-                    <p className="text-[14px] leading-[22px] whitespace-pre-line text-foreground">
+                    <p dir="ltr" lang="en" className="text-[14px] leading-[22px] whitespace-pre-line text-foreground">
                         {question.explanation}
                     </p>
                 </div>
@@ -194,7 +199,7 @@ export function QuestionCard({ question, active, onShowEvidence, passage }: Ques
                     <p className="text-[13px] leading-[1.4] font-semibold text-warning-soft-foreground">
                         {REVIEW_COPY.unspecifiedPart}
                     </p>
-                    <p className="text-[14px] leading-[22px] whitespace-pre-line text-foreground">
+                    <p dir="ltr" lang="en" className="text-[14px] leading-[22px] whitespace-pre-line text-foreground">
                         {question.unspecifiedPart}
                     </p>
                 </div>

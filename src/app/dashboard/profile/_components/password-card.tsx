@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { Check, Circle, LockKeyhole } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { FormField } from "@/components/auth/form-field";
@@ -17,15 +19,16 @@ type PasswordCardProps = {
 };
 
 export function PasswordCard({ blocked, pending, updatePassword }: PasswordCardProps) {
+    const t = useTranslate();
     const [open, setOpen] = useState(false);
 
     return (
-        <ProfileCard title="Password" icon={LockKeyhole} description="Change the password you use to sign in.">
+        <ProfileCard title={t("Password")} icon={LockKeyhole} description={t("Change the password you use to sign in.")}>
             {open ? (
                 <PasswordForm blocked={blocked} pending={pending} updatePassword={updatePassword} close={() => setOpen(false)} />
             ) : (
                 <Button type="button" variant="outline" className={cn(profileButtonClass, profileOutlineClass)} onClick={() => setOpen(true)}>
-                    Change password
+                    {t("Change password")}
                 </Button>
             )}
         </ProfileCard>
@@ -33,6 +36,7 @@ export function PasswordCard({ blocked, pending, updatePassword }: PasswordCardP
 }
 
 function PasswordForm({ blocked, pending, updatePassword, close }: PasswordCardProps & { close: () => void }) {
+    const t = useTranslate();
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -47,9 +51,9 @@ function PasswordForm({ blocked, pending, updatePassword, close }: PasswordCardP
     ];
     const reusedPassword = newPassword.length > 0 && newPassword === currentPassword;
     const newError = newPasswordError
-        ?? (reusedPassword ? "Choose a password different from your current password." : undefined);
+        ?? (reusedPassword ? t("Choose a password different from your current password.") : undefined);
     const confirmationError = confirmPassword && newPassword !== confirmPassword
-        ? "The new passwords don’t match."
+        ? t("The new passwords don’t match.")
         : undefined;
     const canSubmit = !blocked && !pending && currentPassword.length > 0
         && confirmPassword.length > 0 && !confirmationError
@@ -68,16 +72,16 @@ function PasswordForm({ blocked, pending, updatePassword, close }: PasswordCardP
             setNewPasswordError(newFieldError);
             if (!currentFieldError && !newFieldError) {
                 setGeneralError(error instanceof ApiError && error.status === 429
-                    ? "Too many attempts. Wait a minute before trying again."
-                    : "We couldn’t update your password. Please try again.");
+                    ? t("Too many attempts. Wait a minute before trying again.")
+                    : t("We couldn’t update your password. Please try again."));
             }
         }
     }
 
     return (
         <form className="flex flex-col gap-4" onSubmit={submit} aria-busy={pending}>
-            {generalError && <ProfileNotice tone="error">{generalError}</ProfileNotice>}
-            <FormField label="Current password" error={currentError}>
+            {generalError && <ProfileNotice tone="error">{t(generalError)}</ProfileNotice>}
+            <FormField label={t("Current password")} error={currentError}>
                 <PasswordInput
                     name="currentPassword"
                     autoComplete="current-password"
@@ -93,10 +97,10 @@ function PasswordForm({ blocked, pending, updatePassword, close }: PasswordCardP
                     }}
                 />
             </FormField>
-            <FormField label="New password" error={newError}>
+            <FormField label={t("New password")} error={newError}>
                 <PasswordInput
                     name="newPassword"
-                    placeholder="New password"
+                    placeholder={t("New password")}
                     required
                     maxLength={128}
                     className="bg-card"
@@ -108,10 +112,10 @@ function PasswordForm({ blocked, pending, updatePassword, close }: PasswordCardP
                     }}
                 />
             </FormField>
-            <FormField label="Confirm new password" error={confirmationError}>
+            <FormField label={t("Confirm new password")} error={confirmationError}>
                 <PasswordInput
                     name="confirmPassword"
-                    placeholder="Re-enter your new password"
+                    placeholder={t("Re-enter your new password")}
                     required
                     maxLength={128}
                     className="bg-card"
@@ -120,24 +124,24 @@ function PasswordForm({ blocked, pending, updatePassword, close }: PasswordCardP
                     onChange={(event) => setConfirmPassword(event.target.value)}
                 />
             </FormField>
-            <ul aria-label="New password requirements" className="flex flex-wrap gap-x-4 gap-y-2 rounded-nav bg-primary-soft px-4 py-3 text-xs text-muted-foreground">
+            <ul aria-label={t("New password requirements")} className="flex flex-wrap gap-x-4 gap-y-2 rounded-nav bg-primary-soft px-4 py-3 text-xs text-muted-foreground">
                 {requirements.map(({ label, met }) => {
                     const Icon = met ? Check : Circle;
                     return (
                         <li key={label} className={cn("flex items-center gap-2", met && "text-success")}>
                             <Icon aria-hidden className="size-3" />
                             <span className="sr-only">{met ? "Met. " : "Required. "}</span>
-                            {label}
+                            {t(label)}
                         </li>
                     );
                 })}
             </ul>
             <div className="flex flex-wrap gap-2">
                 <Button type="submit" className={cn(profileButtonClass, profileSubmitClass)} disabled={!canSubmit}>
-                    {pending ? "Updating…" : "Update password"}
+                    {pending ? t("Updating…") : t("Update password")}
                 </Button>
                 <Button type="button" variant="ghost" className={profileButtonClass} disabled={pending} onClick={close}>
-                    Cancel
+                    {t("Cancel")}
                 </Button>
             </div>
         </form>

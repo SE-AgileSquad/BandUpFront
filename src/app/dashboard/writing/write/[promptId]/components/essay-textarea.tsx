@@ -1,10 +1,13 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
+import { useCopy } from "@/i18n/language";
 import { useCallback, useEffect } from "react";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Bold, Italic, Link2, List, ListOrdered, Underline } from "lucide-react";
-import { EDITOR_COPY } from "../constants/editor";
+import { createEditorCopy } from "../constants/editor";
 
 type EssayTextareaProps = {
     value: string;
@@ -14,6 +17,8 @@ type EssayTextareaProps = {
 };
 
 export function EssayTextarea({ value, onChange, readOnly, describedBy }: EssayTextareaProps) {
+    const t = useTranslate();
+    const EDITOR_COPY = useCopy(createEditorCopy);
     const updateValue = useCallback((html: string) => onChange(html), [onChange]);
 
     const editor = useEditor({
@@ -63,7 +68,7 @@ export function EssayTextarea({ value, onChange, readOnly, describedBy }: EssayT
         { label: "Numbered list", icon: ListOrdered, active: active?.orderedList ?? false, run: () => editor.chain().focus().toggleOrderedList().run() },
         {
             label: "Insert link", icon: Link2, active: active?.link ?? false, run: () => {
-                const entered = window.prompt("Enter a web address for this link");
+                const entered = window.prompt(t("Enter a web address for this link"));
                 if (!entered) return;
                 const href = /^(https?:|mailto:)/i.test(entered) ? entered : `https://${entered}`;
                 try {
@@ -89,7 +94,7 @@ export function EssayTextarea({ value, onChange, readOnly, describedBy }: EssayT
 
     return (
         <div className="overflow-hidden rounded-[14px] border border-border bg-primary-soft transition-colors focus-within:border-primary">
-            <div className="relative h-[320px] overflow-y-auto overscroll-contain sm:h-[380px]">
+            <div dir="ltr" lang="en" className="relative h-[320px] overflow-y-auto overscroll-contain sm:h-[380px]">
                 <EditorContent editor={editor} />
                 {!value && !editor?.isFocused && (
                     <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 px-[21px] py-[18px] text-[16px] leading-[27px] text-muted-foreground">
@@ -97,23 +102,23 @@ export function EssayTextarea({ value, onChange, readOnly, describedBy }: EssayT
                     </span>
                 )}
             </div>
-            <div className="flex items-center gap-1 border-t border-border bg-card/60 px-3 py-2" role="toolbar" aria-label="Essay formatting">
+            <div className="flex items-center gap-1 border-t border-border bg-card/60 px-3 py-2" role="toolbar" aria-label={t("Essay formatting")}>
                 {buttons.map(({ label, icon: Icon, active, run }, index) => (
                     <button
                         key={label}
                         type="button"
-                        title={label}
-                        aria-label={label}
+                        title={t(label)}
+                        aria-label={t(label)}
                         aria-pressed={active}
                         disabled={readOnly || !editor}
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={run}
-                        className={`inline-flex size-8 items-center justify-center rounded-md text-foreground hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 ${active ? "bg-primary-soft text-primary" : ""} ${index === 3 ? "ml-2 border-l border-border pl-2" : ""}`}
+                        className={`inline-flex size-8 items-center justify-center rounded-md text-foreground hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 ${active ? "bg-primary-soft text-primary" : ""} ${index === 3 ? "ms-2 border-s border-border ps-2" : ""}`}
                     >
                         <Icon className="size-[17px]" aria-hidden="true" />
                     </button>
                 ))}
-                <span className="ml-auto text-[12px] leading-5 text-muted-foreground">{editor?.getText().length ?? 0} chars</span>
+                <span className="ms-auto text-[12px] leading-5 text-muted-foreground">{editor?.getText().length ?? 0} {t("chars")}</span>
             </div>
         </div>
     );

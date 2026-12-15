@@ -1,32 +1,34 @@
-export const ESSAYS_COPY = {
+import { english, type Translate } from "@/i18n/format";
+export const createEssaysCopy = (t: Translate) => ({
     metadata: "My Essays · BandUp",
-    title: "My Essays",
-    subtitle: "Your submitted essays and their estimated feedback.",
-    listLabel: "Submitted essays",
-    noScore: "No score yet",
-    scoreLabel: "Overall score",
-    viewFeedback: "View feedback",
-    feedbackPending: "Feedback in progress",
-    feedbackUnavailable: "Feedback unavailable",
-    loading: "Loading essays",
+    title: t("My Essays"),
+    subtitle: t("Your submitted essays and their estimated feedback."),
+    listLabel: t("Submitted essays"),
+    noScore: t("No score yet"),
+    scoreLabel: t("Overall score"),
+    viewFeedback: t("View feedback"),
+    feedbackPending: t("Feedback in progress"),
+    feedbackUnavailable: t("Feedback unavailable"),
+    loading: t("Loading essays"),
     status: {
-        ready: "Feedback ready",
-        reviewing: "Reviewing",
-        failed: "Failed · 1 credit returned",
+        ready: t("Feedback ready"),
+        reviewing: t("Reviewing"),
+        failed: t("Failed · 1 credit returned"),
     },
     empty: {
-        imageAlt: "BandUp mascot ready to write",
-        title: "Your first essay starts here",
+        imageAlt: t("BandUp mascot ready to write"),
+        title: t("Your first essay starts here"),
         description: (freeChecks: number | null) =>
-            `Write an essay to get estimated feedback across four IELTS criteria.${freeChecks === null
+            t("Write an essay to get estimated feedback across four IELTS criteria.{0}", freeChecks === null
                 ? ""
-                : ` You have ${freeChecks} free Writing ${freeChecks === 1 ? "check" : "checks"}.`
-            }`,
-        cta: "Write my first essay",
+                : t(" You have {0} free Writing {1}.", freeChecks, freeChecks === 1 ? "check" : "checks")),
+        cta: t("Write my first essay"),
     },
     error: {
-        title: "Couldn’t load your essays",
-        text: "Check your connection and try again.",
-        retry: "Try again",
+        title: t("Couldn’t load your essays"),
+        text: t("Check your connection and try again."),
+        retry: t("Try again"),
     },
-} as const;
+} as const);
+
+export const ESSAYS_COPY = createEssaysCopy(english);

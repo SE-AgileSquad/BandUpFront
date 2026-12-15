@@ -1,7 +1,12 @@
+"use client";
+
+import { useTranslate } from "@/i18n/language";
+
 import { FEATURES } from "../constants/landing";
 import { FeatureRow } from "./feature-row";
 
 export function FeaturesSection() {
+    const t = useTranslate();
     return (
         <section
             id="features"
@@ -9,7 +14,7 @@ export function FeaturesSection() {
             className="container-page scroll-mt-24"
         >
             <h2 id="features-title" className="sr-only">
-                {FEATURES.srTitle}
+                {t(FEATURES.srTitle)}
             </h2>
             <div className="flex flex-col gap-12 lg:gap-20">
                 {FEATURES.rows.map((row) => (

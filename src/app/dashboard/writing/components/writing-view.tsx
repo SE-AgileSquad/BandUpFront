@@ -1,15 +1,18 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ImageSlot } from "@/components/shared/image-slot";
 import { WRITING_PATHS } from "../_shared/constants/writing";
-import { WRITING_COPY } from "../constants/writing";
-
-const OPTIONS = [
-    { ...WRITING_COPY.options.essays, href: WRITING_PATHS.ESSAYS },
-    { ...WRITING_COPY.options.topics, href: WRITING_PATHS.TOPICS },
-];
+import { createWritingCopy } from "../constants/writing";
 
 export function WritingView() {
+    const WRITING_COPY = useCopy(createWritingCopy);
+    const OPTIONS = [
+        { ...WRITING_COPY.options.essays, href: WRITING_PATHS.ESSAYS },
+        { ...WRITING_COPY.options.topics, href: WRITING_PATHS.TOPICS },
+    ];
     return (
         <div className="flex flex-1 flex-col gap-5 lg:-mx-10 lg:-my-9 lg:px-10 lg:py-9">
             <header className="flex flex-col gap-2">

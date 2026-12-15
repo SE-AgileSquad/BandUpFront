@@ -1,7 +1,10 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import { BarChart3, CircleCheck, Star, Target } from "lucide-react";
 import { ImageSlot } from "@/components/shared/image-slot";
 import type { ResultPayload } from "@/app/dashboard/reading/_shared/types";
-import { RESULT_COPY } from "../constants/result";
+import { createResultCopy } from "../constants/result";
 
 function mascotForPercentage(percentage: number) {
     if (percentage >= 70) return "/images/result/img_happy.png";
@@ -10,6 +13,7 @@ function mascotForPercentage(percentage: number) {
 }
 
 export function ScoreCard({ result }: { result: ResultPayload }) {
+    const RESULT_COPY = useCopy(createResultCopy);
     const ratio = result.total > 0 ? result.correct / result.total : 0;
     const accuracy = Math.round(ratio * 100);
     const illuminatedStars = accuracy >= 70 ? 3 : accuracy >= 40 ? 2 : 1;

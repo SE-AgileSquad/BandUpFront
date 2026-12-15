@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,13 +18,14 @@ const tabClass =
     "flex w-16 flex-col items-center gap-1 rounded-nav py-1 text-[11px] leading-[14px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring";
 
 export function MobileBottomNav() {
+    const t = useTranslate();
     const pathname = usePathname();
     const [practiceOpen, setPracticeOpen] = useState(false);
 
     return (
         <>
             <nav
-                aria-label={DASHBOARD_COPY.primaryNavLabel}
+                aria-label={t(DASHBOARD_COPY.primaryNavLabel)}
                 className="fixed inset-x-0 bottom-0 z-30 px-2 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:hidden"
             >
                 <ul className="flex h-[68px] items-center justify-between rounded-dock border-t border-border bg-card px-4">
@@ -45,7 +48,7 @@ export function MobileBottomNav() {
                                         )}
                                     >
                                         <Icon aria-hidden className="size-6" />
-                                        {tab.label}
+                                        {t(tab.label)}
                                     </button>
                                 </li>
                             );
@@ -63,7 +66,7 @@ export function MobileBottomNav() {
                                     )}
                                 >
                                     <Icon aria-hidden className="size-6" />
-                                    {tab.label}
+                                    {t(tab.label)}
                                 </Link>
                             </li>
                         );

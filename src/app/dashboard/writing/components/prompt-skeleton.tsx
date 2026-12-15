@@ -1,6 +1,10 @@
-import { WRITING_COPY } from "../constants/writing";
+"use client";
+
+import { useCopy } from "@/i18n/language";
+import { createWritingCopy } from "../constants/writing";
 
 export function PromptSkeleton() {
+    const WRITING_COPY = useCopy(createWritingCopy);
     return (
         <div
             role="status"

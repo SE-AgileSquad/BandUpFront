@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type Ref } from "react";
 import { env } from "@/config/env";
 import { cn } from "@/lib/utils";
@@ -71,6 +73,7 @@ type CaptchaFieldProps = {
 };
 
 export function CaptchaField({ value, onChange, error, ref }: CaptchaFieldProps) {
+    const t = useTranslate();
     const useLocalCaptcha = useSyncExternalStore(subscribeToHost, allowLocalCaptcha, serverHostSnapshot);
     const messageId = useId();
     const containerRef = useRef<HTMLDivElement>(null);
@@ -136,14 +139,14 @@ export function CaptchaField({ value, onChange, error, ref }: CaptchaFieldProps)
         }
     }, [value]);
 
-    const message = error ?? (useLocalCaptcha ? null : widgetError ?? (!env.turnstileSiteKey ? "CAPTCHA is not configured." : null));
+    const message = error ?? (useLocalCaptcha ? null : widgetError ?? (!env.turnstileSiteKey ? t("CAPTCHA is not configured.") : null));
 
     return (
         <div
             ref={ref}
             tabIndex={-1}
             role="group"
-            aria-label="CAPTCHA verification"
+            aria-label={t("CAPTCHA verification")}
             aria-describedby={message ? messageId : undefined}
             className={cn(
                 "flex min-h-[78px] flex-col items-center justify-center gap-2 rounded-field border border-field-border bg-card p-3",
@@ -158,12 +161,12 @@ export function CaptchaField({ value, onChange, error, ref }: CaptchaFieldProps)
                         checked={value === localCaptchaToken}
                         onChange={(event) => onChange(event.target.checked ? localCaptchaToken : null)}
                     />
-                    Verify for local testing
+                    {t("Verify for local testing")}
                 </label>
             ) : <div ref={containerRef} className="flex w-full justify-center" />}
             {message && (
                 <p id={messageId} role="alert" className="text-center text-[12px] leading-[18px] text-destructive">
-                    {message}
+                    {t(message)}
                 </p>
             )}
         </div>

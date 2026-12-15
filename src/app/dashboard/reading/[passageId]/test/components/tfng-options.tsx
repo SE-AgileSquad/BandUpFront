@@ -33,7 +33,7 @@ export function TfngOptions({ labelledBy, value, disabled, onChange }: TfngOptio
     }
 
     return (
-        <div role="radiogroup" aria-labelledby={labelledBy} className="flex flex-col gap-2.5">
+        <div dir="ltr" lang="en" role="radiogroup" aria-labelledby={labelledBy} className="flex flex-col gap-2.5">
             {TFNG_OPTIONS.map((option, index) => {
                 const selected = option.value === value;
                 const focusable = selected || (selectedIndex === -1 && index === 0);
@@ -53,7 +53,7 @@ export function TfngOptions({ labelledBy, value, disabled, onChange }: TfngOptio
                         }}
                         onKeyDown={(event) => handleKeyDown(event, index)}
                         className={cn(
-                            "flex w-full items-center gap-3 rounded-field border px-4 py-[14px] text-left text-[15px] leading-[22px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
+                            "flex w-full items-center gap-3 rounded-field border px-4 py-[14px] text-start text-[15px] leading-[22px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed",
                             selected ? "border-primary bg-primary-soft" : "border-border bg-card",
                         )}
                     >

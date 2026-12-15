@@ -1,8 +1,9 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import { formatClockFromMs } from "@/app/dashboard/reading/_shared/lib/format-time";
 import { cn } from "@/lib/utils";
-import { LIST_COPY } from "../constants/list";
+import { createListCopy } from "../constants/list";
 import type { ListItem, ListState } from "../hooks/use-list-items";
 import { PassageImage } from "./passage-image";
 
@@ -12,7 +13,7 @@ const BADGE_STYLES: Record<ListState["kind"], string> = {
     completed: "bg-success-bg text-success",
 };
 
-function metaFor(item: ListItem) {
+function metaFor(item: ListItem, LIST_COPY: ReturnType<typeof createListCopy>) {
     const { passage, state } = item;
     const { meta } = LIST_COPY;
 
@@ -34,19 +35,20 @@ type PassageCardProps = {
 };
 
 export function PassageCard({ item, onSelect }: PassageCardProps) {
+    const LIST_COPY = useCopy(createListCopy);
     const { passage, state } = item;
 
     return (
         <button
             type="button"
             onClick={() => onSelect(item)}
-            className="flex w-full flex-col gap-[10px] rounded-card border border-border bg-card p-3 text-left outline-none transition-colors hover:bg-primary-soft/80 focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex w-full flex-col gap-[10px] rounded-card border border-border bg-card p-3 text-start outline-none transition-colors hover:bg-primary-soft/80 focus-visible:ring-2 focus-visible:ring-ring"
         >
             <PassageImage src={passage.imageUrl} seed={passage.title} id={passage.id} />
-            <span className="text-[18px] leading-[26px] font-bold text-foreground">
+            <span dir="ltr" lang="en" className="text-[18px] leading-[26px] font-bold text-foreground">
                 {passage.title}
             </span>
-            <span className="text-[13px] leading-[1.4] text-muted-foreground">{metaFor(item)}</span>
+            <span className="text-[13px] leading-[1.4] text-muted-foreground">{metaFor(item, LIST_COPY)}</span>
             <span className="mt-1 flex items-center justify-between gap-2">
                 <span
                     className={cn(

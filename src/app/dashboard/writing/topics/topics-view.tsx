@@ -1,15 +1,20 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
+import { useCopy } from "@/i18n/language";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePromptsQuery } from "../_shared/api/writing.queries";
 import { WRITING_PATHS } from "../_shared/constants/writing";
-import { WRITING_COPY } from "../constants/writing";
+import { createWritingCopy } from "../constants/writing";
 import { PromptCard } from "../components/prompt-card";
 import { PromptSkeleton } from "../components/prompt-skeleton";
 
 export function TopicsView() {
+    const t = useTranslate();
+    const WRITING_COPY = useCopy(createWritingCopy);
     const { data, isPending, isError, refetch } = usePromptsQuery();
 
     return (
@@ -18,15 +23,15 @@ export function TopicsView() {
                 <div className="flex items-center gap-3">
                     <Link
                         href={WRITING_PATHS.HOME}
-                        aria-label="Back to Writing options"
+                        aria-label={t("Back to Writing options")}
                         className="grid size-10 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary/50 hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                         <ArrowLeft aria-hidden className="size-5" />
                     </Link>
-                    <h1 className="text-page-title text-foreground">Writing Topics</h1>
+                    <h1 className="text-page-title text-foreground">{t("Writing Topics")}</h1>
                 </div>
                 <p className="text-[15px] leading-[22px] text-muted-foreground">
-                    Choose a Task 2 prompt. Each feedback check uses 1 credit.
+                    {t("Choose a Task 2 prompt. Each feedback check uses 1 credit.")}
                 </p>
 
                 {isPending ? (

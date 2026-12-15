@@ -1,12 +1,15 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
+import { useCopy } from "@/i18n/language";
 import { useMemo, useState } from "react";
 import { notFound } from "next/navigation";
 import { useReviewQuery } from "@/app/dashboard/reading/_shared/api/reading.queries";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/types/api";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { REVIEW_COPY } from "../constants/review";
+import { createReviewCopy } from "../constants/review";
 import { useEvidenceFocus } from "../hooks/use-evidence-focus";
 import { adaptReview } from "../lib/adapt-review";
 import { filterQuestions } from "../lib/filter-questions";
@@ -30,6 +33,8 @@ function Panel({ title, text, action }: { title: string; text?: string; action?:
 }
 
 export function ReviewView({ attemptId }: { attemptId: string }) {
+    const t = useTranslate();
+    const REVIEW_COPY = useCopy(createReviewCopy);
     const query = useReviewQuery(attemptId);
     const [filter, setFilter] = useState<FilterKey>("all");
     const { activeId, focusTick, show } = useEvidenceFocus();
@@ -73,10 +78,10 @@ export function ReviewView({ attemptId }: { attemptId: string }) {
                 <Tabs defaultValue="questions">
                     <TabsList className="h-auto w-fit gap-1 rounded-full border border-border bg-muted/60 p-1">
                         <TabsTrigger value="questions" className="rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                            Questions
+                            {t("Questions")}
                         </TabsTrigger>
                         <TabsTrigger value="words" className="rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                            Word cards
+                            {t("Word cards")}
                         </TabsTrigger>
                     </TabsList>
 

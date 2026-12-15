@@ -1,5 +1,7 @@
 "use client";
 
+import { usePersian, useTranslate } from "@/i18n/language";
+
 import { useId, type ComponentProps } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
@@ -12,6 +14,8 @@ const linkClass =
     "font-medium text-primary underline-offset-2 hover:underline focus-visible:underline";
 
 export function TermsField({ error, ...props }: TermsFieldProps) {
+    const isFa = usePersian();
+    const t = useTranslate();
     const id = useId();
     const errorId = `${id}-error`;
     const { terms } = REGISTER_COPY;
@@ -37,25 +41,25 @@ export function TermsField({ error, ...props }: TermsFieldProps) {
                     htmlFor={id}
                     className="text-[12px] leading-[18px] text-muted-foreground"
                 >
-                    {terms.prefix}
+                    {isFa ? "با " : terms.prefix}
                     <Link
                         href={ROUTES.TERMS}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={linkClass}
                     >
-                        {terms.termsLabel}
+                        {t(terms.termsLabel)}
                     </Link>
-                    {terms.joiner}
+                    {isFa ? " و " : terms.joiner}
                     <Link
                         href={ROUTES.PRIVACY}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={linkClass}
                     >
-                        {terms.privacyLabel}
+                        {t(terms.privacyLabel)}
                     </Link>
-                    {terms.suffix}
+                    {isFa ? " موافقم." : terms.suffix}
                 </label>
             </div>
             {error && (
@@ -64,7 +68,7 @@ export function TermsField({ error, ...props }: TermsFieldProps) {
                     role="alert"
                     className="text-[12px] leading-[18px] text-destructive"
                 >
-                    {error}
+                    {t(error)}
                 </p>
             )}
         </div>

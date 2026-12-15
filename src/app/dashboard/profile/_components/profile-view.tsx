@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, LogOut, PenLine, UserRound } from "lucide-react";
 import Link from "next/link";
@@ -29,6 +31,7 @@ import {
 const nameLimit = 60;
 
 export function ProfileView() {
+    const t = useTranslate();
     const { user } = useAuth();
     const query = useQuery({
         queryKey: profileKey(user?.id),
@@ -41,16 +44,16 @@ export function ProfileView() {
         <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 lg:gap-6">
             {user ? (
                 <ProfileHero fullName={query.data?.fullName ?? user.displayName} email={query.data?.email ?? user.email} />
-            ) : <PageTitle title="Profile" />}
+            ) : <PageTitle title={t("Profile")} />}
             {query.data ? (
                 <ProfileDetails key={query.data.id} profile={query.data} />
             ) : (
                 <>
                     {query.isError && !query.isFetching ? (
-                        <ProfileCard title="Profile unavailable">
-                            <ProfileNotice tone="error">We couldn’t load your profile. Please try again.</ProfileNotice>
+                        <ProfileCard title={t("Profile unavailable")}>
+                            <ProfileNotice tone="error">{t("We couldn’t load your profile. Please try again.")}</ProfileNotice>
                             <Button type="button" variant="outline" className={cn(profileButtonClass, profileOutlineClass)} onClick={() => void query.refetch()}>
-                                Try again
+                                {t("Try again")}
                             </Button>
                         </ProfileCard>
                     ) : <ProfileSkeleton />}
@@ -61,6 +64,7 @@ export function ProfileView() {
 }
 
 function ProfileDetails({ profile }: { profile: Profile }) {
+    const t = useTranslate();
     const queryClient = useQueryClient();
     const logout = useLogout();
     const [draftName, setDraftName] = useState<string | null>(null);
@@ -83,8 +87,8 @@ function ProfileDetails({ profile }: { profile: Profile }) {
     });
     const fullName = (draftName ?? profile.fullName).trim();
     const localNameError = draftName === null ? undefined
-        : !fullName ? "Full name is required."
-        : fullName.length > nameLimit ? "Full name must be 60 characters or fewer."
+        : !fullName ? t("Full name is required.")
+        : fullName.length > nameLimit ? t("Full name must be 60 characters or fewer.")
         : undefined;
     const nameError = localNameError ?? getFieldError(save.error, "fullName");
     const busy = save.isPending || changingPassword || logout.isPending;
@@ -112,18 +116,18 @@ function ProfileDetails({ profile }: { profile: Profile }) {
     return (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] lg:gap-6">
             <div className="grid gap-4 lg:gap-6">
-                <ProfileCard title="Account" icon={UserRound}>
-                    {save.isSuccess && <ProfileNotice tone="success">Changes saved</ProfileNotice>}
+                <ProfileCard title={t("Account")} icon={UserRound}>
+                    {save.isSuccess && <ProfileNotice tone="success">{t("Changes saved")}</ProfileNotice>}
                     {save.isError && !nameError && (
-                        <ProfileNotice tone="error">We couldn’t save your changes. Please try again.</ProfileNotice>
+                        <ProfileNotice tone="error">{t("We couldn’t save your changes. Please try again.")}</ProfileNotice>
                     )}
                     <form className="flex flex-col gap-4" onSubmit={submitName} aria-busy={save.isPending}>
-                        <FormField label="Full name" error={nameError}>
+                        <FormField label={t("Full name")} error={nameError}>
                             <FieldInput
                                 name="fullName"
                                 autoComplete="name"
                                 dir="auto"
-                                placeholder="Full name"
+                                placeholder={t("Full name")}
                                 required
                                 className="bg-card"
                                 value={draftName ?? profile.fullName}
@@ -134,32 +138,32 @@ function ProfileDetails({ profile }: { profile: Profile }) {
                                 }}
                             />
                         </FormField>
-                        <FormField label="Email" helper="Your sign-in email is read-only.">
+                        <FormField label={t("Email")} helper="Your sign-in email is read-only.">
                             <FieldInput type="email" value={profile.email} readOnly className="bg-primary-soft text-muted-foreground" />
                         </FormField>
                         <Button type="submit" className={cn(profileButtonClass, profileSubmitClass)} disabled={!canSave}>
-                            {save.isPending ? "Saving…" : "Save changes"}
+                            {save.isPending ? t("Saving…") : t("Save changes")}
                         </Button>
                     </form>
                 </ProfileCard>
                 <PasswordCard blocked={save.isPending || logout.isPending} pending={changingPassword} updatePassword={updatePassword} />
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-6">
-                <ProfileCard title="Writing credits" icon={PenLine} className="bg-linear-to-br from-card to-primary-soft">
+                <ProfileCard title={t("Writing credits")} icon={PenLine} className="bg-linear-to-br from-card to-primary-soft">
                     {creditBalance === null ? (
-                        <p className="font-semibold">Credits unavailable</p>
+                        <p className="font-semibold">{t("Credits unavailable")}</p>
                     ) : (
                         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                             <span className="text-4xl/none font-bold tracking-tight tabular-nums text-accent-foreground">{creditBalance.toLocaleString("en-US")}</span>
-                            <span className="text-sm font-medium text-muted-foreground">{creditBalance === 1 ? "credit left" : "credits left"}</span>
+                            <span className="text-sm font-medium text-muted-foreground">{creditBalance === 1 ? t("credit left") : t("credits left")}</span>
                         </p>
                     )}
                     <Button asChild variant="outline" className="h-11 justify-between rounded-nav px-4 font-semibold text-accent-foreground">
-                        <Link href={DASHBOARD_ROUTES.BILLING}>View billing <ArrowRight aria-hidden /></Link>
+                        <Link href={DASHBOARD_ROUTES.BILLING}>{t("View billing")} <ArrowRight aria-hidden /></Link>
                     </Button>
                 </ProfileCard>
-                <ProfileCard title="Session" icon={LogOut} description="Sign out on this device.">
-                    {logout.isError && <ProfileNotice tone="error">We couldn’t sign you out. Please try again.</ProfileNotice>}
+                <ProfileCard title={t("Session")} icon={LogOut} description={t("Sign out on this device.")}>
+                    {logout.isError && <ProfileNotice tone="error">{t("We couldn’t sign you out. Please try again.")}</ProfileNotice>}
                     <Button
                         type="button"
                         variant="outline"
@@ -167,7 +171,7 @@ function ProfileDetails({ profile }: { profile: Profile }) {
                         disabled={busy}
                         onClick={() => logout.mutate()}
                     >
-                        {logout.isPending ? "Signing out…" : "Sign out"}
+                        {logout.isPending ? t("Signing out…") : t("Sign out")}
                     </Button>
                 </ProfileCard>
             </div>

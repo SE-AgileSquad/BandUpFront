@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import type { Ref } from "react";
 import { OTPInput, REGEXP_ONLY_DIGITS } from "input-otp";
 import { cn } from "@/lib/utils";
@@ -25,10 +27,11 @@ export function OtpInput({
     "aria-label": ariaLabel = "Verification code",
     ref,
 }: OtpInputProps) {
+    const t = useTranslate();
     const isError = status === "error";
 
     return (
-        <OTPInput
+        <OTPInput dir="ltr"
             ref={ref}
             value={value}
             onChange={onChange}
@@ -38,9 +41,9 @@ export function OtpInput({
             autoComplete="one-time-code"
             autoFocus={autoFocus}
             disabled={disabled}
-            aria-label={ariaLabel}
+            aria-label={t(ariaLabel)}
             aria-invalid={isError || undefined}
-            containerClassName="flex gap-2.5 has-[input:disabled]:opacity-50"
+            containerClassName="flex [direction:ltr] gap-2.5 has-[input:disabled]:opacity-50"
             render={({ slots }) => (
                 <>
                     {slots.map((slot, index) => (

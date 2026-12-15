@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { WRITING_PATHS } from "@/app/dashboard/writing/_shared/constants/writing";
@@ -10,10 +11,11 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useWritingCredits } from "@/hooks/use-writing-credits";
 import { cn } from "@/lib/utils";
-import { STATUS_COPY } from "../constants/status";
+import { createStatusCopy } from "../constants/status";
 import { StatusCard } from "./status-card";
 
 export function CreditReturnedView({ detail }: { detail: SubmissionDetail | undefined }) {
+    const STATUS_COPY = useCopy(createStatusCopy);
     const router = useRouter();
     const { user } = useAuth();
     const { data: credits } = useWritingCredits();
@@ -33,7 +35,7 @@ export function CreditReturnedView({ detail }: { detail: SubmissionDetail | unde
             {credits ? (
                 <div
                     role="status"
-                    className="flex w-full flex-col gap-1 rounded-[20px] border border-success/30 bg-success-bg px-5 py-4 text-left text-success"
+                    className="flex w-full flex-col gap-1 rounded-[20px] border border-success/30 bg-success-bg px-5 py-4 text-start text-success"
                 >
                     <p className="text-[15px] leading-[22px] font-semibold">{copy.noticeTitle}</p>
                     <p className="text-[14px] leading-[21px] text-foreground">
@@ -45,7 +47,7 @@ export function CreditReturnedView({ detail }: { detail: SubmissionDetail | unde
             )}
 
             {detail ? (
-                <p className="w-full rounded-[20px] border border-border p-4 text-left text-[14px] leading-[21px] text-foreground">
+                <p className="w-full rounded-[20px] border border-border p-4 text-start text-[14px] leading-[21px] text-foreground">
                     {copy.draft(detail.promptSnapshot.title, countWords(detail.essayText))}
                 </p>
             ) : (

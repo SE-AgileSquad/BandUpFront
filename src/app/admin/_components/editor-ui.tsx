@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorNotice, Heading, Panel, Pending, QueryError, StatusPill } from "./ui";
@@ -15,8 +17,9 @@ const editorArt = {
 export function EditorHeading({ resource, back, title, status, children }: {
   resource: keyof typeof editorArt; back: { href: string; label: string }; title?: string; status?: Status; children?: ReactNode;
 }) {
+  const t = useTranslate();
   return <>
-    <Heading title={title ?? `New ${resource}`} back={back} action={status && <StatusPill status={status} />} art={editorArt[resource]} />
+    <Heading title={title ?? t("New {0}", resource)} back={back} action={status && <StatusPill status={status} />} art={editorArt[resource]} />
     {children}
   </>;
 }
@@ -24,14 +27,16 @@ export function EditorHeading({ resource, back, title, status, children }: {
 export function EditorLoading({ resource, back, error, retry }: {
   resource: keyof typeof editorArt; back: { href: string; label: string }; error: unknown; retry: () => void;
 }) {
+  const t = useTranslate();
   return <>
-    <EditorHeading title={`View ${resource}`} resource={resource} back={back} />
-    {error ? <QueryError error={error} retry={retry} /> : <Pending label={`Loading ${resource}…`} />}
+    <EditorHeading title={t("View {0}", resource)} resource={resource} back={back} />
+    {error ? <QueryError error={error} retry={retry} /> : <Pending label={t("Loading {0}…", resource)} />}
   </>;
 }
 
 export function SaveButton({ pending, disabled, children }: { pending: boolean; disabled?: boolean; children: ReactNode }) {
-  return <Button type="submit" className="h-11 rounded-xl bg-[#6341e8]" disabled={pending || disabled}>{pending ? "Saving…" : children}</Button>;
+  const t = useTranslate();
+  return <Button type="submit" className="h-11 rounded-xl bg-[#6341e8]" disabled={pending || disabled}>{pending ? t("Saving…") : children}</Button>;
 }
 
 export function EditorFeedback({ error, fields, children }: { error?: unknown; fields?: string[]; children?: ReactNode }) {

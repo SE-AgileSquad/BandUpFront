@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { useReducedMotion } from "framer-motion";
 import {
@@ -30,6 +32,7 @@ const ORBIT_ITEMS = [
 const SPIN_DURATION = 36;
 
 export function HeroWheel({ image, imageAlt }: HeroWheelProps) {
+    const t = useTranslate();
     const reduceMotion = useReducedMotion();
     const wheelRef = useRef<HTMLDivElement>(null);
     const orbitRef = useRef<HTMLDivElement>(null);
@@ -93,7 +96,7 @@ export function HeroWheel({ image, imageAlt }: HeroWheelProps) {
         <div
             ref={wheelRef}
             className={styles.wheel}
-            aria-label="BandUp practice and review cycle"
+            aria-label={t("BandUp practice and review cycle")}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={finishDrag}
@@ -112,7 +115,7 @@ export function HeroWheel({ image, imageAlt }: HeroWheelProps) {
                             data-counter-spin
                         >
                             <Icon className={styles.icon} strokeWidth={1.8} />
-                            <span className={styles.label}>{label}</span>
+                            <span className={styles.label}>{t(label)}</span>
                         </div>
                     </div>
                 ))}

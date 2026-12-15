@@ -1,7 +1,10 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import { Fragment, useId } from "react";
 import type { ReviewPassage } from "@/app/dashboard/reading/_shared/types";
 import { cn } from "@/lib/utils";
-import { REVIEW_COPY } from "../constants/review";
+import { createReviewCopy } from "../constants/review";
 import { buildSegments } from "../lib/segments";
 import type { ReviewQuestionModel } from "../types";
 
@@ -18,7 +21,7 @@ function PassagePanel({
     const highlight = active && active.passageId === passage.id ? active : null;
 
     return (
-        <section
+        <section dir="ltr" lang="en"
             aria-labelledby={titleId}
             className="flex flex-col gap-[14px] rounded-card bg-passage p-5 lg:p-7"
         >
@@ -29,7 +32,7 @@ function PassagePanel({
                             {passage.eyebrow}
                         </span>
                     )}
-                    <h2 id={titleId} className="text-[22px] leading-[30px] font-bold text-foreground">
+                    <h2 dir="ltr" lang="en" id={titleId} className="text-[22px] leading-[30px] font-bold text-foreground">
                         {passage.title}
                     </h2>
                 </div>
@@ -73,6 +76,7 @@ type PassageColumnProps = {
 };
 
 export function PassageColumn({ passages, active, focusTick, className }: PassageColumnProps) {
+    const REVIEW_COPY = useCopy(createReviewCopy);
     return (
         <div className={cn("flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto", className)}>
             {active && active.paraphrases.length > 0 && (
@@ -83,7 +87,7 @@ export function PassageColumn({ passages, active, focusTick, className }: Passag
                     <h2 className="text-[13px] leading-[1.4] font-semibold text-muted-foreground">
                         {REVIEW_COPY.paraphrases(active.number)}
                     </h2>
-                    <ul className="flex flex-col gap-2">
+                    <ul dir="ltr" lang="en" className="flex flex-col gap-2">
                         {active.paraphrases.map((pair) => (
                             <li
                                 key={`${pair.passage}|${pair.question}`}

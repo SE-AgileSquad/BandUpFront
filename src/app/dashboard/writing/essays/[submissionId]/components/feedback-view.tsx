@@ -1,4 +1,8 @@
-﻿"use client";
+"use client";
+
+import { useTranslate } from "@/i18n/language";
+
+import { useCopy } from "@/i18n/language";
 
 import Link from "next/link";
 import { ArrowLeft, Award, BarChart3, BookOpen, ChevronDown, FileText, Lightbulb, MessageCircle, Puzzle, RotateCcw } from "lucide-react";
@@ -6,7 +10,7 @@ import { useResultQuery } from "@/app/dashboard/writing/_shared/api/writing.quer
 import { WRITING_PATHS } from "@/app/dashboard/writing/_shared/constants/writing";
 import { ImageSlot } from "@/components/shared/image-slot";
 import { Button } from "@/components/ui/button";
-import { FEEDBACK_COPY } from "../constants/feedback";
+import { createFeedbackCopy } from "../constants/feedback";
 import { CriterionCard } from "./criterion-card";
 
 type FeedbackViewProps = {
@@ -26,6 +30,7 @@ const CRITERION_ICONS = {
 };
 
 function FeedbackSkeleton() {
+    const FEEDBACK_COPY = useCopy(createFeedbackCopy);
     return (
         <div role="status" aria-busy="true" className="flex flex-col gap-4 lg:gap-5">
             <span className="sr-only">{FEEDBACK_COPY.loading}</span>
@@ -47,6 +52,8 @@ export function FeedbackView({
     essayError,
     onRetryEssay,
 }: FeedbackViewProps) {
+    const t = useTranslate();
+    const FEEDBACK_COPY = useCopy(createFeedbackCopy);
     const result = useResultQuery(submissionId);
     const feedback = result.data?.feedback;
 
@@ -57,7 +64,7 @@ export function FeedbackView({
                     <div className="flex items-center gap-3">
                         <Link
                             href={WRITING_PATHS.ESSAYS}
-                            aria-label="Back to My Essays"
+                            aria-label={t("Back to My Essays")}
                             className="grid size-10 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary/50 hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                         >
                             <ArrowLeft aria-hidden className="size-5" />
@@ -149,7 +156,7 @@ export function FeedbackView({
                             <div aria-hidden="true" className="relative z-10 -mb-2 hidden min-h-[200px] lg:block">
                                 <ImageSlot
                                     src="/images/Writing/img_essay_result.png"
-                                    alt="Writing feedback mascot"
+                                    alt={t("Writing feedback mascot")}
                                     sizes="(min-width: 1024px) 40vw, 0px"
                                     className="scale-125 rounded-[20px]"
                                 />
@@ -162,23 +169,23 @@ export function FeedbackView({
                                     <FileText className="size-5" aria-hidden="true" />
                                 </span>
                                 <span className="min-w-0 flex-1">
-                                    <span className="block text-[16px] font-semibold text-foreground">Your submitted essay</span>
-                                    <span className="mt-0.5 block text-[13px] text-muted-foreground">View the essay that was reviewed</span>
+                                    <span className="block text-[16px] font-semibold text-foreground">{t("Your submitted essay")}</span>
+                                    <span className="mt-0.5 block text-[13px] text-muted-foreground">{t("View the essay that was reviewed")}</span>
                                 </span>
                                 <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
                             </summary>
                             <div className="border-t border-border px-5 py-5 sm:px-6">
                                 {essayLoading ? (
-                                    <p role="status" className="text-[14px] text-muted-foreground">Loading your essay…</p>
+                                    <p role="status" className="text-[14px] text-muted-foreground">{t("Loading your essay…")}</p>
                                 ) : essayError || essayText === undefined ? (
                                     <div className="flex flex-wrap items-center gap-3">
-                                        <p className="text-[14px] text-muted-foreground">Couldn’t load your submitted essay.</p>
+                                        <p className="text-[14px] text-muted-foreground">{t("Couldn’t load your submitted essay.")}</p>
                                         <Button type="button" variant="brand-outline" onClick={onRetryEssay}>
-                                            Try again
+                                            {t("Try again")}
                                         </Button>
                                     </div>
                                 ) : (
-                                    <p className="max-h-[min(60vh,640px)] overflow-y-auto whitespace-pre-wrap break-words text-[14px] leading-7 text-foreground sm:text-[15px]">
+                                    <p dir="ltr" lang="en" className="max-h-[min(60vh,640px)] overflow-y-auto whitespace-pre-wrap break-words text-[14px] leading-7 text-foreground sm:text-[15px]">
                                         {essayText}
                                     </p>
                                 )}

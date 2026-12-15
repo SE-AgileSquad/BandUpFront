@@ -1,8 +1,11 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Logo } from "./logo";
+import { LanguageToggle } from "@/i18n/language";
 import { ThemeToggle } from "./theme-toggle";
 import { AuthActions } from "./auth-actions";
 import { MobileNav } from "./mobile-nav";
@@ -55,6 +58,7 @@ function useHideOnScroll() {
 }
 
 export function MainHeader() {
+    const t = useTranslate();
     const { hidden, scrolled, show } = useHideOnScroll();
 
     return (
@@ -70,18 +74,19 @@ export function MainHeader() {
             >
                 <div className="container-page flex items-center justify-between py-5">
                     <Logo />
-                    <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
+                    <nav aria-label={t("Primary")} className="hidden items-center gap-8 lg:flex">
                         {links.map((link) => (
                             <Link
                                 key={link.href}
                                 href={link.href}
                                 className="rounded-sm text-nav text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                                {link.label}
+                                {t(link.label)}
                             </Link>
                         ))}
                     </nav>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1 sm:gap-3">
+                        <LanguageToggle />
                         <ThemeToggle />
                         <div className="hidden lg:block">
                             <AuthActions />

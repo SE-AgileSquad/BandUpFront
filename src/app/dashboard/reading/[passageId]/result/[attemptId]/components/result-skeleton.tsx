@@ -1,6 +1,10 @@
-import { RESULT_COPY } from "../constants/result";
+"use client";
+
+import { useCopy } from "@/i18n/language";
+import { createResultCopy } from "../constants/result";
 
 export function ResultSkeleton() {
+    const RESULT_COPY = useCopy(createResultCopy);
     return (
         <div role="status" aria-busy="true" className="grid min-w-0 grid-cols-1 items-center gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.95fr)] lg:gap-8">
             <span className="sr-only">{RESULT_COPY.loading}</span>

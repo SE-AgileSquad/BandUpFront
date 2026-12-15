@@ -1,11 +1,14 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
+import { useCopy } from "@/i18n/language";
 import { useId } from "react";
 import { Coins } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DASHBOARD_ROUTES } from "@/constants/routes";
-import { EDITOR_COPY } from "../constants/editor";
+import { createEditorCopy } from "../constants/editor";
 import { EssayTextarea } from "./essay-textarea";
 import { Notice } from "./notice";
 import { WordCounter } from "./word-counter";
@@ -31,6 +34,8 @@ export function EditorCard({
     canSubmit,
     onSubmit,
 }: EditorCardProps) {
+    const t = useTranslate();
+    const EDITOR_COPY = useCopy(createEditorCopy);
     const counterId = useId();
 
     return (
@@ -47,7 +52,7 @@ export function EditorCard({
                 {EDITOR_COPY.pill}
             </span>
 
-            <p className="text-[16px] leading-[24px] font-semibold text-foreground">{promptText}</p>
+            <p dir="ltr" lang="en" className="text-[16px] leading-[24px] font-semibold text-foreground">{promptText}</p>
 
             <EssayTextarea value={text} onChange={onChange} readOnly={locked} describedBy={counterId} />
             <WordCounter id={counterId} count={wordCount} />
@@ -55,7 +60,7 @@ export function EditorCard({
             {noCredits && (
                 <Notice tone="danger" title={EDITOR_COPY.noCredits.title}>
                     {EDITOR_COPY.noCredits.body}
-                    {" "}<Link href={DASHBOARD_ROUTES.BILLING} className="font-semibold text-accent-foreground underline underline-offset-4">Open Billing</Link>
+                    {" "}<Link href={DASHBOARD_ROUTES.BILLING} className="font-semibold text-accent-foreground underline underline-offset-4">{t("Open Billing")}</Link>
                 </Notice>
             )}
 

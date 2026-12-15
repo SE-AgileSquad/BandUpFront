@@ -1,8 +1,9 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SHARED_COPY } from "../constants/reading";
+import { createSharedCopy } from "../constants/reading";
 import type { SubmitReason } from "../types";
 import { ReadingDialog } from "./reading-dialog";
 
@@ -13,6 +14,7 @@ type SubmittingDialogProps = {
 };
 
 export function SubmittingDialog({ open, reason, unanswered = 0 }: SubmittingDialogProps) {
+    const SHARED_COPY = useCopy(createSharedCopy);
     const copy = SHARED_COPY.submitting;
     const timeup = reason === "timeup";
 

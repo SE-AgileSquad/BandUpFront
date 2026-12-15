@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslate } from "@/i18n/language";
+
 import Link from "next/link";
 import type { NavLink } from "@/constants/navigation";
 import { cn } from "@/lib/utils";
@@ -9,10 +13,11 @@ type FooterColumnProps = {
 };
 
 export function FooterColumn({ title, links, pending }: FooterColumnProps) {
+    const t = useTranslate();
     return (
         <div className="flex flex-col gap-[10px]">
             <p className="text-[13px] leading-[1.4] font-bold text-muted-foreground">
-                {title}
+                {t(title)}
             </p>
             <ul
                 aria-hidden={pending}
@@ -24,7 +29,7 @@ export function FooterColumn({ title, links, pending }: FooterColumnProps) {
                             href={link.href}
                             className="rounded-sm text-[14px] leading-[21px] font-medium text-foreground transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                            {link.label}
+                            {t(link.label)}
                         </Link>
                     </li>
                 ))}
