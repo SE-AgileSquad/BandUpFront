@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, ArrowLeft, BookOpen, FileText, History, House, Languages, Layers, Menu, PenLine, Users } from "lucide-react";
@@ -14,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { ROUTES } from "@/constants/routes";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/layout/logo";
+import { LanguageToggle } from "@/i18n/language";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/dashboard/user-menu";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -37,6 +40,7 @@ const navigation = [
 ];
 
 export function AdminGate({ children }: { children: React.ReactNode }) {
+  const t = useTranslate();
   const pathname = usePathname();
   const router = useRouter();
   const session = useQuery({
@@ -65,7 +69,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
       code="403"
       title="You don't have access to this page"
       description={admin ? "Only a Super Admin can manage accounts." : undefined}
-      action={{ href: admin ? ROUTES.ADMIN : ROUTES.DASHBOARD, label: admin ? "Back to admin home" : "Back to dashboard" }}
+      action={{ href: admin ? ROUTES.ADMIN : ROUTES.DASHBOARD, label: admin ? "Back to admin home" : t("Back to dashboard") }}
     /></main>;
   }
 
@@ -73,16 +77,17 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
 }
 
 function AdminNavigation({ role, close }: { role?: string; close?: () => void }) {
+  const t = useTranslate();
   const pathname = usePathname().replace(/\/$/, "");
   return (
-    <nav aria-label="Admin navigation" className="grid gap-4">
-      {navigation.filter((group) => !group.superAdmin || canAccessAdmin(role, true)).map(({ title, items }) => <section key={title} aria-label={title} className="grid gap-0.5">
-        <h2 className="px-3 pb-1 text-xs font-semibold text-muted-foreground">{title}</h2>
+    <nav aria-label={t("Admin navigation")} className="grid gap-4">
+      {navigation.filter((group) => !group.superAdmin || canAccessAdmin(role, true)).map(({ title, items }) => <section key={title} aria-label={t(title)} className="grid gap-0.5">
+        <h2 className="px-3 pb-1 text-xs font-semibold text-muted-foreground">{t(title)}</h2>
         {items.map(({ href, label, Icon }) => {
           const active = href === pathname || (href !== "/admin" && pathname.startsWith(`${href}/`));
           return <Link key={href} href={href} onClick={close} aria-current={active ? "page" : undefined}
             className={cn("flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring", active ? "bg-primary-soft text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
-            <Icon className="size-4 shrink-0" aria-hidden />{label}
+            <Icon className="size-4 shrink-0" aria-hidden />{t(label)}
           </Link>;
         })}
       </section>)}
@@ -91,32 +96,35 @@ function AdminNavigation({ role, close }: { role?: string; close?: () => void })
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
+  const t = useTranslate();
   const { user } = useAuth();
   const { resolvedTheme } = useTheme();
   const [open, setOpen] = useState(false);
-  const back = <Button asChild variant="ghost" className="justify-start text-muted-foreground"><Link href={ROUTES.DASHBOARD}><ArrowLeft aria-hidden /> Back to dashboard</Link></Button>;
+  const back = <Button asChild variant="ghost" className="justify-start text-muted-foreground"><Link href={ROUTES.DASHBOARD}><ArrowLeft aria-hidden /> {t("Back to dashboard")}</Link></Button>;
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[244px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)]">
-      <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:rounded-md focus:bg-card focus:p-3">Skip to content</a>
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-auto border-r bg-card p-5 lg:flex">
-        <div className="grid justify-items-start gap-2 px-1"><Logo /><p className="text-xs font-medium text-muted-foreground">Admin workspace</p></div>
+      <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:rounded-md focus:bg-card focus:p-3">{t("Skip to content")}</a>
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-auto border-e bg-card p-5 lg:flex">
+        <div className="grid justify-items-start gap-2 px-1"><Logo /><p className="text-xs font-medium text-muted-foreground">{t("Admin workspace")}</p></div>
         <AdminNavigation role={user?.role} />
         <div className="mt-auto grid gap-2">
           {back}
           <div className="flex items-center gap-1 rounded-xl bg-primary-soft p-1">
             <UserMenu variant="sidebar" />
-            <ThemeToggle />
+            <LanguageToggle />
+                <ThemeToggle />
           </div>
         </div>
       </aside>
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b bg-card px-4 py-2 lg:hidden">
         <Logo />
         <div className="flex items-center gap-2">
-          <ThemeToggle />
+          <LanguageToggle />
+                <ThemeToggle />
           <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild><Button variant="outline" size="icon" aria-label="Open admin navigation"><Menu aria-hidden /></Button></SheetTrigger>
+            <SheetTrigger asChild><Button variant="outline" size="icon" aria-label={t("Open admin navigation")}><Menu aria-hidden /></Button></SheetTrigger>
             <SheetContent className="gap-4 overflow-y-auto bg-card p-5">
-              <SheetHeader className="p-0"><SheetTitle>Admin workspace</SheetTitle><SheetDescription>{user && `${user.displayName} · ${roleLabel(user.role)}`}</SheetDescription></SheetHeader>
+              <SheetHeader className="p-0"><SheetTitle>{t("Admin workspace")}</SheetTitle><SheetDescription>{user && `${user.displayName} · ${roleLabel(user.role)}`}</SheetDescription></SheetHeader>
               <AdminNavigation role={user?.role} close={() => setOpen(false)} />
               {back}
               <UserMenu variant="sidebar" />

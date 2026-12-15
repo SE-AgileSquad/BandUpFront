@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { usePathname } from "next/navigation";
 import { DASHBOARD_COPY, isFocusRoute } from "@/constants/dashboard-nav";
 import { MobileBottomNav } from "./mobile-bottom-nav";
@@ -8,6 +10,7 @@ import { Sidebar } from "./sidebar";
 import { DashboardWaves } from "./dashboard-waves";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
+    const t = useTranslate();
     const pathname = usePathname();
 
     if (isFocusRoute(pathname)) return <>{children}</>;
@@ -19,7 +22,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 href="#main-content"
                 className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-btn focus:bg-card focus:px-4 focus:py-2 focus:text-[15px] focus:font-semibold focus:text-primary focus:ring-2 focus:ring-ring focus:outline-none"
             >
-                {DASHBOARD_COPY.skipLink}
+                {t(DASHBOARD_COPY.skipLink)}
             </a>
             <div className="relative z-10 flex min-w-0 flex-1 flex-col lg:min-h-screen lg:flex-row">
                 <Sidebar />

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { flushSync } from "react-dom";
 import { useRef, useSyncExternalStore } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
@@ -24,6 +26,7 @@ type ViewTransitionDocument = Document & {
 };
 
 export function ThemeToggle({ className }: { className?: string }) {
+  const t = useTranslate();
   const { theme, setTheme, resolvedTheme } = useTheme();
   const mounted = useSyncExternalStore(
     () => () => undefined,
@@ -37,7 +40,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       <Button
         variant="brand-outline"
         size="icon-lg"
-        aria-label="Toggle theme"
+        aria-label={t("Toggle theme")}
         className={className}
         disabled
       >
@@ -98,7 +101,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           ref={triggerRef}
           variant="brand-outline"
           size="icon-lg"
-          aria-label="Toggle theme"
+          aria-label={t("Toggle theme")}
           className={className}
         >
           <Icon className="size-5" />
@@ -113,7 +116,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             className="data-[active=true]:text-primary"
           >
             <ItemIcon className="size-4" />
-            {label}
+            {t(label)}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

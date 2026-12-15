@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import Link from "next/link";
 import { Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,7 @@ export function AdminNavLink({
     mobile?: boolean;
     compact?: boolean;
 }) {
+    const t = useTranslate();
     const { user } = useAuth();
     if (!canAccessAdmin(user?.role)) return null;
 
@@ -34,11 +37,11 @@ export function AdminNavLink({
         >
             <Link
                 href={ROUTES.ADMIN}
-                aria-label="Admin Panel"
-                title={mobile || compact ? "Admin Panel" : undefined}
+                aria-label={t("Admin Panel")}
+                title={mobile || compact ? t("Admin Panel") : undefined}
             >
                 <Shield aria-hidden className="size-[18px] shrink-0" strokeWidth={1.8} />
-                {!mobile && !compact && "Admin Panel"}
+                {!mobile && !compact && t("Admin Panel")}
             </Link>
         </Button>
     );

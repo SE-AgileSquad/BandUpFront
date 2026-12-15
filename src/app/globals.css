@@ -495,3 +495,37 @@
     }
   }
 }
+
+@font-face {
+  font-family: Vazirmatn;
+  src: url("/fonts/Vazirmatn/Vazirmatn-Light.woff2") format("woff2");
+  font-weight: 300 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Vazirmatn;
+  src: url("/fonts/Vazirmatn/Vazirmatn-SemiBold.woff2") format("woff2");
+  font-weight: 500 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Vazirmatn;
+  src: url("/fonts/Vazirmatn/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+:lang(fa):where(body, [lang], .font-sans) {
+  font-family: Vazirmatn, var(--font-inter), sans-serif;
+}
+html:lang(fa) :where([lang="en"], [dir="ltr"]) {
+  font-family: var(--font-inter), Vazirmatn, sans-serif;
+}
+html:lang(fa) :where(h1, h2, h3, p, button, a, label, span):lang(fa) {
+  letter-spacing: normal;
+}
+html:lang(fa) :where(h1, h2, h3):lang(fa) { line-height: 1.5; }
+:dir(rtl):is(.lucide-arrow-left, .lucide-arrow-right, .lucide-chevron-left,
+  .lucide-chevron-right, .lucide-panel-left-open, .lucide-panel-left-close) {
+  scale: -1 1;
+}

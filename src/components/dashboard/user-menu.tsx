@@ -1,5 +1,7 @@
 "use client";
 
+import { usePersian, useTranslate } from "@/i18n/language";
+
 import { ChevronsUpDown, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import {
@@ -23,6 +25,8 @@ export function UserMenu({
     variant?: "sidebar" | "avatar";
     compact?: boolean;
 }) {
+    const isFa = usePersian();
+    const t = useTranslate();
     const { user } = useAuth();
     const logout = useLogout();
     const sidebar = variant === "sidebar";
@@ -52,7 +56,7 @@ export function UserMenu({
             <DropdownMenuTrigger asChild>
                 <button
                     type="button"
-                    aria-label={userMenu.label}
+                    aria-label={t(userMenu.label)}
                     className={cn(
                         "flex items-center gap-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         sidebar
@@ -71,7 +75,7 @@ export function UserMenu({
                     </span>
                     {sidebar && !compact && (
                         <>
-                            <span className="min-w-0 flex-1 truncate text-left text-[14px] leading-[21px] font-semibold text-foreground">
+                            <span className="min-w-0 flex-1 truncate text-start text-[14px] leading-[21px] font-semibold text-foreground">
                                 {firstName}
                             </span>
                             <ChevronsUpDown
@@ -84,18 +88,18 @@ export function UserMenu({
             </DropdownMenuTrigger>
             <DropdownMenuContent
                 align={sidebar ? "start" : "end"}
-                side={compact ? "right" : sidebar ? "top" : "bottom"}
+                side={compact ? (isFa ? "left" : "right") : sidebar ? "top" : "bottom"}
                 className="min-w-52"
             >
                 <DropdownMenuItem asChild>
-                    <Link href={DASHBOARD_ROUTES.PROFILE}><UserRound aria-hidden />Profile</Link>
+                    <Link href={DASHBOARD_ROUTES.PROFILE}><UserRound aria-hidden />{t("Profile")}</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     disabled={logout.isPending}
                     onSelect={() => logout.mutate()}
                 >
                     <LogOut aria-hidden className="size-4" />
-                    {logout.isPending ? userMenu.loggingOut : userMenu.logOut}
+                    {t(logout.isPending ? userMenu.loggingOut : userMenu.logOut)}
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
