@@ -1,3 +1,4 @@
+import { english, type Translate } from "@/i18n/format";
 import { DASHBOARD_ROUTES } from "@/constants/routes";
 import type { TfngValue } from "../types";
 
@@ -23,31 +24,31 @@ export const TFNG_OPTIONS: { value: TfngValue; label: string }[] = [
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
-export const SHARED_COPY = {
-    chipSaved: "Answers saved to your attempt",
+export const createSharedCopy = (t: Translate) => ({
+    chipSaved: t("Answers saved to your attempt"),
     submitting: {
-        manualTitle: "Submitting your test…",
+        manualTitle: t("Submitting your test…"),
         manualText:
-            "Your answers are locked while we submit. Please wait; don’t submit again.",
-        timeupTitle: "Time’s up",
+            t("Your answers are locked while we submit. Please wait; don’t submit again."),
+        timeupTitle: t("Time’s up"),
         timeupText: (unanswered: number) =>
-            `The timer reached 00:00. Your saved answers are being scored automatically.${unanswered > 0
-                ? ` ${unanswered} unanswered ${plural(unanswered, "question", "questions")} will be marked wrong.`
-                : ""
-            }`,
-        saving: "Getting your result…",
-        progressLabel: "Submitting",
-        button: "Submitting…",
+            t("The timer reached 00:00. Your saved answers are being scored automatically.{0}", unanswered > 0
+                ? t(" {0} unanswered {1} will be marked wrong.", unanswered, plural(unanswered, "question", "questions"))
+                : ""),
+        saving: t("Getting your result…"),
+        progressLabel: t("Submitting"),
+        button: t("Submitting…"),
     },
     failed: {
-        title: "Your test couldn’t be submitted",
+        title: t("Your test couldn’t be submitted"),
         text: (answered: number) =>
-            `${answered > 0
-                ? `Your ${answered} ${plural(answered, "answer is", "answers are")} saved to the attempt.`
-                : "Your progress is saved to the attempt."
-            } Retry safely, or return to your test.`,
-        retry: "Retry submission",
-        backToTest: "Back to test",
-        backToList: "Back to reading tests",
+            t("{0} Retry safely, or return to your test.", answered > 0
+                ? t("Your {0} {1} saved to the attempt.", answered, plural(answered, t("answer is"), t("answers are")))
+                : t("Your progress is saved to the attempt.")),
+        retry: t("Retry submission"),
+        backToTest: t("Back to test"),
+        backToList: t("Back to reading tests"),
     },
-} as const;
+} as const);
+
+export const SHARED_COPY = createSharedCopy(english);

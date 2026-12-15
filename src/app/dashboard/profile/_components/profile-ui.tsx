@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslate } from "@/i18n/language";
+
 import { CircleAlert, CircleCheck, type LucideIcon } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -54,9 +58,10 @@ export function ProfileNotice({ tone, children }: { tone: "error" | "success"; c
 }
 
 export function ProfileSkeleton() {
+    const t = useTranslate();
     return (
         <div role="status" className="grid gap-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] xl:gap-6">
-            <span className="sr-only">Loading profile</span>
+            <span className="sr-only">{t("Loading profile")}</span>
             <div aria-hidden className="h-80 rounded-card bg-muted motion-safe:animate-pulse" />
             <div aria-hidden className="h-40 rounded-card bg-muted motion-safe:animate-pulse" />
         </div>

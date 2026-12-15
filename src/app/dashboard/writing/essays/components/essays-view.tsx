@@ -1,16 +1,21 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
+import { useCopy } from "@/i18n/language";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSubmissionsQuery } from "../../_shared/api/writing.queries";
 import { WRITING_PATHS } from "../../_shared/constants/writing";
-import { ESSAYS_COPY } from "./essays";
+import { createEssaysCopy } from "./essays";
 import { EssayCard } from "./essay-row";
 import { EssaysEmpty } from "./essays-empty";
 import { EssaysSkeleton } from "./essays-skeleton";
 
 export function EssaysView() {
+    const t = useTranslate();
+    const ESSAYS_COPY = useCopy(createEssaysCopy);
     const { data, isPending, isError, refetch } = useSubmissionsQuery();
     return (
         <div className="relative flex flex-1 flex-col lg:-mx-10 lg:-my-9 lg:px-10 lg:py-9">
@@ -18,7 +23,7 @@ export function EssaysView() {
                 <div className="flex items-center gap-3">
                     <Link
                         href={WRITING_PATHS.HOME}
-                        aria-label="Back to Writing options"
+                        aria-label={t("Back to Writing options")}
                         className="grid size-10 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary/50 hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                         <ArrowLeft aria-hidden className="size-5" />

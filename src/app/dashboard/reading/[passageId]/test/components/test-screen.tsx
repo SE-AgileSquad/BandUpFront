@@ -1,11 +1,12 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import { SubmitFailedDialog } from "@/app/dashboard/reading/_shared/components/submit-failed-dialog";
 import { SubmittingDialog } from "@/app/dashboard/reading/_shared/components/submitting-dialog";
 import { Button } from "@/components/ui/button";
 import { DashboardWaves } from "@/components/dashboard/dashboard-waves";
 import { cn } from "@/lib/utils";
-import { PANEL_IDS, TEST_COPY } from "../constants/test";
+import { PANEL_IDS, createTestCopy } from "../constants/test";
 import { useTestSession } from "../hooks/use-test-session";
 import { LeaveDialog } from "./leave-dialog";
 import { MobileTabs } from "./mobile-tabs";
@@ -17,6 +18,7 @@ import { TestTopBar } from "./test-top-bar";
 import { TimerNotice } from "./timer-notice";
 
 function LoadingView() {
+    const TEST_COPY = useCopy(createTestCopy);
     return (
         <div role="status" aria-busy="true" className="min-h-screen">
             <span className="sr-only">{TEST_COPY.loading}</span>
@@ -30,6 +32,7 @@ function LoadingView() {
 }
 
 function ErrorView({ onRetry, onBack }: { onRetry: () => void; onBack: () => void }) {
+    const TEST_COPY = useCopy(createTestCopy);
     const copy = TEST_COPY.loadError;
     return (
         <div className="grid min-h-screen place-items-center px-4">

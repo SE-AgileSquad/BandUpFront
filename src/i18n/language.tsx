@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { english, type Translate } from "./format";
+import { useMemo, createContext, useContext, useState, type ReactNode } from "react";
 import { Direction } from "radix-ui";
 import { Languages } from "lucide-react";
 import fa from "./fa.json";
@@ -27,13 +28,13 @@ export function LanguageProvider({ initial, children }: { initial: Language; chi
 }
 
 const messages: Record<string, string> = fa;
-function format(text: string, values: unknown[]) {
-  return values.length ? text.replace(/\{(\d+)\}/g, (_, i) => String(values[i])) : text;
+const persian: Translate = (text, ...values) =>
+  english(Object.hasOwn(messages, text) ? messages[text] : text, ...values);
+
+export function useCopy<T>(create: (translate: Translate) => T) {
+  const translate = useTranslate();
+  return useMemo(() => create(translate), [create, translate]);
 }
-function persian(text: string, ...values: unknown[]) {
-  return format(Object.hasOwn(messages, text) ? messages[text] : text, values);
-}
-const english = (text: string, ...values: unknown[]) => format(text, values);
 
 export function useTranslate() {
   return useContext(LanguageContext).language === "fa" ? persian : english;

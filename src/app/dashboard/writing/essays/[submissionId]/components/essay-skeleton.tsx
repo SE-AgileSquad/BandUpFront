@@ -1,6 +1,10 @@
-import { STATUS_COPY } from "../constants/status";
+"use client";
+
+import { useCopy } from "@/i18n/language";
+import { createStatusCopy } from "../constants/status";
 
 export function EssaySkeleton() {
+    const STATUS_COPY = useCopy(createStatusCopy);
     return (
         <div
             role="status"

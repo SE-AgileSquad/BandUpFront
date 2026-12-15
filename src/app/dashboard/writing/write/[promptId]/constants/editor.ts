@@ -1,3 +1,4 @@
+import { english, type Translate } from "@/i18n/format";
 export type EditorPhase =
     | "editing"
     | "confirming"
@@ -8,69 +9,71 @@ export type EditorPhase =
 export const EDITOR_LIMITS = { minWords: 100, maxWords: 350, autosaveMs: 600 } as const;
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
-const words = (n: number) => `${n} ${plural(n, "word", "words")}`;
+const words = (n: number, t: Translate) => `${n} ${t(plural(n, "word", "words"))}`;
 
-export const EDITOR_COPY = {
+export const createEditorCopy = (t: Translate) => ({
     metadata: "Write essay · BandUp",
-    title: "Writing · Task 2",
-    pill: "Task 2 · Opinion essay",
-    textareaLabel: "Your essay",
-    placeholder: "Start writing your essay…",
+    title: t("Writing · Task 2"),
+    pill: t("Task 2 · Opinion essay"),
+    textareaLabel: t("Your essay"),
+    placeholder: t("Start writing your essay…"),
     counter: {
         ok: (n: number) =>
-            `${words(n)} · Minimum ${EDITOR_LIMITS.minWords} · Maximum ${EDITOR_LIMITS.maxWords}`,
+            t("{0} · Minimum {1} · Maximum {2}", words(n, t), EDITOR_LIMITS.minWords, EDITOR_LIMITS.maxWords),
         under: (n: number) => {
             const missing = EDITOR_LIMITS.minWords - n;
-            return `${words(n)} · Minimum ${EDITOR_LIMITS.minWords}. Add at least ${missing} more ${plural(missing, "word", "words")}.`;
+            return t("{0} · Minimum {1}. Add at least {2} more {3}.", words(n, t), EDITOR_LIMITS.minWords, missing, plural(missing, t("word"), t("words")));
         },
         over: (n: number) => {
             const extra = n - EDITOR_LIMITS.maxWords;
-            return `${words(n)} · Maximum ${EDITOR_LIMITS.maxWords}. Remove at least ${extra} ${plural(extra, "word", "words")}.`;
+            return t("{0} · Maximum {1}. Remove at least {2} {3}.", words(n, t), EDITOR_LIMITS.maxWords, extra, plural(extra, t("word"), t("words")));
         },
     },
-    submit: "Submit for feedback",
-    submitting: "Submitting…",
-    progressLabel: "Submitting",
+    submit: t("Submit for feedback"),
+    submitting: t("Submitting…"),
+    progressLabel: t("Submitting"),
     submittingHelper:
-        "Sending once. Your text is locked to prevent duplicate submissions or a second charge.",
+        t("Sending once. Your text is locked to prevent duplicate submissions or a second charge."),
     aside: {
-        imageAlt: "BandUp mascot ready to help",
-        title: "Before you submit",
-        body: "Feedback is estimated across 4 criteria, not an official IELTS score. Each review uses 1 credit. Your credit is returned if the review fails.",
-        credits: (n: number) => `${n} ${plural(n, "credit", "credits")}`,
-        unavailable: "Credits unavailable",
-        caption: "Draft saved on this device",
+        imageAlt: t("BandUp mascot ready to help"),
+        title: t("Before you submit"),
+        body: t("Feedback is estimated across 4 criteria, not an official IELTS score. Each review uses 1 credit. Your credit is returned if the review fails."),
+        credits: (n: number) => t("{0} {1}", n, plural(n, t("credit"), t("credits"))),
+        unavailable: t("Credits unavailable"),
+        caption: t("Draft saved on this device"),
     },
     noCredits: {
-        title: "You’re out of Writing credits",
-        body: "Your draft is saved. You need one credit to submit it.",
+        title: t("You’re out of Writing credits"),
+        body: t("Your draft is saved. You need one credit to submit it."),
     },
     confirm: {
-        title: "Submit for Writing feedback?",
+        title: t("Submit for Writing feedback?"),
         body: (from: number) =>
-            `This uses 1 credit: your balance changes from ${from} to ${Math.max(0, from - 1)}. Feedback is an estimate, not an official IELTS result. If the review fails, 1 credit will be returned.`,
-        pill: (n: number) => `${words(n)} · Ready to review`,
-        submit: "Submit · use 1 credit",
-        back: "Keep editing",
+            t("This uses 1 credit: your balance changes from {0} to {1}. Feedback is an estimate, not an official IELTS result. If the review fails, 1 credit will be returned.", from, Math.max(0, from - 1)),
+        pill: (n: number) => t("{0} · Ready to review", words(n, t)),
+        submit: t("Submit · use 1 credit"),
+        back: t("Keep editing"),
     },
     expired: {
-        title: "Your draft is safe",
-        body: "Your session expired. Your essay is kept locally on this device. Sign in again and return to this same Writing draft without losing your text.",
-        emphasis: "No credit has been used.",
-        action: "Sign in and return to draft",
+        title: t("Your draft is safe"),
+        body: t("Your session expired. Your essay is kept locally on this device. Sign in again and return to this same Writing draft without losing your text."),
+        emphasis: t("No credit has been used."),
+        action: t("Sign in and return to draft"),
     },
     uncertain: {
-        title: "My Essays",
-        pill: "Needs checking",
-        heading: "Let’s check your submission",
-        body: "We couldn't confirm your submission. Check My Essays first.",
-        noticeTitle: "Check My Essays first",
+        title: t("My Essays"),
+        pill: t("Needs checking"),
+        heading: t("Let’s check your submission"),
+        body: t("We couldn't confirm your submission. Check My Essays first."),
+        noticeTitle: t("Check My Essays first"),
         noticeBody:
-            "Don’t submit again until you’ve checked for an existing essay. If it’s listed, open its status instead.",
+            t("Don’t submit again until you’ve checked for an existing essay. If it’s listed, open its status instead."),
     },
     promptError: {
-        title: "Couldn’t load this prompt",
-        text: "Check your connection and try again.",
-        retry: "Try again",
+        title: t("Couldn’t load this prompt"),
+        text: t("Check your connection and try again."),
+        retry: t("Try again"),
     },
-} as const;
+} as const);
+
+export const EDITOR_COPY = createEditorCopy(english);

@@ -1,7 +1,8 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import { useId } from "react";
-import { TEST_COPY } from "../constants/test";
+import { createTestCopy } from "../constants/test";
 
 type CompletionInputProps = {
     value: string;
@@ -10,6 +11,7 @@ type CompletionInputProps = {
 };
 
 export function CompletionInput({ value, disabled, onChange }: CompletionInputProps) {
+    const TEST_COPY = useCopy(createTestCopy);
     const id = useId();
 
     return (
@@ -17,7 +19,7 @@ export function CompletionInput({ value, disabled, onChange }: CompletionInputPr
             <label htmlFor={id} className="text-[14px] leading-[21px] font-medium">
                 {TEST_COPY.completion.label}
             </label>
-            <input
+            <input dir="ltr" lang="en"
                 id={id}
                 type="text"
                 value={value}

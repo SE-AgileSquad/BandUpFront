@@ -1,5 +1,6 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import { useSearchParams } from "next/navigation";
 import {
     useSubmissionDetailQuery,
@@ -7,7 +8,7 @@ import {
 } from "@/app/dashboard/writing/_shared/api/writing.queries";
 import { toStage } from "@/app/dashboard/writing/_shared/lib/submission-status";
 import { Button } from "@/components/ui/button";
-import { SLOW_AFTER_SECONDS, STATUS_COPY } from "../constants/status";
+import { SLOW_AFTER_SECONDS, createStatusCopy } from "../constants/status";
 import { useElapsedSeconds } from "../hooks/use-elapsed-seconds";
 import {
     PREVIEW_TITLE,
@@ -20,6 +21,7 @@ import { FeedbackView } from "./feedback-view";
 import { StatusView } from "./status-view";
 
 export function EssayPage({ submissionId }: { submissionId: string }) {
+    const STATUS_COPY = useCopy(createStatusCopy);
     const searchParams = useSearchParams();
     const preview = parseStatusPreview(searchParams.get("preview"));
 

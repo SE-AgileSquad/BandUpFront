@@ -1,3 +1,6 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import Link from "next/link";
 import { ArrowRight, NotebookPen } from "lucide-react";
 import { WRITING_PATHS } from "../../_shared/constants/writing";
@@ -5,7 +8,7 @@ import { formatSubmittedDate } from "../../_shared/lib/format-date";
 import { toViewStatus, type ViewStatus } from "../../_shared/lib/submission-status";
 import type { SubmissionListItem } from "../../_shared/types";
 import { cn } from "@/lib/utils";
-import { ESSAYS_COPY } from "./essays";
+import { createEssaysCopy } from "./essays";
 
 const PILL_STYLES: Record<ViewStatus, string> = {
     ready: "bg-success-bg text-success",
@@ -31,6 +34,7 @@ function EssayCardContent({ item, status, score }: {
     status: ViewStatus;
     score: string | null;
 }) {
+    const ESSAYS_COPY = useCopy(createEssaysCopy);
     return (
         <>
             <span
@@ -73,7 +77,7 @@ function EssayCardContent({ item, status, score }: {
                         <ArrowRight aria-hidden className="size-4" />
                     </span>
                 ) : (
-                    <span className="text-right text-[12px] leading-4 text-muted-foreground">
+                    <span className="text-end text-[12px] leading-4 text-muted-foreground">
                         {status === "reviewing" ? ESSAYS_COPY.feedbackPending : ESSAYS_COPY.feedbackUnavailable}
                     </span>
                 )}

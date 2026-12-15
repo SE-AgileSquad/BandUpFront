@@ -1,11 +1,12 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import {
     DialogChip,
     ReadingDialog,
 } from "@/app/dashboard/reading/_shared/components/reading-dialog";
 import { Button } from "@/components/ui/button";
-import { TEST_COPY } from "../constants/test";
+import { createTestCopy } from "../constants/test";
 
 type SessionExpiredDialogProps = {
     open: boolean;
@@ -20,6 +21,7 @@ export function SessionExpiredDialog({
     questionNumber,
     onSignIn,
 }: SessionExpiredDialogProps) {
+    const TEST_COPY = useCopy(createTestCopy);
     const copy = TEST_COPY.sessionExpired;
 
     return (

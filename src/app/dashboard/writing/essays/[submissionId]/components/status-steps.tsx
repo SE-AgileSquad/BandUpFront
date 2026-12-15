@@ -1,7 +1,11 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import { cn } from "@/lib/utils";
-import { STATUS_COPY } from "../constants/status";
+import { createStatusCopy } from "../constants/status";
 
 export function StatusSteps({ current }: { current: "queued" | "reviewing" }) {
+    const STATUS_COPY = useCopy(createStatusCopy);
     const currentIndex = current === "queued" ? 1 : 2;
     const progress = (currentIndex / (STATUS_COPY.steps.length - 1)) * 100;
 

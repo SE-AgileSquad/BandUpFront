@@ -1,12 +1,16 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import { CircleAlert, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
     NOTICE_CRITICAL_SECONDS,
     NOTICE_WARNING_SECONDS,
-    TEST_COPY,
+    createTestCopy,
 } from "../constants/test";
 
 export function TimerNotice({ seconds }: { seconds: number | null }) {
+    const TEST_COPY = useCopy(createTestCopy);
     if (seconds === null || seconds > NOTICE_WARNING_SECONDS) return null;
 
     const critical = seconds <= NOTICE_CRITICAL_SECONDS;

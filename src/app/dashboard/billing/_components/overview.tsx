@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, BadgeDollarSign, CreditCard, Flame, Gem, History, List, ShoppingCart, Star, Zap } from "lucide-react";
@@ -14,6 +16,7 @@ import { createOrder, formatPrice, isBillingUnavailable, isUncertain, readPurcha
 import { billing, BillingError, BillingUnavailable, OrdersTable, orderHref, TestCheckout } from "./billing-ui";
 
 export function BillingOverview() {
+  const t = useTranslate();
   const { user } = useAuth();
   const packs = useBillingQuery<CreditPackage[]>("packages");
   const balance = useBillingQuery<{ balance: number }>("credits");
@@ -29,16 +32,16 @@ export function BillingOverview() {
           <CreditCard className="size-8" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Billing</h1>
-          <p className="mt-1 text-sm text-muted-foreground sm:text-base">Buy credits and review your purchases.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{t("Billing")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground sm:text-base">{t("Buy credits and review your purchases.")}</p>
         </div>
       </div>
       <div className="grid w-full gap-2 sm:flex sm:w-auto">
         <Button variant="outline" className="h-11 rounded-full bg-card px-4 shadow-sm" asChild>
-          <Link href={`${billing}/purchases`}><History className="size-4 text-primary" aria-hidden="true" />Purchase history</Link>
+          <Link href={`${billing}/purchases`}><History className="size-4 text-primary" aria-hidden="true" />{t("Purchase history")}</Link>
         </Button>
         <Button variant="outline" className="h-11 rounded-full bg-card px-4 shadow-sm" asChild>
-          <Link href={`${billing}/credits`}><List className="size-4 text-primary" aria-hidden="true" />Credit history</Link>
+          <Link href={`${billing}/credits`}><List className="size-4 text-primary" aria-hidden="true" />{t("Credit history")}</Link>
         </Button>
       </div>
     </header>
@@ -58,22 +61,22 @@ export function BillingOverview() {
           className="pointer-events-none absolute -right-4 bottom-[-34px] z-0 w-44 object-contain drop-shadow-lg sm:right-4 sm:bottom-[-48px] sm:w-64 lg:right-10 lg:w-[300px]"
         />
         <div className="relative z-10 grid min-h-[124px] max-w-[72%] content-center justify-items-start gap-2 sm:min-h-[132px]">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm"><BadgeDollarSign className="size-4" aria-hidden="true" />Credit balance</span>
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm"><BadgeDollarSign className="size-4" aria-hidden="true" />{t("Credit balance")}</span>
           <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-3 text-5xl font-extrabold leading-none tabular-nums sm:text-6xl">
-            {balance.data?.balance.toLocaleString("en-US") ?? (balance.isPending ? "…" : "—")} <span className="text-lg font-medium sm:text-xl">credits</span>
+            {balance.data?.balance.toLocaleString("en-US") ?? (balance.isPending ? "…" : "—")} <span className="text-lg font-medium sm:text-xl">{t("credits")}</span>
           </p>
-          {balance.isError ? <Button size="sm" variant="outline" className="border-white/60 bg-white/95 text-[#4426bd] hover:bg-white" onClick={() => void balance.refetch()}>Retry balance</Button> :
-            <p className="text-sm text-white/95 sm:text-base">Choose a package to top up your balance.</p>}
+          {balance.isError ? <Button size="sm" variant="outline" className="border-white/60 bg-white/95 text-[#4426bd] hover:bg-white" onClick={() => void balance.refetch()}>{t("Retry balance")}</Button> :
+            <p className="text-sm text-white/95 sm:text-base">{t("Choose a package to top up your balance.")}</p>}
         </div>
       </section>
       <section aria-labelledby="buy-credits" className="space-y-3">
         <div className="flex items-start gap-3">
           <ShoppingCart className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
-          <div><h2 id="buy-credits" className="text-xl font-bold">Buy credits</h2><p className="text-sm text-muted-foreground">Compare packages and choose how many credits to add.</p></div>
+          <div><h2 id="buy-credits" className="text-xl font-bold">{t("Buy credits")}</h2><p className="text-sm text-muted-foreground">{t("Compare packages and choose how many credits to add.")}</p></div>
         </div>
-        {packs.isPending ? <Pending label="Loading packages…" /> : packs.isError ?
+        {packs.isPending ? <Pending label={t("Loading packages…")} /> : packs.isError ?
           <BillingError error={packs.error} retry={() => void packs.refetch()} /> : offers.length === 0 ?
-            <Empty title="No packages available" description="Check back when credit sales reopen." /> :
+            <Empty title={t("No packages available")} description={t("Check back when credit sales reopen.")} /> :
             <div className="grid gap-4 pt-2 md:grid-cols-2 xl:grid-cols-3">
               {displayOffers.map((offer, index) => <PackageCard
                 key={offer.id}
@@ -89,11 +92,11 @@ export function BillingOverview() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-start gap-3">
             <History className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
-            <div><h2 id="recent-purchases" className="text-xl font-bold">Recent purchases</h2><p className="text-sm text-muted-foreground">View your latest transactions.</p></div>
+            <div><h2 id="recent-purchases" className="text-xl font-bold">{t("Recent purchases")}</h2><p className="text-sm text-muted-foreground">{t("View your latest transactions.")}</p></div>
           </div>
-          <Button variant="outline" className="h-10 rounded-full bg-card px-4" asChild><Link href={`${billing}/purchases`}>View all<ArrowRight aria-hidden /></Link></Button>
+          <Button variant="outline" className="h-10 rounded-full bg-card px-4" asChild><Link href={`${billing}/purchases`}>{t("View all")}<ArrowRight aria-hidden /></Link></Button>
         </div>
-        {orders.isPending ? <Pending label="Loading purchases…" /> : orders.isError ?
+        {orders.isPending ? <Pending label={t("Loading purchases…")} /> : orders.isError ?
           <BillingError error={orders.error} retry={() => void orders.refetch()} /> : <OrdersTable orders={orders.data.items} />}
       </section>
     </>}
@@ -115,12 +118,13 @@ function PackageCard({ offer, userId, imageSrc, icon: PackageIcon, popular }: {
   icon: typeof Star | typeof Zap | typeof Gem;
   popular: boolean;
 }) {
+  const t = useTranslate();
   return <article className={`relative mt-3 flex min-h-[218px] min-w-0 flex-col overflow-visible rounded-[24px] border bg-card p-5 shadow-[0_10px_28px_-22px_rgba(50,35,130,0.55)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-22px_rgba(50,35,130,0.55)] ${popular ? "border-primary bg-linear-to-br from-primary-soft/35 via-card to-card ring-1 ring-primary/60" : "border-border"}`}>
-    {popular && <span className="absolute -top-4 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-linear-to-r from-[#754dff] to-[#5c35e8] px-3 py-1.5 text-xs font-bold text-white shadow-md"><Flame className="size-3.5 fill-amber-300 text-amber-300" aria-hidden="true" />Most popular</span>}
-    <Image src={imageSrc} alt="" width={180} height={160} className="pointer-events-none absolute top-3 right-2 z-0 h-[132px] w-[142px] object-contain sm:h-[145px] sm:w-[155px]" />
+    {popular && <span className="absolute -top-4 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-linear-to-r from-[#754dff] to-[#5c35e8] px-3 py-1.5 text-xs font-bold text-white shadow-md"><Flame className="size-3.5 fill-amber-300 text-amber-300" aria-hidden="true" />{t("Most popular")}</span>}
+    <Image src={imageSrc} alt="" width={180} height={160} className="pointer-events-none absolute top-3 end-2 z-0 h-[132px] w-[142px] object-contain sm:h-[145px] sm:w-[155px]" />
     <span className="relative z-10 inline-flex w-fit items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary"><PackageIcon className="size-3.5 fill-current" aria-hidden="true" />{offer.name}</span>
     <div className="relative z-10 mt-3 max-w-[65%]">
-      <p className="text-3xl font-extrabold leading-none tracking-tight text-foreground tabular-nums">{offer.credits.toLocaleString("en-US")} <span className="text-sm font-semibold tracking-normal text-muted-foreground">credits</span></p>
+      <p className="text-3xl font-extrabold leading-none tracking-tight text-foreground tabular-nums">{offer.credits.toLocaleString("en-US")} <span className="text-sm font-semibold tracking-normal text-muted-foreground">{t("credits")}</span></p>
       <p className="mt-3 text-base font-bold text-foreground">{formatPrice(offer)} <span className="font-medium text-muted-foreground">{offer.currency}</span></p>
     </div>
     <div className="relative z-10 mt-auto pt-4">
@@ -130,6 +134,7 @@ function PackageCard({ offer, userId, imageSrc, icon: PackageIcon, popular }: {
 }
 
 function BuyPackage({ offer, userId, popular }: { offer: CreditPackage; userId: string; popular: boolean }) {
+  const t = useTranslate();
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const client = useQueryClient();
@@ -169,24 +174,24 @@ function BuyPackage({ offer, userId, popular }: { offer: CreditPackage; userId: 
       <Button
         variant={popular ? "default" : "outline"}
         className={`h-11 w-full rounded-full font-semibold ${popular ? "border-0 bg-linear-to-r from-[#7148f5] to-[#5835df] text-white shadow-sm hover:brightness-105" : "border-primary/65 bg-card text-primary hover:bg-primary-soft"}`}
-        aria-label={`Buy ${offer.name} credits`}
+        aria-label={t("Buy {0} credits", offer.name)}
       >
-        Buy credits
+        {t("Buy credits")}
       </Button>
     </DialogTrigger>
     <DialogContent showCloseButton={!purchase.isPending} className="max-h-[90dvh] overflow-auto rounded-card">
-      <DialogHeader><DialogTitle>Confirm package</DialogTitle><DialogDescription>Review the package before creating your order.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{t("Confirm package")}</DialogTitle><DialogDescription>{t("Review the package before creating your order.")}</DialogDescription></DialogHeader>
       <TestCheckout />
       <dl className="grid grid-cols-2 gap-3 rounded-xl border p-4 text-sm">
-        <dt>Package</dt><dd className="text-right font-semibold wrap-break-word">{offer.name}</dd>
-        <dt>Credits</dt><dd className="text-right font-semibold">{offer.credits}</dd>
-        <dt>Total</dt><dd className="text-right font-semibold">{formatPrice(offer)} {offer.currency}</dd>
+        <dt>{t("Package")}</dt><dd className="text-end font-semibold wrap-break-word">{offer.name}</dd>
+        <dt>{t("Credits")}</dt><dd className="text-end font-semibold">{offer.credits}</dd>
+        <dt>{t("Total")}</dt><dd className="text-end font-semibold">{formatPrice(offer)} {offer.currency}</dd>
       </dl>
       <ErrorNotice error={purchase.error} />
-      {purchase.isError && isUncertain(purchase.error) && <p className="text-sm text-muted-foreground">Retry to recover this same order.</p>}
+      {purchase.isError && isUncertain(purchase.error) && <p className="text-sm text-muted-foreground">{t("Retry to recover this same order.")}</p>}
       <DialogFooter>
-        <Button variant="outline" disabled={purchase.isPending} onClick={() => setOpen(false)}>Back</Button>
-        <Button disabled={purchase.isPending} onClick={confirm}>{purchase.isPending ? "Creating order…" : purchase.isError ? "Retry" : "Continue to checkout"}</Button>
+        <Button variant="outline" disabled={purchase.isPending} onClick={() => setOpen(false)}>{t("Back")}</Button>
+        <Button disabled={purchase.isPending} onClick={confirm}>{purchase.isPending ? t("Creating order…") : purchase.isError ? t("Retry") : t("Continue to checkout")}</Button>
       </DialogFooter>
     </DialogContent>
   </Dialog>;

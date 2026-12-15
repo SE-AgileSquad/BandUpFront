@@ -1,9 +1,10 @@
 "use client";
 
+import { LanguageToggle, useCopy } from "@/i18n/language";
 import { X } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
-import { TEST_COPY } from "../constants/test";
+import { createTestCopy } from "../constants/test";
 import { TimerPill } from "./timer-pill";
 
 type TestTopBarProps = {
@@ -23,6 +24,7 @@ export function TestTopBar({
     onLeave,
     onSubmit,
 }: TestTopBarProps) {
+    const TEST_COPY = useCopy(createTestCopy);
     const submitLabel = locked ? TEST_COPY.submitting : TEST_COPY.submit;
 
     return (
@@ -33,6 +35,7 @@ export function TestTopBar({
                     {TEST_COPY.answered(answered, total)}
                 </p>
                 <div className="flex items-center gap-3">
+                    <LanguageToggle />
                     <TimerPill seconds={remainingSeconds} />
                     <Button
                         type="button"
@@ -61,7 +64,8 @@ export function TestTopBar({
                 >
                     <X aria-hidden className="size-5" />
                 </Button>
-                <p className="text-[14px] leading-[21px] font-semibold">
+                <LanguageToggle />
+                <p className="max-[440px]:sr-only text-[14px] leading-[21px] font-semibold">
                     {TEST_COPY.answered(answered, total)}
                 </p>
                 <TimerPill seconds={remainingSeconds} />

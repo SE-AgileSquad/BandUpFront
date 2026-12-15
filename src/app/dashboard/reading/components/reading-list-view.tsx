@@ -1,9 +1,10 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { READING_PATHS } from "@/app/dashboard/reading/_shared/constants/reading";
-import { LIST_COPY, type FilterKey } from "../constants/list";
+import { createListCopy, type FilterKey } from "../constants/list";
 import { useListItems, type ListItem } from "../hooks/use-list-items";
 import { usePassages } from "../hooks/use-passages";
 import { ListEmpty } from "./list-empty";
@@ -23,6 +24,7 @@ function matches(filter: FilterKey, item: ListItem) {
 }
 
 export function ReadingListView() {
+    const LIST_COPY = useCopy(createListCopy);
     const router = useRouter();
 
     const { passages, dataUpdatedAt, isPending, isError, refetch } = usePassages();

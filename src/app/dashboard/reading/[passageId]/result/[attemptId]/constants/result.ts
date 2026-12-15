@@ -1,24 +1,27 @@
-export const RESULT_COPY = {
+import { english, type Translate } from "@/i18n/format";
+export const createResultCopy = (t: Translate) => ({
     metadata: "Test completed · BandUp",
-    title: "Test completed",
-    subtitle: "Here’s how you did in this reading session.",
-    defaultHeadline: "Good effort!",
-    mascotAlt: "BandUp mascot celebrating your reading result",
-    band: (band: number | null) => band === null ? "Band estimate unavailable" : `Estimated band ${band.toFixed(1)}`,
-    disclaimer: "Approximate IELTS estimate",
-    breakdownTitle: "Your score breakdown",
-    review: "Review answers",
-    suggestedLesson: "Suggested lesson",
+    title: t("Test completed"),
+    subtitle: t("Here’s how you did in this reading session."),
+    defaultHeadline: t("Good effort!"),
+    mascotAlt: t("BandUp mascot celebrating your reading result"),
+    band: (band: number | null) => band === null ? t("Band estimate unavailable") : t("Estimated band {0}", band.toFixed(1)),
+    disclaimer: t("Approximate IELTS estimate"),
+    breakdownTitle: t("Your score breakdown"),
+    review: t("Review answers"),
+    suggestedLesson: t("Suggested lesson"),
     lesson: (title: string) => title,
-    paraphrase: "Practice paraphrases",
-    another: "Take another test",
-    accuracy: "Accuracy",
-    answered: "Answered",
-    skillsAssessed: "Skills assessed",
-    loading: "Loading your result",
+    paraphrase: t("Practice paraphrases"),
+    another: t("Take another test"),
+    accuracy: t("Accuracy"),
+    answered: t("Answered"),
+    skillsAssessed: t("Skills assessed"),
+    loading: t("Loading your result"),
     error: {
-        title: "Couldn’t load your result",
-        text: "Check your connection and try again.",
-        retry: "Try again",
+        title: t("Couldn’t load your result"),
+        text: t("Check your connection and try again."),
+        retry: t("Try again"),
     },
-} as const;
+} as const);
+
+export const RESULT_COPY = createResultCopy(english);
