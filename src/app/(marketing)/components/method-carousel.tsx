@@ -1,5 +1,7 @@
 "use client";
 
+import { usePersian, useTranslate } from "@/i18n/language";
+
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -21,6 +23,8 @@ function getOffset(index: number, active: number, total: number) {
 }
 
 export function MethodCarousel({ steps }: MethodCarouselProps) {
+    const isFa = usePersian();
+    const t = useTranslate();
     const reduceMotion = useReducedMotion();
     const [active, setActive] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -66,7 +70,7 @@ export function MethodCarousel({ steps }: MethodCarouselProps) {
                     setPaused(false);
                     dragStart.current = null;
                 }}
-                aria-label="The five steps in the BandUp method"
+                aria-label={t("The five steps in the BandUp method")}
             >
                 {items.map(({ step, key }, index) => {
                     const offset = getOffset(index, active, total);
@@ -85,10 +89,10 @@ export function MethodCarousel({ steps }: MethodCarouselProps) {
 
                     return (
                         <div key={key} className={styles.slide} style={style} aria-hidden={!isCenter}>
-                            <article className={cn(styles.card, "flex h-full flex-col gap-[10px] rounded-card border px-[22px] py-6", isCenter ? "bg-primary-soft" : "bg-card")}>
+                            <article dir={isFa ? "rtl" : "ltr"} className={cn(styles.card, "flex h-full flex-col gap-[10px] rounded-card border px-[22px] py-6", isCenter ? "bg-primary-soft" : "bg-card")}>
                                 <span className="text-[13px] leading-[1.4] font-bold text-primary">{step.number}</span>
-                                <h3 className="text-card-title text-foreground">{step.title}</h3>
-                                <p className="text-body-sm text-muted-foreground">{step.description}</p>
+                                <h3 className="text-card-title text-foreground">{t(step.title)}</h3>
+                                <p className="text-body-sm text-muted-foreground">{t(step.description)}</p>
                             </article>
                         </div>
                     );

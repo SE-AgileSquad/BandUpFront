@@ -16,6 +16,7 @@ export function AuthShell({
     mascot,
     children,
 }: AuthShellProps) {
+
     return (
         <div className="flex min-h-screen flex-col lg:h-dvh lg:min-h-0 lg:overflow-hidden lg:flex-row">
             <WelcomePanel headline={headline} description={description} mascot={mascot} />

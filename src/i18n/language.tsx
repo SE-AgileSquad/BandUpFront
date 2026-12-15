@@ -27,10 +27,13 @@ export function LanguageProvider({ initial, children }: { initial: Language; chi
 }
 
 const messages: Record<string, string> = fa;
-function persian(text: string) {
-  return Object.hasOwn(messages, text) ? messages[text] : text;
+function format(text: string, values: unknown[]) {
+  return values.length ? text.replace(/\{(\d+)\}/g, (_, i) => String(values[i])) : text;
 }
-const english = (text: string) => text;
+function persian(text: string, ...values: unknown[]) {
+  return format(Object.hasOwn(messages, text) ? messages[text] : text, values);
+}
+const english = (text: string, ...values: unknown[]) => format(text, values);
 
 export function useTranslate() {
   return useContext(LanguageContext).language === "fa" ? persian : english;

@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslate } from "@/i18n/language";
+
 import { StatusNotice } from "@/components/auth/status-notice";
 import { LOGIN_COPY } from "../constants/login";
 import { readResumeInfo } from "../lib/resume-info";
@@ -9,14 +13,15 @@ type SessionNoticeProps = {
 };
 
 export function SessionNotice({ reason, next }: SessionNoticeProps) {
+    const t = useTranslate();
     const { session } = LOGIN_COPY;
 
     if (reason === "password-updated") {
         return (
             <StatusNotice
                 variant="success"
-                title="Password updated"
-                description="Sign in again with your new password."
+                title={t("Password updated")}
+                description={t("Sign in again with your new password.")}
             />
         );
     }
