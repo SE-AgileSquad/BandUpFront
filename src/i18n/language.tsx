@@ -2,6 +2,7 @@
 
 import { english, type Translate } from "./format";
 import { useMemo, createContext, useContext, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Direction } from "radix-ui";
 import { Languages } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -14,10 +15,47 @@ export function LanguageProvider({ initial, children }: { initial: Language; chi
   const [language, setLanguage] = useState(initial);
   function toggle() {
     const next = language === "en" ? "fa" : "en";
-    document.cookie = "bandup-lang=" + next + "; Path=/; Max-Age=31536000; SameSite=Lax";
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === "fa" ? "rtl" : "ltr";
-    setLanguage(next);
+    const root = document.documentElement;
+    const applyLanguage = () => {
+      document.cookie = "bandup-lang=" + next + "; Path=/; Max-Age=31536000; SameSite=Lax";
+      root.lang = next;
+      root.dir = next === "fa" ? "rtl" : "ltr";
+      setLanguage(next);
+    };
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      applyLanguage();
+      return;
+    }
+
+    if (!document.startViewTransition) {
+      applyLanguage();
+      document.body.animate?.([{ opacity: 0.65 }, { opacity: 1 }], {
+        duration: 240,
+        easing: "ease-out",
+      });
+      return;
+    }
+
+    // Snapshot the translated labels and mirrored layout together, without remounting forms.
+    const transition = document.startViewTransition(() => flushSync(applyLanguage));
+    void transition.ready.then(() => {
+      const edge = next === "fa" ? "100%" : "0%";
+      const radius = Math.hypot(window.innerWidth, window.innerHeight / 2);
+      root.animate(
+        [
+          { clipPath: `circle(0px at ${edge} 50%)`, opacity: 0.65 },
+          { clipPath: `circle(${radius}px at ${edge} 50%)`, opacity: 1 },
+        ],
+        {
+          pseudoElement: "::view-transition-new(root)",
+          duration: 560,
+          easing: "cubic-bezier(0.4, 0, 0.15, 1)",
+        },
+      );
+    }).catch(() => {
+      // The browser may skip the snapshot when another transition starts.
+    });
   }
   return (
     <LanguageContext.Provider value={{ language, toggle }}>
