@@ -49,7 +49,6 @@ export function UserMenu({
 
     const fullName = user.displayName;
     const initial = fullName.charAt(0).toUpperCase() || "?";
-    const firstName = fullName.split(/\s+/)[0] ?? "";
 
     return (
         <DropdownMenu>
@@ -62,10 +61,10 @@ export function UserMenu({
                         sidebar
                             ? compact
                                 ? "mx-auto size-12 justify-center rounded-nav hover:bg-primary-soft/60"
-                                : "h-12 min-w-0 flex-1 rounded-nav px-2 hover:bg-primary-soft/60"
+                                : "min-h-12 min-w-0 flex-1 rounded-nav px-2 hover:bg-primary-soft/60"
                             : "rounded-full",
                     )}
-                    title={compact ? fullName : undefined}
+                    title={fullName}
                 >
                     <span
                         aria-hidden
@@ -75,8 +74,8 @@ export function UserMenu({
                     </span>
                     {sidebar && !compact && (
                         <>
-                            <span className="min-w-0 flex-1 truncate text-start text-[14px] leading-[21px] font-semibold text-foreground">
-                                {firstName}
+                            <span className="min-w-0 flex-1 wrap-anywhere text-start text-[14px] leading-[21px] font-semibold text-foreground">
+                                <bdi>{fullName}</bdi>
                             </span>
                             <ChevronsUpDown
                                 aria-hidden

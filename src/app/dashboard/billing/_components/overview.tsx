@@ -46,8 +46,8 @@ export function BillingOverview() {
       </div>
     </header>
     {isBillingUnavailable(packs.error) ? <BillingUnavailable /> : <>
-      <section className="relative isolate min-h-[176px] rounded-[26px] bg-linear-to-r from-[#4320bd] via-[#6438ed] to-[#8458ff] p-6 text-white shadow-[0_16px_38px_-24px_rgba(74,42,197,0.65)] sm:min-h-[190px] sm:p-8">
-        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 1200 220" preserveAspectRatio="none">
+      <section className="relative isolate min-h-[176px] rounded-[26px] bg-linear-to-r rtl:bg-linear-to-l from-[#4320bd] via-[#6438ed] to-[#8458ff] p-6 text-white shadow-[0_16px_38px_-24px_rgba(74,42,197,0.65)] sm:min-h-[190px] sm:p-8">
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full rtl:-scale-x-100" viewBox="0 0 1200 220" preserveAspectRatio="none">
           <path d="M0 220V178C180 166 232 103 400 124C550 143 585 210 746 176C898 144 930 58 1050 67C1111 72 1152 97 1200 80V220Z" fill="white" fillOpacity=".09" />
           <path d="M520 220C654 172 693 101 830 106C948 110 1024 190 1200 145V220Z" fill="white" fillOpacity=".12" />
           <path d="M690 0H1200V132C1083 152 1018 117 925 77C843 41 782 31 690 0Z" fill="white" fillOpacity=".07" />
@@ -58,11 +58,11 @@ export function BillingOverview() {
           width={340}
           height={220}
           priority
-          className="pointer-events-none absolute -right-4 bottom-[-34px] z-0 w-44 object-contain drop-shadow-lg sm:right-4 sm:bottom-[-48px] sm:w-64 lg:right-10 lg:w-[300px]"
+          className="pointer-events-none absolute end-0 bottom-0 z-0 w-[40%] max-w-[300px] object-contain drop-shadow-lg sm:end-[3%] sm:-bottom-6"
         />
-        <div className="relative z-10 grid min-h-[124px] max-w-[72%] content-center justify-items-start gap-2 sm:min-h-[132px]">
+        <div className="relative z-10 grid min-h-[124px] max-w-[56%] content-center justify-items-start gap-2 sm:min-h-[132px]">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm"><BadgeDollarSign className="size-4" aria-hidden="true" />{t("Credit balance")}</span>
-          <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-3 text-5xl font-extrabold leading-none tabular-nums sm:text-6xl">
+          <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-3 wrap-anywhere text-4xl font-extrabold leading-none tabular-nums sm:text-6xl">
             {balance.data?.balance.toLocaleString("en-US") ?? (balance.isPending ? "…" : "—")} <span className="text-lg font-medium sm:text-xl">{t("credits")}</span>
           </p>
           {balance.isError ? <Button size="sm" variant="outline" className="border-white/60 bg-white/95 text-[#4426bd] hover:bg-white" onClick={() => void balance.refetch()}>{t("Retry balance")}</Button> :
@@ -121,7 +121,7 @@ function PackageCard({ offer, userId, imageSrc, icon: PackageIcon, popular }: {
   const t = useTranslate();
   return <article className={`relative mt-3 flex min-h-[218px] min-w-0 flex-col overflow-visible rounded-[24px] border bg-card p-5 shadow-[0_10px_28px_-22px_rgba(50,35,130,0.55)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-22px_rgba(50,35,130,0.55)] ${popular ? "border-primary bg-linear-to-br from-primary-soft/35 via-card to-card ring-1 ring-primary/60" : "border-border"}`}>
     {popular && <span className="absolute -top-4 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-linear-to-r from-[#754dff] to-[#5c35e8] px-3 py-1.5 text-xs font-bold text-white shadow-md"><Flame className="size-3.5 fill-amber-300 text-amber-300" aria-hidden="true" />{t("Most popular")}</span>}
-    <Image src={imageSrc} alt="" width={180} height={160} className="pointer-events-none absolute top-3 end-2 z-0 h-[132px] w-[142px] object-contain sm:h-[145px] sm:w-[155px]" />
+    <Image src={imageSrc} alt="" width={180} height={160} className="pointer-events-none absolute top-3 end-2 z-0 h-[132px] w-[38%] max-w-[155px] object-contain sm:h-[145px]" />
     <span className="relative z-10 inline-flex w-fit items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary"><PackageIcon className="size-3.5 fill-current" aria-hidden="true" />{offer.name}</span>
     <div className="relative z-10 mt-3 max-w-[65%]">
       <p className="text-3xl font-extrabold leading-none tracking-tight text-foreground tabular-nums">{offer.credits.toLocaleString("en-US")} <span className="text-sm font-semibold tracking-normal text-muted-foreground">{t("credits")}</span></p>

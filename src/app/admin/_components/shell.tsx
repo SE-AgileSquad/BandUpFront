@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkspaceScroll } from "@/components/layout/workspace-scroll";
 import { useTranslate } from "@/i18n/language";
 
 import { useEffect, useState } from "react";
@@ -102,38 +103,42 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const back = <Button asChild variant="ghost" className="justify-start text-muted-foreground"><Link href={ROUTES.DASHBOARD}><ArrowLeft aria-hidden /> {t("Back to dashboard")}</Link></Button>;
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[244px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)]">
-      <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:rounded-md focus:bg-card focus:p-3">{t("Skip to content")}</a>
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-auto border-e bg-card p-5 lg:flex">
-        <div className="grid justify-items-start gap-2 px-1"><Logo /><p className="text-xs font-medium text-muted-foreground">{t("Admin workspace")}</p></div>
-        <AdminNavigation role={user?.role} />
-        <div className="mt-auto grid gap-2">
-          {back}
-          <div className="flex items-center gap-1 rounded-xl bg-primary-soft p-1">
-            <UserMenu variant="sidebar" />
-            <LanguageToggle />
-                <ThemeToggle />
-          </div>
-        </div>
-      </aside>
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b bg-card px-4 py-2 lg:hidden">
-        <Logo />
-        <div className="flex items-center gap-2">
-          <LanguageToggle />
-                <ThemeToggle />
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild><Button variant="outline" size="icon" aria-label={t("Open admin navigation")}><Menu aria-hidden /></Button></SheetTrigger>
-            <SheetContent className="gap-4 overflow-y-auto bg-card p-5">
-              <SheetHeader className="p-0"><SheetTitle>{t("Admin workspace")}</SheetTitle><SheetDescription>{user && `${user.displayName} · ${roleLabel(user.role)}`}</SheetDescription></SheetHeader>
-              <AdminNavigation role={user?.role} close={() => setOpen(false)} />
-              {back}
+    <WorkspaceScroll>
+      <div className="min-h-dvh lg:grid lg:grid-cols-[244px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)]">
+        <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:rounded-md focus:bg-card focus:p-3">{t("Skip to content")}</a>
+        <aside className="sticky top-0 hidden h-dvh min-w-0 flex-col gap-6 overflow-x-hidden overflow-y-auto border-e bg-card p-5 lg:flex">
+          <div className="grid justify-items-start gap-2 px-1"><Logo /><p className="text-xs font-medium text-muted-foreground">{t("Admin workspace")}</p></div>
+          <AdminNavigation role={user?.role} />
+          <div className="mt-auto grid min-w-0 grid-cols-1 gap-2">
+            {back}
+            <div className="flex items-center gap-2">
+              <LanguageToggle variant="wide" />
+              <ThemeToggle className="size-10" />
+            </div>
+            <div className="flex min-w-0 rounded-xl bg-primary-soft p-1">
               <UserMenu variant="sidebar" />
-            </SheetContent>
-          </Sheet>
-        </div>
-      </header>
-      <main id="admin-main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-7xl space-y-6 px-4 py-6 sm:px-7 lg:px-10 lg:py-10">{children}</main>
-      <Toaster theme={resolvedTheme === "dark" ? "dark" : "light"} position="bottom-right" richColors />
-    </div>
+            </div>
+          </div>
+        </aside>
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b bg-card px-4 py-2 lg:hidden">
+          <Logo />
+          <div className="flex items-center gap-2">
+            <LanguageToggle />
+            <ThemeToggle />
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild><Button variant="outline" size="icon" aria-label={t("Open admin navigation")}><Menu aria-hidden /></Button></SheetTrigger>
+              <SheetContent className="gap-4 overflow-y-auto bg-card p-5">
+                <SheetHeader className="p-0"><SheetTitle>{t("Admin workspace")}</SheetTitle><SheetDescription>{user && `${user.displayName} · ${roleLabel(user.role)}`}</SheetDescription></SheetHeader>
+                <AdminNavigation role={user?.role} close={() => setOpen(false)} />
+                {back}
+                <UserMenu variant="sidebar" />
+              </SheetContent>
+            </Sheet>
+          </div>
+        </header>
+        <main id="admin-main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-7xl space-y-6 px-4 py-6 sm:px-7 lg:px-10 lg:py-10">{children}</main>
+        <Toaster theme={resolvedTheme === "dark" ? "dark" : "light"} position="bottom-right" richColors />
+      </div>
+    </WorkspaceScroll>
   );
 }

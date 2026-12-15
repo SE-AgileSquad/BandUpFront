@@ -67,7 +67,7 @@ export function ErrorNotice({ error, omitFields = [] }: { error: unknown; omitFi
   const messages = [...new Set(Object.entries(errorFields(error)).filter(([key]) => !omitFields.includes(key)).flatMap(([, values]) => values))];
   return <div role="alert" className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive-bg p-3 text-sm">
     <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
-    <div><p className="font-medium">{errorMessage(error)}</p>{messages.length > 0 && <ul className="mt-1 list-disc pl-4">{messages.map((message) => <li key={message}>{message}</li>)}</ul>}</div>
+    <div><p className="font-medium">{errorMessage(error)}</p>{messages.length > 0 && <ul className="mt-1 list-disc ps-4">{messages.map((message) => <li key={message}>{message}</li>)}</ul>}</div>
   </div>;
 }
 
@@ -163,7 +163,7 @@ export function ReadinessNotice({ readiness, fieldLink }: { readiness: Readiness
   if (readiness.isReady) return <p className="text-sm font-medium text-success">{t("Ready to publish.")}</p>;
   return <div className="rounded-xl border border-warning/30 bg-warning-soft p-4 text-sm text-warning-soft-foreground">
     <p className="font-semibold">{t("Complete these steps before publishing")}</p>
-    <ul className="mt-2 list-disc space-y-1 pl-5">
+    <ul className="mt-2 list-disc space-y-1 ps-5">
       {Object.entries(readiness.errors).flatMap(([key, values]) => values.map((message) => {
         const href = fieldLink?.(key);
         return <li key={`${key}:${message}`}>{message}{href && <> <a href={href} className="font-semibold underline">{t("Go to field")}</a></>}</li>;

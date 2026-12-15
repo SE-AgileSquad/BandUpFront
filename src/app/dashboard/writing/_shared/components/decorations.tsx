@@ -9,7 +9,7 @@ export function Decorations({ variant, showStar = true }: DecorationsProps) {
             aria-hidden
             className="pointer-events-none absolute inset-0 z-0 hidden xl:block"
         >
-            <div className="absolute right-[60px] bottom-[45px] size-[200px]">
+            <div className="absolute end-[60px] bottom-[45px] size-[200px]">
                 <ImageSlot
                     src={WRITING_DECOR[variant].src}
                     alt=""
@@ -18,7 +18,7 @@ export function Decorations({ variant, showStar = true }: DecorationsProps) {
                 />
             </div>
             {showStar && (
-                <div className="absolute right-[280px] bottom-[190px] size-[65px]">
+                <div className="absolute end-[280px] bottom-[190px] size-[65px]">
                     <ImageSlot
                         src={WRITING_DECOR.star.src}
                         alt=""

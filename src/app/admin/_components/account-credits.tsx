@@ -78,7 +78,7 @@ function CreditsForm({ account, intent, setIntent, setPending }: {
   return <>
     {balance.isPending ? <Pending label={t("Loading balance…")} /> : balance.isError ?
       <QueryError error={balance.error} retry={() => void balance.refetch()} /> :
-      <p className="rounded-xl bg-primary-soft p-3 text-sm">{t("Current balance")} <strong className="ml-1">{current == null ? t("No credit account") : t("{0} credits", current.toLocaleString("en-US"))}</strong></p>}
+      <p className="rounded-xl bg-primary-soft p-3 text-sm">{t("Current balance")} <strong className="ms-1">{current == null ? t("No credit account") : t("{0} credits", current.toLocaleString("en-US"))}</strong></p>}
     {(current != null || intent) && <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); submit(); }}>
       <fieldset disabled={Boolean(intent) || save.isPending} className="grid gap-3">
         <div className="flex flex-wrap gap-2" aria-label={t("Suggested amounts")}>{[1, 3, 5].map((amount) =>

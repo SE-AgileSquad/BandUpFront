@@ -21,7 +21,7 @@ export function Sidebar() {
     return (
         <aside
             className={cn(
-                "sticky top-0 hidden h-screen shrink-0 flex-col gap-1.5 overflow-y-auto border-e border-border/70 bg-card/65 py-6 shadow-[8px_0_32px_-24px_rgba(70,50,130,0.28)] backdrop-blur-xl transition-[width,padding] duration-200 ease-out motion-reduce:transition-none lg:flex",
+                "sticky top-0 hidden h-dvh shrink-0 flex-col gap-1.5 overflow-x-hidden overflow-y-auto border-e border-border/70 bg-card/65 py-6 shadow-[8px_0_32px_-24px_rgba(70,50,130,0.28)] backdrop-blur-xl transition-[width,padding] duration-200 ease-out motion-reduce:transition-none lg:flex",
                 collapsed ? "w-[76px] px-3" : "w-65 px-5",
             )}
         >
@@ -55,10 +55,12 @@ export function Sidebar() {
             </nav>
             <div className="flex-1" />
             {!collapsed && <CreditsCard />}
-            <div className={cn("mt-2 flex items-center", collapsed ? "flex-col gap-2" : "gap-1")}>
+            <div className={cn("mt-2 flex items-center gap-2", collapsed && "flex-col")}>
+                <LanguageToggle variant={collapsed ? "icon" : "wide"} />
+                <ThemeToggle className="size-10" />
+            </div>
+            <div className="flex min-w-0 border-t border-border/70 pt-2">
                 <UserMenu variant="sidebar" compact={collapsed} />
-                <LanguageToggle />
-                {!collapsed && <ThemeToggle />}
             </div>
         </aside>
     );

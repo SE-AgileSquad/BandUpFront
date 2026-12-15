@@ -43,7 +43,7 @@ export function WelcomePanel({
 }: WelcomePanelProps) {
     const t = useTranslate();
     return (
-        <aside className="hidden h-dvh w-[600px] shrink-0 flex-col justify-between overflow-hidden rounded-r-[48px] bg-gradient-primary px-14 py-12 text-primary-foreground motion-safe:lg:[animation:auth-panel-enter_700ms_cubic-bezier(0.22,1,0.36,1)_both] lg:flex">
+        <aside className="hidden h-dvh w-[600px] shrink-0 flex-col justify-between overflow-hidden rounded-e-[48px] rtl:[--panel-entry:100%] bg-gradient-primary px-14 py-12 text-primary-foreground motion-safe:lg:[animation:auth-panel-enter_700ms_cubic-bezier(0.22,1,0.36,1)_both] lg:flex">
             <LogoAlt />
             <div className="flex flex-col items-center gap-[14px]">
                 <p className="max-w-[488px] text-auth-heading">{t(headline)}</p>
@@ -53,7 +53,7 @@ export function WelcomePanel({
                         src={mascot.src}
                         alt={mascot.alt}
                         sizes="360px"
-                        className="rounded-frame -ml-10"
+                        className="rounded-frame -ms-10"
                     />
                 </div>
             </div>

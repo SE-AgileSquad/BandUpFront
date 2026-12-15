@@ -4,6 +4,7 @@ import { english, type Translate } from "./format";
 import { useMemo, createContext, useContext, useState, type ReactNode } from "react";
 import { Direction } from "radix-ui";
 import { Languages } from "lucide-react";
+import { cn } from "@/lib/utils";
 import fa from "./fa.json";
 
 type Language = "en" | "fa";
@@ -44,15 +45,16 @@ export function usePersian() {
   return useContext(LanguageContext).language === "fa";
 }
 
-export function LanguageToggle() {
+export function LanguageToggle({ variant = "default" }: { variant?: "default" | "wide" | "icon" }) {
   const { language, toggle } = useContext(LanguageContext);
   const isFa = language === "fa";
   const label = isFa ? "تغییر زبان به انگلیسی" : "Switch to Persian";
   return (
     <button type="button" onClick={toggle} title={label} aria-label={label}
-      className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-btn border border-border bg-card px-2 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-ring">
-      <Languages className="hidden size-4 sm:block" aria-hidden />
-      <span lang={isFa ? "en" : "fa"}>{isFa ? "EN" : "فارسی"}</span>
+      className={cn("inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-btn border border-border bg-card px-2 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-ring",
+        variant === "wide" && "min-w-0 flex-1", variant === "icon" && "w-10")}>
+      <Languages className={variant === "icon" ? "size-5" : "hidden size-4 sm:block"} aria-hidden />
+      {variant !== "icon" && <span lang={isFa ? "en" : "fa"}>{isFa ? (variant === "wide" ? "English" : "EN") : "فارسی"}</span>}
     </button>
   );
 }
