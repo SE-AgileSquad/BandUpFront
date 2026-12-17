@@ -34,7 +34,6 @@ export function WordCardsLibrary() {
     const reduceMotion = useReducedMotion();
     const [focused, setFocused] = useState<FocusedCard | null>(null);
     const [hiddenIds, setHiddenIds] = useState<string[]>([]);
-    const [mounted, setMounted] = useState(false);
     const [search, setSearch] = useState("");
     const slotRefs = useRef(new Map<string, HTMLButtonElement>());
     const backButtonRef = useRef<HTMLButtonElement>(null);
@@ -44,8 +43,6 @@ export function WordCardsLibrary() {
     const activeCard = focused ? cards.find((card) => card.id === focused.id) : undefined;
     const isOpen = Boolean(activeCard);
     const wasRemoved = hiddenIds.some((id) => !cards.some((card) => card.id === id));
-
-    useEffect(() => setMounted(true), []);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -230,7 +227,7 @@ export function WordCardsLibrary() {
             </ul>}
             {deleteCard.isError && <p className="text-center text-sm text-destructive" role="alert">{t("That card couldn’t be deleted. Please try again.")}</p>}
 
-            {mounted && createPortal(
+            {typeof document !== "undefined" && createPortal(
                 <AnimatePresence
                     custom={wasRemoved}
                     onExitComplete={() => {
