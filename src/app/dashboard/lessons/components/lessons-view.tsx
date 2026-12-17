@@ -83,8 +83,9 @@ export function LessonsView() {
     };
 
     return (
-        <div className="flex min-w-0 flex-col gap-3 xl:h-[calc(100dvh-11rem)] xl:min-h-0 xl:overflow-hidden">
-            <div className="w-full max-w-full shrink-0 overflow-x-auto pb-1" role="group" aria-label={copy.filtersLabel}>
+        <div className="relative isolate flex min-w-0 flex-col gap-3 xl:h-[calc(100dvh-11rem)] xl:min-h-0 xl:overflow-hidden">
+            <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+            <div className={cn("w-full max-w-full shrink-0 overflow-x-auto pb-1", selectedId && "hidden xl:block")} role="group" aria-label={copy.filtersLabel}>
                 <div className="flex w-max min-w-0 flex-nowrap gap-1 rounded-pill border border-border bg-card p-1">
                     {copy.filters.map((item) => {
                         const active = filter === item.key;
@@ -109,7 +110,10 @@ export function LessonsView() {
             </div>
 
             <div className="grid min-w-0 gap-4 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(285px,0.82fr)_minmax(0,2fr)]">
-            <section className="min-w-0 space-y-4 rounded-card border border-border bg-primary-soft/35 p-3 sm:p-4 xl:flex xl:min-h-0 xl:flex-col xl:overflow-hidden">
+            <section className={cn(
+                "min-w-0 space-y-4 rounded-card border border-border bg-primary-soft/35 p-3 sm:p-4 xl:flex xl:min-h-0 xl:flex-col xl:overflow-hidden",
+                selectedId ? "hidden xl:flex" : "block",
+            )}>
                 {lessons.isPending ? (
                     <LessonListSkeleton />
                 ) : lessons.isError ? (
@@ -149,7 +153,10 @@ export function LessonsView() {
                 )}
             </section>
 
-            <section aria-live="polite" className="min-w-0 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain">
+            <section aria-live="polite" className={cn(
+                "min-w-0 xl:min-h-0 xl:overflow-y-auto xl:overscroll-contain",
+                selectedId ? "block" : "hidden xl:block",
+            )}>
                 {!selectedId ? (
                     <div className="grid min-h-72 place-items-center rounded-card border border-dashed border-border bg-card/70 p-8 text-center">
                         <div className="max-w-sm">
@@ -180,9 +187,11 @@ export function LessonsView() {
                         key={selected.data.id}
                         lesson={selected.data}
                         copy={copy}
+                        onBack={() => router.push(makeLessonUrl(searchParams.toString()))}
                     />
                 )}
             </section>
+            </div>
             </div>
         </div>
     );
@@ -243,7 +252,7 @@ function LessonThumbnail({ lesson, alt }: { lesson: LessonListItem; alt: string 
     );
 }
 
-function LessonDetail({ lesson, copy }: { lesson: Lesson; copy: LessonCopy }) {
+function LessonDetail({ lesson, copy, onBack }: { lesson: Lesson; copy: LessonCopy; onBack: () => void }) {
     const isPersian = usePersian();
     const completion = useCompleteLessonMutation(lesson.id);
     const sortedExamples = [...lesson.examples].sort((a, b) => a.sortOrder - b.sortOrder);
@@ -252,6 +261,13 @@ function LessonDetail({ lesson, copy }: { lesson: Lesson; copy: LessonCopy }) {
     return (
         <article className="overflow-hidden rounded-card border border-border bg-card shadow-sm">
             <div className="p-4 sm:p-6">
+                <button
+                    type="button"
+                    onClick={onBack}
+                    className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline xl:hidden"
+                >
+                    <ArrowLeft aria-hidden className="size-4 rtl:rotate-180" />{copy.back}
+                </button>
                 {lesson.photo && <LessonHeroPhoto lesson={lesson} alt={copy.photoAlt} />}
                 <div className={cn(lesson.photo && "mt-5")}>
                     <span className="inline-flex rounded-pill bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary">
