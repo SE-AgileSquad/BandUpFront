@@ -212,7 +212,7 @@ function LessonListCard({ lesson, selected, copy, onSelect }: {
             onClick={onSelect}
             className={cn(
                 "flex w-full min-w-0 items-center gap-3 rounded-card border bg-card p-3 text-start transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                selected ? "border-primary shadow-[0_0_0_1px_var(--primary)]" : "border-border hover:border-primary/60 hover:bg-primary-soft/40",
+                selected ? "border-primary" : "border-border hover:border-primary/60 hover:bg-primary-soft/40",
             )}
         >
             <LessonThumbnail lesson={lesson} alt={copy.photoAlt} />
