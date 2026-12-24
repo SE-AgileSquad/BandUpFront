@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Headphones } from "lucide-react";
+import { useState } from "react";
 import { useTranslate } from "@/i18n/language";
 import { Card } from "@/components/ui/card";
+import { listeningPhotoUrl } from "../_shared/api";
 import { LISTENING_PATHS } from "../_shared/constants/listening";
 import { formatListeningDuration } from "../_shared/lib/format-listening";
 import type { ListeningHistoryItem, ListeningRecordingSummary } from "../_shared/types";
@@ -15,6 +18,7 @@ type RecordingCardProps = {
 
 export function RecordingCard({ recording, latestAttempt }: RecordingCardProps) {
     const t = useTranslate();
+    const [coverFailed, setCoverFailed] = useState(false);
     const openAttempt = latestAttempt && latestAttempt.status !== "Submitted";
     const href = openAttempt
         ? LISTENING_PATHS.attempt(latestAttempt.attemptId)
@@ -22,15 +26,31 @@ export function RecordingCard({ recording, latestAttempt }: RecordingCardProps) 
     const status = openAttempt
         ? latestAttempt.status === "Ready" ? t("Ready to start") : t("In progress")
         : latestAttempt?.status === "Submitted" ? t("Completed") : t("New");
-    const action = openAttempt ? t("Continue listening test") : t("View listening test");
+    const action = openAttempt && latestAttempt.status === "InProgress"
+        ? t("Continue listening test")
+        : t("Start listening");
+    const coverUrl = recording.coverImageUrl ?? (recording.coverImageId ? listeningPhotoUrl(recording.recordingVersionId) : null);
 
     return (
         <Card className="gap-4 rounded-card bg-card p-5 shadow-sm">
-            <div className="flex items-start justify-between gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-nav bg-primary-soft text-primary">
-                    <Headphones aria-hidden className="size-5" />
-                </span>
-                <span className="rounded-pill bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
+            <div className="relative h-36 overflow-hidden rounded-nav bg-primary-soft">
+                {coverUrl && !coverFailed ? (
+                    <Image
+                        src={coverUrl}
+                        alt=""
+                        fill
+                        unoptimized
+                        sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 100vw"
+                        crossOrigin="use-credentials"
+                        className="object-cover"
+                        onError={() => setCoverFailed(true)}
+                    />
+                ) : (
+                    <div aria-hidden className="absolute inset-0 grid place-items-center text-primary">
+                        <Headphones className="size-12" strokeWidth={1.5} />
+                    </div>
+                )}
+                <span className="absolute top-3 end-3 rounded-pill border border-border/70 bg-background/90 px-3 py-1 text-xs font-semibold text-foreground backdrop-blur">
                     {t("Part {0}", recording.part)}
                 </span>
             </div>

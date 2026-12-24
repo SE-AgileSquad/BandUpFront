@@ -13,7 +13,7 @@ type ListeningAudioPlayerProps = {
     durationMs: number;
 };
 
-const WAVEFORM_PEAKS = Array.from({ length: 64 }, (_, index) => {
+const WAVEFORM_PEAKS = Array.from({ length: 160 }, (_, index) => {
     const shape = Math.abs(Math.sin(index * 0.47) * Math.cos(index * 0.19));
     return 0.14 + shape * 0.78;
 });
@@ -122,7 +122,7 @@ export function ListeningAudioPlayer({ attemptId, durationMs }: ListeningAudioPl
                         aria-valuemin={0}
                         aria-valuemax={Math.max(totalDurationMs, 1)}
                         aria-valuenow={Math.min(currentMs, totalDurationMs)}
-                        className="mt-2 flex h-10 w-full items-end gap-[3px] overflow-hidden rounded-sm"
+                        className="mt-2 flex h-16 w-full items-end gap-px overflow-hidden"
                     >
                         {WAVEFORM_PEAKS.map((peak, index) => (
                             <span

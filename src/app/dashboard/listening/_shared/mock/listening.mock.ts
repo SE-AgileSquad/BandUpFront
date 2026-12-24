@@ -38,16 +38,16 @@ const option = (id: number, text: string): ListeningOption => ({
 });
 
 const questions: ListeningQuestion[] = [
-    { answerSlotId: "10000000-0000-4000-8000-000000000001", number: 1, type: "SingleChoice", prompt: "What time do the festival gates open?", options: [option(1, "9 AM"), option(2, "10 AM"), option(3, "10:30 AM")], wordLimit: null },
-    { answerSlotId: "10000000-0000-4000-8000-000000000002", number: 2, type: "SentenceCompletion", prompt: "The first music performances begin at ___.", options: [], wordLimit: { maxWords: 0, maxNumbers: 1 } },
-    { answerSlotId: "10000000-0000-4000-8000-000000000003", number: 3, type: "SingleChoice", prompt: "Where will the first performances take place?", options: [option(4, "At the sports hall"), option(5, "In the central square"), option(6, "Beside the river")], wordLimit: null },
-    { answerSlotId: "10000000-0000-4000-8000-000000000004", number: 4, type: "SentenceCompletion", prompt: "Children under ___ can enter without a ticket.", options: [], wordLimit: { maxWords: 0, maxNumbers: 1 } },
-    { answerSlotId: "10000000-0000-4000-8000-000000000005", number: 5, type: "SingleChoice", prompt: "Where is day-long parking available?", options: [option(7, "Behind the sports hall"), option(8, "Near the library"), option(9, "At the information desk")], wordLimit: null },
-    { answerSlotId: "10000000-0000-4000-8000-000000000006", number: 6, type: "SentenceCompletion", prompt: "Visitors should register for the garden walk by ___.", options: [], wordLimit: { maxWords: 1, maxNumbers: 0 } },
-    { answerSlotId: "10000000-0000-4000-8000-000000000007", number: 7, type: "SingleChoice", prompt: "What should visitors show at the entrance for a child under twelve?", options: [option(10, "A printed ticket"), option(11, "Proof of age"), option(12, "A confirmation email")], wordLimit: null },
-    { answerSlotId: "10000000-0000-4000-8000-000000000008", number: 8, type: "SentenceCompletion", prompt: "The garden walk confirmation will be sent by ___.", options: [], wordLimit: { maxWords: 1, maxNumbers: 0 } },
-    { answerSlotId: "10000000-0000-4000-8000-000000000009", number: 9, type: "SingleChoice", prompt: "When does the evening concert start?", options: [option(13, "6:15 PM"), option(14, "6:30 PM"), option(15, "7 PM")], wordLimit: null },
-    { answerSlotId: "10000000-0000-4000-8000-000000000010", number: 10, type: "SentenceCompletion", prompt: "The concert's main stage is beside the ___.", options: [], wordLimit: { maxWords: 1, maxNumbers: 0 } },
+    { answerSlotId: "10000000-0000-4000-8000-000000000001", number: 1, type: "SingleChoice", prompt: "What time do the festival gates open?", options: [option(1, "9 AM"), option(2, "10 AM"), option(3, "10:30 AM")], wordLimit: null, instruction: "Choose one answer." },
+    { answerSlotId: "10000000-0000-4000-8000-000000000002", number: 2, type: "SentenceCompletion", prompt: "The first music performances begin at ___.", options: [], wordLimit: { maxWords: 0, maxNumbers: 1 }, instruction: "Write one number only." },
+    { answerSlotId: "10000000-0000-4000-8000-000000000003", number: 3, type: "SingleChoice", prompt: "Where will the first performances take place?", options: [option(4, "At the sports hall"), option(5, "In the central square"), option(6, "Beside the river")], wordLimit: null, instruction: "Choose one answer." },
+    { answerSlotId: "10000000-0000-4000-8000-000000000004", number: 4, type: "SentenceCompletion", prompt: "Children under ___ can enter without a ticket.", options: [], wordLimit: { maxWords: 0, maxNumbers: 1 }, instruction: "Write one number only." },
+    { answerSlotId: "10000000-0000-4000-8000-000000000005", number: 5, type: "SingleChoice", prompt: "Where is day-long parking available?", options: [option(7, "Behind the sports hall"), option(8, "Near the library"), option(9, "At the information desk")], wordLimit: null, instruction: "Choose one answer." },
+    { answerSlotId: "10000000-0000-4000-8000-000000000006", number: 6, type: "SentenceCompletion", prompt: "Visitors should register for the garden walk by ___.", options: [], wordLimit: { maxWords: 1, maxNumbers: 0 }, instruction: "Write one word only." },
+    { answerSlotId: "10000000-0000-4000-8000-000000000007", number: 7, type: "SingleChoice", prompt: "What should visitors show at the entrance for a child under twelve?", options: [option(10, "A printed ticket"), option(11, "Proof of age"), option(12, "A confirmation email")], wordLimit: null, instruction: "Choose one answer." },
+    { answerSlotId: "10000000-0000-4000-8000-000000000008", number: 8, type: "SentenceCompletion", prompt: "The garden walk confirmation will be sent by ___.", options: [], wordLimit: { maxWords: 1, maxNumbers: 0 }, instruction: "Write one word only." },
+    { answerSlotId: "10000000-0000-4000-8000-000000000009", number: 9, type: "SingleChoice", prompt: "When does the evening concert start?", options: [option(13, "6:15 PM"), option(14, "6:30 PM"), option(15, "7 PM")], wordLimit: null, instruction: "Choose one answer." },
+    { answerSlotId: "10000000-0000-4000-8000-000000000010", number: 10, type: "SentenceCompletion", prompt: "The concert's main stage is beside the ___.", options: [], wordLimit: { maxWords: 1, maxNumbers: 0 }, instruction: "Write one word only." },
 ];
 
 const correctOptionIds: Record<string, string> = {
@@ -113,6 +113,7 @@ const recording: ListeningRecording = {
     part: 1,
     context: "You will hear a community radio presenter giving information about a local weekend festival.",
     coverImageId: null,
+    coverImageUrl: "/images/listening/community-radio-cover.svg",
     status: "Published",
     publishedAt: "2026-01-01T12:00:00Z",
     durationMs: 240_000,
@@ -147,11 +148,11 @@ function newAttemptId() {
 }
 
 function summary(): ListeningRecordingSummary {
-    const { recordingId, recordingVersionId, title, part, coverImageId, durationMs, questionCount } = {
+    const { recordingId, recordingVersionId, title, part, coverImageId, coverImageUrl, durationMs, questionCount } = {
         ...recording,
         questionCount: recording.questions.length,
     };
-    return { recordingId, recordingVersionId, title, part, coverImageId, durationMs, questionCount };
+    return { recordingId, recordingVersionId, title, part, coverImageId, coverImageUrl, durationMs, questionCount };
 }
 
 function page<T>(items: T[], currentPage: number, pageSize: number) {
@@ -239,6 +240,8 @@ function toAttempt(attempt: MockAttempt): ListeningAttempt {
         attemptId: attempt.attemptId,
         recordingId: RECORDING_ID,
         recordingVersionId: RECORDING_VERSION_ID,
+        coverImageId: recording.coverImageId,
+        coverImageUrl: recording.coverImageUrl,
         title: recording.title,
         part: recording.part,
         context: recording.context,
@@ -341,8 +344,7 @@ export const listeningMockApi: ListeningApi = {
     },
     async checkAudio(attemptId) {
         await wait();
-        const attempt = requireAttempt(attemptId);
-        if (attempt.status === "Ready") return { contentType: "audio/mpeg", contentLength: 0 };
+        requireAttempt(attemptId);
         const response = await fetch(LISTENING_MOCK_AUDIO_URL, { method: "HEAD", cache: "no-store" });
         if (!response.ok) throw new ApiError("Mock Listening audio not found", response.status);
         return {

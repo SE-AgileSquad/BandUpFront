@@ -4,4 +4,4 @@ import { realListeningApi } from "./listening.api";
 import type { ListeningApi } from "../types";
 
 export const listeningApi: ListeningApi = env.useMockApi ? listeningMockApi : realListeningApi;
-export { listeningAudioUrl } from "./listening.api";
+export { listeningAudioUrl, listeningPhotoUrl } from "./listening.api";

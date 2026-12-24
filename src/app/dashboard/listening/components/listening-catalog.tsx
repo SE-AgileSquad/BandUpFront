@@ -44,7 +44,7 @@ export function ListeningCatalog() {
     return (
         <section aria-label={t("Published listening tests")} className="flex flex-col gap-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
-                <p className="max-w-2xl text-[15px] leading-[22px] text-muted-foreground">
+                <p className="text-[15px] leading-[22px] text-muted-foreground">
                     {t("Choose a published recording. Each Listening test has ten scored questions and one forward playback.")}
                 </p>
                 <label className="flex items-center gap-2 text-sm font-medium text-foreground">

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Clock3 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useTranslate } from "@/i18n/language";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -16,9 +16,10 @@ import {
 } from "../_shared/api/listening.queries";
 import { ANSWER_SAVE_DEBOUNCE_MS, LISTENING_PATHS, TIMER_TICK_MS } from "../_shared/constants/listening";
 import { computeOffset, remainingMs } from "@/app/dashboard/reading/_shared/lib/clock";
-import { formatListeningClock, formatListeningDuration } from "../_shared/lib/format-listening";
+import { formatListeningClock } from "../_shared/lib/format-listening";
 import type { ListeningAttempt, ListeningSavedAnswer } from "../_shared/types";
 import { ListeningAudioPlayer } from "./listening-audio-player";
+import { ListeningBeforeStart } from "./listening-before-start";
 import { ListeningQuestionCard } from "./listening-question";
 
 type AnswerDraft = { selectedOptionId: string | null; text: string | null };
@@ -28,33 +29,6 @@ function answerMap(answers: ListeningSavedAnswer[]) {
         selectedOptionId: answer.selectedOptionId,
         text: answer.text,
     }])) as Record<string, AnswerDraft>;
-}
-
-function AttemptReady({ attempt, onStart, starting, error }: {
-    attempt: ListeningAttempt;
-    onStart: () => void;
-    starting: boolean;
-    error: boolean;
-}) {
-    const t = useTranslate();
-    return (
-        <Card className="mx-auto w-full max-w-3xl gap-5 rounded-card bg-card p-6 sm:p-8">
-            <div>
-                <p className="text-sm font-semibold text-primary">{t("Part {0}", attempt.part)}</p>
-                <h1 className="mt-1 text-2xl font-bold text-foreground">{attempt.title}</h1>
-            </div>
-            {attempt.context && <p className="text-[15px] leading-6 text-muted-foreground">{attempt.context}</p>}
-            <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
-                <span className="inline-flex items-center gap-2 rounded-nav bg-muted px-3 py-2"><Clock3 aria-hidden className="size-4 text-primary" />{formatListeningDuration(attempt.durationMs)}</span>
-                <span className="rounded-nav bg-muted px-3 py-2">{attempt.questions.length} {t("questions")}</span>
-            </div>
-            <div className="rounded-nav border border-border bg-muted/60 p-4 text-sm leading-6 text-muted-foreground">
-                {t("Starting begins the timed attempt. The recording is one forward playback, and your answers are saved as you go. The attempt includes a short final answer window after the recording time.")}
-            </div>
-            {error && <p role="alert" className="text-sm font-medium text-destructive">{t("The attempt could not start. Refresh the page and try again.")}</p>}
-            <Button type="button" className="self-start" disabled={starting} onClick={onStart}>{starting ? t("Starting…") : t("Start Listening test")}</Button>
-        </Card>
-    );
 }
 
 function ActiveAttempt({ attempt }: { attempt: ListeningAttempt }) {
@@ -180,7 +154,7 @@ function ActiveAttempt({ attempt }: { attempt: ListeningAttempt }) {
     }
 
     return (
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 pb-8">
+        <div className="-mt-5 flex w-full flex-col gap-5 pb-8 lg:-mt-9">
             <header className="sticky top-0 z-20 -mx-4 flex h-[68px] shrink-0 flex-nowrap items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur lg:-mx-10 lg:px-10">
                 <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-foreground">{attempt.title}</p>
@@ -255,10 +229,10 @@ export function ListeningAttemptView({ attemptId }: { attemptId: string }) {
     const start = useStartListeningAttemptMutation(attemptId);
     const [startError, setStartError] = useState(false);
 
-    if (attempt.isPending) return <div role="status" aria-busy="true" className="mx-auto h-96 w-full max-w-4xl animate-pulse rounded-card bg-muted" />;
+    if (attempt.isPending) return <div role="status" aria-busy="true" className="h-96 w-full animate-pulse rounded-card bg-muted" />;
     if (attempt.isError || !attempt.data) {
         return (
-            <Card className="mx-auto max-w-lg gap-4 rounded-card bg-card p-6">
+            <Card className="w-full gap-4 rounded-card bg-card p-6">
                 <p className="font-semibold">{t("This attempt could not be loaded.")}</p>
                 <Button variant="outline" onClick={() => void attempt.refetch()}>{t("Try again")}</Button>
                 <Button variant="ghost" onClick={() => router.push(LISTENING_PATHS.list)}>{t("Back to Listening")}</Button>
@@ -269,7 +243,7 @@ export function ListeningAttemptView({ attemptId }: { attemptId: string }) {
     if (attempt.data.status === "InProgress") return <ActiveAttempt attempt={attempt.data} />;
     if (attempt.data.status === "Submitted") {
         return (
-            <Card className="mx-auto max-w-lg gap-4 rounded-card bg-card p-6">
+            <Card className="w-full gap-4 rounded-card bg-card p-6">
                 <p className="text-sm font-semibold text-primary">{t("Listening test submitted")}</p>
                 <h1 className="text-xl font-bold">{attempt.data.title}</h1>
                 <p className="text-sm text-muted-foreground">{t("Your result and evidence review are ready.")}</p>
@@ -281,10 +255,10 @@ export function ListeningAttemptView({ attemptId }: { attemptId: string }) {
     return (
         <div className="flex flex-col gap-4">
             <Button type="button" variant="outline" className="self-start" onClick={() => router.push(LISTENING_PATHS.list)}><ArrowLeft aria-hidden />{t("Back to Listening tests")}</Button>
-            <AttemptReady
+            <ListeningBeforeStart
                 attempt={attempt.data}
                 starting={start.isPending}
-                error={startError}
+                startError={startError}
                 onStart={() => {
                     setStartError(false);
                     void start.mutateAsync().catch(() => setStartError(true));

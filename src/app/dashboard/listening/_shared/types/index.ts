@@ -13,6 +13,7 @@ export type ListeningQuestion =
         prompt: string;
         options: ListeningOption[];
         wordLimit: null;
+        instruction: string;
     }
     | {
         answerSlotId: string;
@@ -21,6 +22,7 @@ export type ListeningQuestion =
         prompt: string;
         options: [];
         wordLimit: ListeningWordLimit;
+        instruction: string;
     };
 
 export type ListeningRecordingSummary = {
@@ -29,6 +31,7 @@ export type ListeningRecordingSummary = {
     title: string;
     part: number;
     coverImageId: string | null;
+    coverImageUrl?: string | null;
     durationMs: number;
     questionCount: number;
 };
@@ -36,9 +39,9 @@ export type ListeningRecordingSummary = {
 export type ListeningRecording = ListeningRecordingSummary & {
     version: number;
     context: string | null;
-    status: "Published" | "Archived";
-    publishedAt: string;
-    audio: {
+    status?: "Published" | "Archived";
+    publishedAt?: string;
+    audio?: {
         audioAssetId: string;
         contentType: string;
         sizeBytes: number;
@@ -58,14 +61,20 @@ export type ListeningAttempt = {
     attemptId: string;
     recordingId: string;
     recordingVersionId: string;
+    coverImageId?: string | null;
+    coverImageUrl?: string | null;
     title: string;
     part: number;
     context: string | null;
     durationMs: number;
     status: ListeningAttemptStatus;
+    preparedAt?: string;
     startedAt: string | null;
     deadlineAt: string | null;
     serverNow: string;
+    remainingMs?: number | null;
+    playbackPositionMs?: number;
+    isExpired?: boolean;
     questions: ListeningQuestion[];
     answers: ListeningSavedAnswer[];
 };
@@ -81,8 +90,12 @@ export type ListeningHistoryItem = {
     answeredCount: number;
     rawScore: number | null;
     totalQuestions: number;
+    durationMs?: number;
+    preparedAt?: string;
     startedAt: string | null;
+    deadlineAt?: string | null;
     submittedAt: string | null;
+    submissionReason?: "Manual" | "Deadline" | null;
 };
 
 export type ListeningPage<T> = {
@@ -122,6 +135,7 @@ export type ListeningReviewQuestion = ListeningQuestion & {
     submittedText: string | null;
     correctOptionId: string | null;
     acceptedAnswers: string[];
+    canonicalAnswer?: string | null;
     outcome: ListeningOutcome;
     explanation: string;
     evidence: {
@@ -133,7 +147,10 @@ export type ListeningReviewQuestion = ListeningQuestion & {
 
 export type ListeningReview = {
     attemptId: string;
-    recordingVersionId: string;
+    recordingVersionId?: string;
+    recordingId?: string;
+    version?: number;
+    context?: string | null;
     recordingTitle: string;
     part: number;
     durationMs: number;

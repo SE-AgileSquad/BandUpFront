@@ -12,10 +12,10 @@ export function ListeningResultView({ attemptId }: { attemptId: string }) {
     const t = useTranslate();
     const result = useListeningResultQuery(attemptId);
 
-    if (result.isPending) return <div role="status" aria-busy="true" className="mx-auto h-80 w-full max-w-3xl animate-pulse rounded-card bg-muted" />;
+    if (result.isPending) return <div role="status" aria-busy="true" className="h-80 w-full animate-pulse rounded-card bg-muted" />;
     if (result.isError || !result.data) {
         return (
-            <Card className="mx-auto max-w-lg gap-4 rounded-card bg-card p-6">
+            <Card className="w-full gap-4 rounded-card bg-card p-6">
                 <p className="font-semibold">{t("Your Listening result could not be loaded.")}</p>
                 <Button variant="outline" onClick={() => void result.refetch()}>{t("Try again")}</Button>
                 <Button asChild variant="ghost"><Link href={LISTENING_PATHS.history}>{t("Back to history")}</Link></Button>
@@ -25,7 +25,7 @@ export function ListeningResultView({ attemptId }: { attemptId: string }) {
 
     const item = result.data;
     return (
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+        <div className="flex w-full flex-col gap-5">
             <header className="text-center">
                 <p className="text-sm font-semibold text-primary">{t("Listening test complete")}</p>
                 <h1 className="mt-1 text-3xl font-bold text-foreground">{item.rawScore}/{item.totalQuestions}</h1>

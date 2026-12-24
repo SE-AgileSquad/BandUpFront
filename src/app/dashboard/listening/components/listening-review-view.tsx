@@ -1,14 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, CircleHelp, Play, X } from "lucide-react";
+import { ArrowLeft, Check, CircleHelp, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { useTranslate } from "@/i18n/language";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { listeningAudioUrl } from "../_shared/api/listening.api";
 import { useListeningReviewQuery } from "../_shared/api/listening.queries";
 import { LISTENING_PATHS } from "../_shared/constants/listening";
+import { useListeningReviewAudio } from "../_shared/hooks/use-listening-review-audio";
 import { formatListeningClock } from "../_shared/lib/format-listening";
 import type { ListeningReviewQuestion } from "../_shared/types";
 
@@ -21,14 +22,31 @@ function outcomeLabel(outcome: ListeningReviewQuestion["outcome"], t: ReturnType
 export function ListeningReviewView({ attemptId }: { attemptId: string }) {
     const t = useTranslate();
     const query = useListeningReviewQuery(attemptId);
-    const audioRef = useRef<HTMLAudioElement>(null);
+    const audio = useListeningReviewAudio();
     const stopAtMs = useRef<number | null>(null);
-    const [audioError, setAudioError] = useState(false);
+    const transcriptListRef = useRef<HTMLDivElement>(null);
+    const currentTimeMs = audio.currentTime * 1_000;
+    const activeTranscriptId = query.data?.transcript.find((segment) => currentTimeMs >= segment.startMs && currentTimeMs <= segment.endMs)?.id;
 
-    if (query.isPending) return <div role="status" aria-busy="true" className="mx-auto h-96 w-full max-w-4xl animate-pulse rounded-card bg-muted" />;
+    useEffect(() => {
+        const list = transcriptListRef.current;
+        const activeSegment = list?.querySelector<HTMLElement>("[data-active-transcript='true']");
+        if (!list || !activeSegment) return;
+
+        const listBounds = list.getBoundingClientRect();
+        const segmentBounds = activeSegment.getBoundingClientRect();
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+        if (segmentBounds.top < listBounds.top) {
+            list.scrollBy({ top: segmentBounds.top - listBounds.top, behavior });
+        } else if (segmentBounds.bottom > listBounds.bottom) {
+            list.scrollBy({ top: segmentBounds.bottom - listBounds.bottom, behavior });
+        }
+    }, [activeTranscriptId]);
+
+    if (query.isPending) return <div role="status" aria-busy="true" className="h-96 w-full animate-pulse rounded-card bg-muted" />;
     if (query.isError || !query.data) {
         return (
-            <Card className="mx-auto max-w-lg gap-4 rounded-card bg-card p-6">
+            <Card className="w-full gap-4 rounded-card bg-card p-6">
                 <p className="font-semibold">{t("Review could not be loaded.")}</p>
                 <Button variant="outline" onClick={() => void query.refetch()}>{t("Try again")}</Button>
                 <Button asChild variant="ghost"><Link href={LISTENING_PATHS.history}>{t("Back to history")}</Link></Button>
@@ -38,30 +56,33 @@ export function ListeningReviewView({ attemptId }: { attemptId: string }) {
 
     const review = query.data;
     const transcriptIds = new Set(review.transcript.map((segment) => segment.id));
+    const totalSeconds = audio.duration || review.durationMs / 1_000;
+    const progressPercent = totalSeconds > 0 ? Math.min(100, (audio.currentTime / totalSeconds) * 100) : 0;
     async function playEvidence(startMs: number, endMs: number) {
-        const audio = audioRef.current;
-        if (!audio) return;
         stopAtMs.current = endMs;
-        audio.currentTime = startMs / 1_000;
-        try {
-            await audio.play();
-        } catch {
-            setAudioError(true);
-        }
+        audio.seek(startMs / 1_000);
+        await audio.play();
+    }
+
+    function seekToTranscriptSegment(startMs: number) {
+        stopAtMs.current = null;
+        audio.seek(startMs / 1_000);
     }
 
     return (
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+        <div className="flex w-full flex-col gap-5">
             <header>
                 <p className="text-sm font-semibold text-primary">{t("Part {0}", review.part)}</p>
                 <h1 className="mt-1 text-2xl font-bold text-foreground">{review.recordingTitle}</h1>
                 <p className="mt-2 text-sm text-muted-foreground">{t("Score {0} of {1}", review.rawScore, review.totalQuestions)} · {review.correctCount} {t("correct")}, {review.incorrectCount} {t("incorrect")}, {review.unansweredCount} {t("unanswered")}</p>
             </header>
-            <Card className="gap-3 rounded-card bg-card p-5">
+            <div className="flex min-w-0 flex-col gap-5 xl:flex-row-reverse rtl:xl:flex-row xl:items-start">
+            <Card className="min-w-0 gap-3 rounded-card bg-card p-5 xl:sticky xl:top-4 xl:h-[calc(100dvh-8rem)] xl:min-h-0 xl:w-[46%] xl:shrink-0">
                 <h2 className="font-semibold text-foreground">{t("Replay and transcript")}</h2>
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
+                <div className="flex shrink-0 flex-col gap-3">
                 <audio
-                    ref={audioRef}
-                    controls
+                    ref={audio.audioRef}
                     preload="metadata"
                     crossOrigin="use-credentials"
                     src={listeningAudioUrl(attemptId)}
@@ -71,24 +92,86 @@ export function ListeningReviewView({ attemptId }: { attemptId: string }) {
                             stopAtMs.current = null;
                         }
                     }}
-                    onError={() => setAudioError(true)}
-                    className="w-full"
+                    className="hidden"
                 />
-                {audioError && <p role="alert" className="text-sm text-destructive">{t("Audio could not be loaded.")}</p>}
-                <div className="flex flex-col gap-2">
+                <div className="flex min-w-0 items-center gap-3">
+                    <Button
+                        type="button"
+                        size="icon"
+                        variant="outline"
+                        aria-label={audio.isPlaying ? t("Pause audio") : t("Play audio")}
+                        onClick={() => audio.isPlaying ? audio.pause() : void audio.play()}
+                    >
+                        {audio.isPlaying ? <Pause aria-hidden /> : <Play aria-hidden />}
+                    </Button>
+                    <div className="min-w-0 flex-1">
+                        <div className="flex justify-between gap-2 text-xs tabular-nums text-muted-foreground" dir="ltr">
+                            <span>{formatListeningClock(audio.currentTime)}</span>
+                            <span>{formatListeningClock(totalSeconds)}</span>
+                        </div>
+                        <input
+                            type="range"
+                            min={0}
+                            max={Math.max(totalSeconds, 1)}
+                            step={0.1}
+                            value={Math.min(audio.currentTime, totalSeconds)}
+                            aria-label={t("Audio position")}
+                            dir="ltr"
+                            onChange={(event) => audio.seek(Number(event.currentTarget.value))}
+                            style={{ background: `linear-gradient(to right, var(--primary) ${progressPercent}%, var(--muted) ${progressPercent}%)` }}
+                            className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-full accent-primary"
+                        />
+                    </div>
+                    <select
+                        aria-label={t("Playback speed")}
+                        value={audio.playbackRate}
+                        onChange={(event) => audio.setPlaybackRate(Number(event.currentTarget.value))}
+                        className="h-9 rounded-field border border-border bg-card px-2 text-xs font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        {[0.75, 1, 1.25, 1.5, 2].map((rate) => <option key={rate} value={rate}>{rate}×</option>)}
+                    </select>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Button type="button" size="icon" variant="ghost" aria-label={audio.muted ? t("Unmute audio") : t("Mute audio")} onClick={audio.toggleMuted}>
+                        {audio.muted || audio.volume === 0 ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
+                    </Button>
+                    <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        value={audio.muted ? 0 : audio.volume}
+                        aria-label={t("Volume")}
+                        dir="ltr"
+                        onChange={(event) => audio.setVolume(Number(event.currentTarget.value))}
+                        className="h-2 w-28 cursor-pointer accent-primary"
+                    />
+                </div>
+                {audio.hasError && <p role="alert" className="text-sm text-destructive">{t("Audio could not be loaded.")}</p>}
+                </div>
+                <div ref={transcriptListRef} className="flex max-h-72 min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-2 xl:max-h-none">
                     {review.transcript.map((segment) => {
                         const isEvidence = review.questions.some((question) => question.evidence.transcriptSegmentIds.includes(segment.id));
+                        const isActive = activeTranscriptId === segment.id;
                         return (
-                            <p key={segment.id} className={`rounded-nav px-3 py-2 text-sm leading-6 ${isEvidence ? "bg-primary-soft text-foreground" : "text-muted-foreground"}`}>
+                                            <button
+                                                key={segment.id}
+                                                type="button"
+                                                aria-current={isActive ? "time" : undefined}
+                                                data-active-transcript={isActive ? "true" : undefined}
+                                                onClick={() => seekToTranscriptSegment(segment.startMs)}
+                                                className={`w-full rounded-nav px-3 py-2 text-start text-sm leading-6 outline-none transition-colors hover:bg-primary-soft/70 focus-visible:ring-2 focus-visible:ring-ring ${isActive ? "bg-primary/15 font-semibold text-foreground ring-1 ring-primary/50" : isEvidence ? "bg-primary-soft text-foreground" : "text-muted-foreground"}`}
+                                            >
                                 <span dir="ltr" className="me-2 text-xs font-semibold text-primary">{formatListeningClock(segment.startMs / 1_000)}</span>
                                 {segment.text}
-                            </p>
+                                            </button>
                         );
                     })}
                     {review.transcript.length === 0 && <p className="text-sm text-muted-foreground">{t("Transcript unavailable.")}</p>}
                 </div>
+                </div>
             </Card>
-            <div className="flex flex-col gap-4">
+            <div className="flex min-w-0 flex-1 flex-col gap-4">
                 {review.questions.map((question) => (
                     <Card key={question.answerSlotId} className="gap-4 rounded-card bg-card p-5">
                         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -112,7 +195,7 @@ export function ListeningReviewView({ attemptId }: { attemptId: string }) {
                         ) : (
                             <div className="grid gap-2 text-sm sm:grid-cols-2">
                                 <p className="rounded-nav bg-muted p-3"><span className="block text-xs text-muted-foreground">{t("Your answer")}</span>{question.submittedText?.trim() || t("Unanswered")}</p>
-                                <p className="rounded-nav bg-success-bg p-3"><span className="block text-xs text-muted-foreground">{t("Accepted answer")}</span>{question.acceptedAnswers[0] ?? "—"}</p>
+                                <p className="rounded-nav bg-success-bg p-3"><span className="block text-xs text-muted-foreground">{t("Accepted answer")}</span>{question.canonicalAnswer ?? question.acceptedAnswers[0] ?? "—"}</p>
                             </div>
                         )}
                         <p className="text-sm leading-6 text-muted-foreground">{question.explanation}</p>
@@ -124,8 +207,9 @@ export function ListeningReviewView({ attemptId }: { attemptId: string }) {
                         </div>
                     </Card>
                 ))}
+                <Button asChild variant="outline" className="self-start"><Link href={LISTENING_PATHS.result(attemptId)}><ArrowLeft aria-hidden />{t("Back to result")}</Link></Button>
             </div>
-            <Button asChild variant="outline" className="self-start"><Link href={LISTENING_PATHS.result(attemptId)}><ArrowLeft aria-hidden />{t("Back to result")}</Link></Button>
+            </div>
         </div>
     );
 }
