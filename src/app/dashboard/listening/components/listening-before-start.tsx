@@ -12,7 +12,7 @@ import {
     Volume2,
     type LucideProps,
 } from "lucide-react";
-import { useTranslate } from "@/i18n/language";
+import { usePersian, useTranslate } from "@/i18n/language";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { listeningPhotoUrl } from "../_shared/api";
@@ -58,7 +58,7 @@ function ListeningArtwork({ src, label, icon: Icon }: {
     );
 }
 
-function RecordingCover({ src }: { src: string | null }) {
+function RecordingCover({ src, isPersian }: { src: string | null; isPersian: boolean }) {
     const [imageFailed, setImageFailed] = useState(false);
     return (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden bg-primary-soft">
@@ -74,7 +74,7 @@ function RecordingCover({ src }: { src: string | null }) {
                     onError={() => setImageFailed(true)}
                 />
             ) : null}
-            <div className="absolute inset-0 bg-gradient-to-l from-card/10 via-card/70 to-card" />
+            <div className={`absolute inset-0 ${isPersian ? "bg-gradient-to-r" : "bg-gradient-to-l"} from-card/10 via-card/70 to-card`} />
         </div>
     );
 }
@@ -93,6 +93,7 @@ function questionHint(question: ListeningQuestion, t: ReturnType<typeof useTrans
 
 export function ListeningBeforeStart({ attempt, starting, startError, onStart }: ListeningBeforeStartProps) {
     const t = useTranslate();
+    const isPersian = usePersian();
     const audio = useListeningAudioReadinessQuery(attempt.attemptId);
     const audioReady = audio.isSuccess;
     const audioChecking = audio.isPending || audio.isFetching;
@@ -108,7 +109,7 @@ export function ListeningBeforeStart({ attempt, starting, startError, onStart }:
             </header>
 
             <Card className="relative gap-0 overflow-hidden rounded-card border-border bg-card p-0">
-                <RecordingCover src={coverSrc} />
+                <RecordingCover src={coverSrc} isPersian={isPersian} />
                 <div className="relative z-10 flex flex-col items-center gap-4 sm:flex-row sm:items-stretch sm:justify-between sm:gap-6">
                     <div className="flex min-w-0 flex-1 flex-col items-center px-5 pb-5 text-center sm:items-start sm:px-7 sm:py-7 sm:text-start">
                         <span className="rounded-pill bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
@@ -124,7 +125,7 @@ export function ListeningBeforeStart({ attempt, starting, startError, onStart }:
                         <div className="mt-4 flex flex-wrap justify-center gap-3 sm:justify-start">
                             <div className="flex items-center gap-2 rounded-nav bg-muted px-3 py-2">
                                 <Clock3 aria-hidden className="size-5 text-primary" />
-                                <span className="text-start"><strong className="block text-sm text-foreground">{formatListeningDuration(attempt.durationMs)}</strong><span className="text-xs text-muted-foreground">{t("audio length")}</span></span>
+                                <span className="text-start"><strong className="block text-sm text-foreground">{formatListeningDuration(attempt.durationMs, t)}</strong><span className="text-xs text-muted-foreground">{t("audio length")}</span></span>
                             </div>
                             <div className="flex items-center gap-2 rounded-nav bg-muted px-3 py-2">
                                 <BookOpenCheck aria-hidden className="size-5 text-primary" />

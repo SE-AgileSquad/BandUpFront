@@ -57,7 +57,7 @@ export function RecordingCard({ recording, latestAttempt }: RecordingCardProps) 
             <div className="min-w-0">
                 <h2 className="text-lg leading-6 font-semibold text-foreground">{recording.title}</h2>
                 <p className="mt-2 text-sm text-muted-foreground">
-                    {formatListeningDuration(recording.durationMs)} · {t("{0} questions", recording.questionCount)}
+                    {formatListeningDuration(recording.durationMs, t)} · {t("{0} questions", recording.questionCount)}
                 </p>
             </div>
             <div className="flex items-center justify-between gap-3 border-t border-border pt-4">

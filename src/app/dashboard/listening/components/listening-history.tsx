@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Headphones } from "lucide-react";
-import { useTranslate } from "@/i18n/language";
+import { usePersian, useTranslate } from "@/i18n/language";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useListeningHistoryQuery } from "../_shared/api/listening.queries";
@@ -12,6 +12,7 @@ import { formatListeningDate } from "../_shared/lib/format-listening";
 
 export function ListeningHistory() {
     const t = useTranslate();
+    const isPersian = usePersian();
     const [page, setPage] = useState(1);
     const history = useListeningHistoryQuery(page);
     const pageCount = history.data ? Math.max(1, Math.ceil(history.data.totalCount / LISTENING_HISTORY_PAGE_SIZE)) : 1;
@@ -48,7 +49,7 @@ export function ListeningHistory() {
                                 <h2 className="truncate font-semibold text-foreground">{item.title}</h2>
                                 <p className="mt-1 text-xs text-muted-foreground">
                                     {t("Part {0}", item.part)} · {stateLabel} · {item.answeredCount}/{item.totalQuestions} {t("answered")}
-                                    {item.submittedAt && ` · ${formatListeningDate(item.submittedAt)}`}
+                                    {item.submittedAt && ` · ${formatListeningDate(item.submittedAt, isPersian ? "fa-IR" : "en-US")}`}
                                 </p>
                             </div>
                         </div>
