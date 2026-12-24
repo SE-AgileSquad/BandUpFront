@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Headphones, Play } from "lucide-react";
 import { useTranslate } from "@/i18n/language";
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,35 @@ type ListeningAudioPlayerProps = {
     durationMs: number;
 };
 
-const WAVEFORM_PEAKS = Array.from({ length: 160 }, (_, index) => {
-    const shape = Math.abs(Math.sin(index * 0.47) * Math.cos(index * 0.19));
-    return 0.14 + shape * 0.78;
-});
+const WAVEFORM_BAR_COUNT = 240;
+const INITIAL_WAVEFORM = Array.from({ length: WAVEFORM_BAR_COUNT }, () => 0.1);
+const waveformCache = new Map<string, Promise<number[]>>();
+
+async function loadWaveformPeaks(source: string) {
+    const response = await fetch(source, { credentials: "include" });
+    if (!response.ok) throw new Error("Audio waveform could not be loaded");
+
+    const context = new AudioContext();
+    try {
+        const buffer = await context.decodeAudioData(await response.arrayBuffer());
+        const channels = Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index));
+        const peaks = Array.from({ length: WAVEFORM_BAR_COUNT }, (_, barIndex) => {
+            const start = Math.floor((barIndex * buffer.length) / WAVEFORM_BAR_COUNT);
+            const end = Math.max(start + 1, Math.floor(((barIndex + 1) * buffer.length) / WAVEFORM_BAR_COUNT));
+            let peak = 0;
+            for (const channel of channels) {
+                for (let index = start; index < Math.min(end, channel.length); index += 1) {
+                    peak = Math.max(peak, Math.abs(channel[index]));
+                }
+            }
+            return peak;
+        });
+        const highestPeak = Math.max(...peaks, 0.001);
+        return peaks.map((peak) => Math.max(0.1, Math.pow(peak / highestPeak, 0.72) * 0.96));
+    } finally {
+        await context.close();
+    }
+}
 
 export function ListeningAudioPlayer({ attemptId, durationMs }: ListeningAudioPlayerProps) {
     const t = useTranslate();
@@ -27,16 +52,41 @@ export function ListeningAudioPlayer({ attemptId, durationMs }: ListeningAudioPl
     const [playing, setPlaying] = useState(false);
     const [ended, setEnded] = useState(false);
     const [currentMs, setCurrentMs] = useState(0);
+    const [waveformPeaks, setWaveformPeaks] = useState([...INITIAL_WAVEFORM]);
     const [actualDurationMs, setActualDurationMs] = useState<number | null>(null);
+    const [waveformStatus, setWaveformStatus] = useState<"loading" | "ready" | "error">("loading");
     const [playError, setPlayError] = useState(false);
     const readiness = useListeningAudioReadinessQuery(attemptId);
     const checking = readiness.isPending || readiness.isFetching;
     const audioReady = readiness.isSuccess;
+    const waveformLoading = audioReady && waveformStatus === "loading";
     const totalDurationMs = actualDurationMs ?? durationMs;
     const totalSeconds = Math.ceil(totalDurationMs / 1_000);
     const currentSeconds = Math.floor(currentMs / 1_000);
     const progress = totalDurationMs > 0 ? Math.min(1, Math.max(0, currentMs / totalDurationMs)) : 0;
-    const activeBarCount = Math.round(progress * WAVEFORM_PEAKS.length);
+    const activeBarCount = Math.round(progress * WAVEFORM_BAR_COUNT);
+
+    useEffect(() => {
+        if (!audioReady) return;
+        let cancelled = false;
+        const source = listeningAudioUrl(attemptId);
+        let waveformRequest = waveformCache.get(source);
+        if (!waveformRequest) {
+            waveformRequest = loadWaveformPeaks(source);
+            waveformCache.set(source, waveformRequest);
+        }
+        void waveformRequest
+            .then((peaks) => {
+                if (cancelled) return;
+                setWaveformPeaks(peaks);
+                setWaveformStatus("ready");
+            })
+            .catch(() => {
+                waveformCache.delete(source);
+                if (!cancelled) setWaveformStatus("error");
+            });
+        return () => { cancelled = true; };
+    }, [attemptId, audioReady]);
 
     async function startOrResumePlayback() {
         const audio = audioRef.current;
@@ -104,7 +154,7 @@ export function ListeningAudioPlayer({ attemptId, durationMs }: ListeningAudioPl
                     type="button"
                     size="icon"
                     className="size-11 shrink-0 rounded-full"
-                    disabled={checking || !audioReady || ended || (started && !playError)}
+                    disabled={checking || !audioReady || waveformLoading || ended || (started && !playError)}
                     aria-label={playButtonLabel}
                     onClick={() => void startOrResumePlayback()}
                 >
@@ -112,7 +162,7 @@ export function ListeningAudioPlayer({ attemptId, durationMs }: ListeningAudioPl
                 </Button>
                 <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-3 text-xs font-medium text-muted-foreground">
-                        <span>{checking ? t("Checking audio…") : ended ? t("Playback complete") : playing ? t("Listening") : started ? t("Playback interrupted") : t("Ready to play")}</span>
+                        <span>{checking ? t("Checking audio…") : waveformLoading ? t("Preparing waveform…") : ended ? t("Playback complete") : playing ? t("Listening") : started ? t("Playback interrupted") : t("Ready to play")}</span>
                         <span dir="ltr" className="tabular-nums">{formatListeningClock(currentSeconds)} / {formatListeningClock(totalSeconds)}</span>
                     </div>
                     <div
@@ -124,7 +174,7 @@ export function ListeningAudioPlayer({ attemptId, durationMs }: ListeningAudioPl
                         aria-valuenow={Math.min(currentMs, totalDurationMs)}
                         className="mt-2 flex h-16 w-full items-end gap-px overflow-hidden"
                     >
-                        {WAVEFORM_PEAKS.map((peak, index) => (
+                    {waveformPeaks.map((peak, index) => (
                             <span
                                 key={index}
                                 aria-hidden="true"
