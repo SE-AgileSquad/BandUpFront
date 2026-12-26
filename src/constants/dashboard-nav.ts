@@ -4,7 +4,6 @@ import {
     BookOpen,
     GraduationCap,
     Headphones,
-    History,
     Wallet,
     House,
     Languages,
