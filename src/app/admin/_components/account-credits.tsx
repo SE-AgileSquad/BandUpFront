@@ -54,7 +54,7 @@ function CreditsForm({ account, intent, setIntent, setPending }: {
       setNote("");
       setPage(1);
       void refreshCredits(client);
-    });
+    }, account.email);
   const current = balance.data?.balance;
   const delta = Number(deltaText);
   const validDelta = /^[-+]?\d+$/.test(deltaText) && Number.isInteger(delta) && delta !== 0 && Math.abs(delta) <= max;

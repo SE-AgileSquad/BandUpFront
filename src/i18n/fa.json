@@ -1183,5 +1183,9 @@
   "Couldn't mark this lesson complete. Please try again.": "تکمیل درس ثبت نشد. دوباره تلاش کنید.",
   "Lesson illustration": "تصویر درس",
   "Loading lessons": "در حال بارگذاری درس‌ها",
-  "Loading lesson": "در حال بارگذاری درس"
+  "Loading lesson": "در حال بارگذاری درس",
+  "Search actions": "جستجوی عملیات",
+  "Affected user": "کاربر مورد تغییر",
+  "All actions": "همهٔ عملیات",
+  "Reset filters": "بازنشانی فیلترها"
 }

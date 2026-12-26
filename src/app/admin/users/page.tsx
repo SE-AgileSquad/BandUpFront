@@ -36,6 +36,9 @@ export default function UsersPage() {
         <Filters label={t("Account role")} value={role} choices={roles} onChange={(role) => { setRole(role); goToPage(1); }} />
         <Filters label={t("Account status")} value={accountState} choices={accountStates} onChange={(state) => { setAccountState(state); goToPage(1); }} />
       </div>
+      {(input || role || accountState !== "active") && <Button variant="outline" onClick={() => {
+        setInput(""); setRole(""); setAccountState("active"); goToPage(1);
+      }}>{t("Reset filters")}</Button>}
     </Panel>
     {query.isPending ? <Pending label={t("Loading users…")} /> : query.isError ?
       <QueryError error={query.error} retry={() => void query.refetch()} /> : <>
@@ -63,7 +66,7 @@ export default function UsersPage() {
 
 function AccountRow({ account, isSelf }: { account: AdminUser; isSelf: boolean }) {
   const t = useTranslate();
-  const deactivate = useAdminAction(() => writeAdmin("delete", `users/${account.id}`), ["users", "dashboard"], "Account deactivated.");
+  const deactivate = useAdminAction(() => writeAdmin("delete", `users/${account.id}`), ["users", "dashboard"], "Account deactivated.", undefined, account.email);
   return <tr className="grid grid-cols-2 gap-3 py-4 first:pt-0 last:pb-0 lg:table-row">
     <th scope="row" className="col-span-2 min-w-0 lg:max-w-72 lg:px-2 lg:py-4">
       <div className="font-semibold break-words">{account.displayName} {isSelf && <span className="text-xs text-muted-foreground">{t("(you)")}</span>}</div>
@@ -96,7 +99,7 @@ function AccountDialog({ account }: { account?: AdminUser }) {
   const save = useAdminAction(
     (input: { role: UserRole; displayName?: string; email?: string; password?: string }) =>
       account ? writeAdmin("patch", `users/${account.id}/role`, { role: input.role }) : writeAdmin("post", "users", input),
-    ["users", "dashboard"], account ? t("Role updated.") : t("Account created."), () => setOpen(false),
+    ["users", "dashboard"], account ? "Role updated." : "Account created.", () => setOpen(false), (input) => account?.email ?? input.email,
   );
 
   function submit(event: FormEvent<HTMLFormElement>) {
