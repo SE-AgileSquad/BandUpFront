@@ -5,7 +5,7 @@ import { useTranslate } from "@/i18n/language";
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Activity, ArrowLeft, BookOpen, FileText, History, House, Languages, Layers, Menu, PenLine, Users } from "lucide-react";
+import { CreditCard, Activity, ArrowLeft, BookOpen, FileText, History, House, Languages, Layers, Menu, PenLine, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -37,7 +37,7 @@ const navigation = [
     { href: "/admin/paraphrase", label: "Paraphrase exercises", Icon: Languages },
   ] },
   { title: "Writing", items: [{ href: "/admin/prompts", label: "Writing Prompts", Icon: PenLine }] },
-  { title: "Accounts", items: [{ href: "/admin/users", label: "Users", Icon: Users }], superAdmin: true },
+  { title: "Accounts", items: [{ href: "/admin/users", label: "Users", Icon: Users }, { href: "/admin/billing", label: "Billing", Icon: CreditCard }], superAdmin: true },
 ];
 
 export function AdminGate({ children }: { children: React.ReactNode }) {
@@ -59,7 +59,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
     router.replace(`${ROUTES.LOGIN}?next=${encodeURIComponent(next)}`);
   }, [signedOut, pathname, router]);
 
-  const usersOnly = /^\/admin\/users(?:\/|$)/.test(pathname);
+  const usersOnly = /^\/admin\/(?:users|billing)(?:\/|$)/.test(pathname);
   let state: React.ReactNode;
   if (session.isError) state = <QueryError error={session.error} retry={() => void session.refetch()} />;
   else if (!session.isFetchedAfterMount || signedOut) state = <Pending label="Checking your access…" />;

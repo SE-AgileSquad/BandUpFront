@@ -1187,5 +1187,22 @@
   "Search actions": "جستجوی عملیات",
   "Affected user": "کاربر مورد تغییر",
   "All actions": "همهٔ عملیات",
-  "Reset filters": "بازنشانی فیلترها"
+  "Reset filters": "بازنشانی فیلترها",
+  "Read-only sales and orders · Tehran time": "فروش و سفارش‌ها، فقط برای مشاهده · به وقت تهران",
+  "Filter by user": "فیلتر بر اساس کاربر",
+  "All users": "همهٔ کاربران",
+  "From": "از تاریخ",
+  "To": "تا تاریخ",
+  "Select a valid range of up to 366 days.": "یک بازهٔ معتبر حداکثر ۳۶۶ روزه انتخاب کنید.",
+  "Total orders": "کل سفارش‌ها",
+  "Failed · Cancelled · Expired": "ناموفق، لغوشده یا منقضی",
+  "Credits delivered": "اعتبار واریزشده",
+  "Awaiting fulfillment": "در انتظار واریز اعتبار",
+  "No orders in this period": "در این بازه سفارشی ثبت نشده است",
+  "Search and filter this page": "جستجو و فیلتر در همین صفحه",
+  "Order ID or email": "شناسه سفارش یا ایمیل",
+  "Payment status": "وضعیت پرداخت",
+  "No matches on this page": "در این صفحه نتیجه‌ای پیدا نشد",
+  "Provider": "درگاه",
+  "No": "خیر"
 }
