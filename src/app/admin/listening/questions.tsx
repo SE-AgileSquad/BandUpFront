@@ -7,6 +7,7 @@ import { Confirm, ErrorNotice, Field, Panel, Pill, formData, value } from "../_c
 import { useAdminAction, writeAdmin } from "../_lib/api";
 import { useUnsavedChanges } from "../_lib/use-unsaved";
 import { recordings, type Question } from "./contracts";
+import { timeLabel } from "./progress";
 import type { EditorProps } from "./media";
 
 export function Questions(props: EditorProps) {
@@ -16,7 +17,7 @@ export function Questions(props: EditorProps) {
   return <Panel id="questions" className="space-y-4">
     <h2 className="text-xl font-semibold">{t("Questions")} · {questions.length}/10</h2>
     {questions.map(q => <QuestionEditor key={JSON.stringify(q)} {...props} question={q} number={q.number} />)}
-    {!props.locked && next && <QuestionEditor key={"new" + next} {...props} number={next} />}
+    {!props.locked && next && <QuestionEditor key={"new" + next + "-" + questions.length} {...props} number={next} />}
   </Panel>;
 }
 
@@ -50,14 +51,19 @@ function QuestionEditor({ item, path, locked, question: q, number }: EditorProps
           acceptedAnswers: value(data,"answers").split("\n").map(a => a.trim()).filter(Boolean) }),
     });
   }
-  return <details id={"q" + number} className="rounded-xl border p-4">
+  return <details id={"q" + number} className="rounded-2xl border p-4 open:border-primary/60 open:bg-primary-soft/20">
     <summary className="cursor-pointer font-semibold wrap-anywhere">
       {q ? t("Question {0}", number) : t("Add question")} {q && <>
+        <Pill tone="brand">{t(q.type === "SingleChoice" ? "Single choice" : "Sentence completion")}</Pill>{" "}
         <Pill tone={q.isVerified ? "success" : "warning"}>{t(q.isVerified ? "Verified" : "Unverified")}</Pill>
         <span className="mt-1 block truncate text-sm font-normal text-muted-foreground" dir="auto">{q.prompt}</span>
+        <span className="mt-2 flex flex-wrap items-center gap-3 text-xs font-normal">
+          <span className="min-w-0 wrap-anywhere">{t("Answer")} · {q.options.find(o => o.id === q.correctOptionId)?.text ?? q.acceptedAnswers.join(" / ")}</span>
+          <Pill>{t("Evidence")} · <bdi dir="ltr">{timeLabel(q.evidence.startMs)} – {timeLabel(q.evidence.endMs)}</bdi></Pill>
+        </span>
       </>}
     </summary>
-    <form className="mt-4" onSubmit={submit} onChange={() => setDirty(true)}>
+    <form data-unsaved={dirty} className="mt-4" onSubmit={submit} onChange={() => setDirty(true)}>
       <fieldset disabled={busy || locked} className="grid gap-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Question number" name="number">{p => <select {...p} defaultValue={number}>
