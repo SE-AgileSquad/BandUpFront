@@ -1,8 +1,10 @@
+import type { AuthUser } from "@/types/auth";
 import { api } from "@/lib/axios";
 import { ApiError } from "@/types/api";
 
 export type Profile = {
     id: string;
+    photo?: AuthUser["photo"];
     fullName: string;
     email: string;
     creditBalance: number | null;

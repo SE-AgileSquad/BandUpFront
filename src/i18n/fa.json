@@ -1204,5 +1204,13 @@
   "Payment status": "وضعیت پرداخت",
   "No matches on this page": "در این صفحه نتیجه‌ای پیدا نشد",
   "Provider": "درگاه",
-  "No": "خیر"
+  "No": "خیر",
+  "Confirm removal": "تأیید حذف",
+  "Save photo": "ذخیرهٔ عکس",
+  "Change photo": "تغییر عکس",
+  "Choose photo": "انتخاب عکس",
+  "Remove your profile photo?": "عکس پروفایل حذف شود؟",
+  "JPEG, PNG or WebP · up to 5 MB": "فرمت JPEG، PNG یا WebP تا ۵ مگابایت",
+  "Choose a supported file under 5 MB.": "فایل با فرمت مجاز و حداکثر حجم ۵ مگابایت انتخاب کنید.",
+  "Could not update your photo. Try again.": "تغییر عکس انجام نشد. دوباره تلاش کنید."
 }

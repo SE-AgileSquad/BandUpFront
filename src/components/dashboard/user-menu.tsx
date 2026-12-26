@@ -1,5 +1,7 @@
 "use client";
 
+import { ProfilePhoto } from "./profile-photo";
+
 import { usePersian, useTranslate } from "@/i18n/language";
 
 import { ChevronsUpDown, LogOut, UserRound } from "lucide-react";
@@ -79,7 +81,7 @@ export function UserMenu({
                             mobileTab ? "size-6 text-xs" : "size-9",
                         )}
                     >
-                        {initial}
+                        <ProfilePhoto fallback={initial} />
                     </span>
                     {mobileTab && <span className="text-[11px] leading-[14px] font-medium">{t("Profile")}</span>}
                     {sidebar && !compact && (
