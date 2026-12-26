@@ -21,9 +21,11 @@ const { userMenu } = DASHBOARD_COPY;
 export function UserMenu({
     variant = "avatar",
     compact = false,
+    mobileTab = false,
 }: {
     variant?: "sidebar" | "avatar";
     compact?: boolean;
+    mobileTab?: boolean;
 }) {
     const isFa = usePersian();
     const t = useTranslate();
@@ -41,7 +43,9 @@ export function UserMenu({
                         ? compact
                             ? "mx-auto size-10 rounded-full"
                             : "h-12 flex-1 rounded-nav"
-                        : "size-9 rounded-full",
+                        : mobileTab
+                            ? "mx-auto size-6 rounded-full"
+                            : "size-9 rounded-full",
                 )}
             />
         );
@@ -62,16 +66,22 @@ export function UserMenu({
                             ? compact
                                 ? "mx-auto size-12 justify-center rounded-nav hover:bg-primary-soft/60"
                                 : "min-h-12 min-w-0 flex-1 rounded-nav px-2 hover:bg-primary-soft/60"
-                            : "rounded-full",
+                            : mobileTab
+                                ? "flex h-16 w-16 flex-col justify-center gap-1 rounded-nav text-muted-foreground"
+                                : "rounded-full",
                     )}
                     title={fullName}
                 >
                     <span
                         aria-hidden
-                        className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-[14px] font-semibold text-primary"
+                        className={cn(
+                            "grid shrink-0 place-items-center rounded-full bg-primary-soft text-[14px] font-semibold text-primary",
+                            mobileTab ? "size-6 text-xs" : "size-9",
+                        )}
                     >
                         {initial}
                     </span>
+                    {mobileTab && <span className="text-[11px] leading-[14px] font-medium">{t("Profile")}</span>}
                     {sidebar && !compact && (
                         <>
                             <span className="min-w-0 flex-1 wrap-anywhere text-start text-[14px] leading-[21px] font-semibold text-foreground">
@@ -86,8 +96,8 @@ export function UserMenu({
                 </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-                align={sidebar ? "start" : "end"}
-                side={compact ? (isFa ? "left" : "right") : sidebar ? "top" : "bottom"}
+                align={sidebar ? "start" : mobileTab ? "center" : "end"}
+                side={mobileTab ? "top" : compact ? (isFa ? "left" : "right") : sidebar ? "top" : "bottom"}
                 className="min-w-52"
             >
                 <DropdownMenuItem asChild>

@@ -25,6 +25,7 @@ export function ReadingWordCards({ questions, passages }: Props) {
     const deleteCard = useDeleteVocabularyCardMutation();
     const [addedIds, setAddedIds] = useState<string[]>([]);
     const [removedIds, setRemovedIds] = useState<string[]>([]);
+    const [addingIds, setAddingIds] = useState<Set<string>>(() => new Set());
     const words = useMemo(() => {
         const byId = new Map<string, ReadingVocabulary & { questionId: string; questionNumber: number; passageId: string | null }>();
         for (const question of questions) {
@@ -46,18 +47,27 @@ export function ReadingWordCards({ questions, passages }: Props) {
     ]);
 
     async function save(word: (typeof words)[number]) {
+        setAddingIds((current) => new Set(current).add(word.id));
         const passage = passages.find((entry) => entry.id === word.passageId);
-        await addCard.mutateAsync({
-            vocabularyId: word.id,
-            sourceQuestionId: word.questionId,
-            mockSource: passage ? {
-                passageId: passage.id,
-                title: passage.title,
-                imageUrl: MOCK_PASSAGE_IMAGES[passage.id] ?? null,
-            } : undefined,
-        });
-        setRemovedIds((current) => current.filter((id) => id !== word.id));
-        setAddedIds((current) => current.includes(word.id) ? current : [...current, word.id]);
+        try {
+            await addCard.mutateAsync({
+                vocabularyId: word.id,
+                sourceQuestionId: word.questionId,
+                mockSource: passage ? {
+                    passageId: passage.id,
+                    title: passage.title,
+                    imageUrl: MOCK_PASSAGE_IMAGES[passage.id] ?? null,
+                } : undefined,
+            });
+            setRemovedIds((current) => current.filter((id) => id !== word.id));
+            setAddedIds((current) => current.includes(word.id) ? current : [...current, word.id]);
+        } finally {
+            setAddingIds((current) => {
+                const next = new Set(current);
+                next.delete(word.id);
+                return next;
+            });
+        }
     }
 
     async function remove(word: (typeof words)[number], cardId: string) {
@@ -112,7 +122,7 @@ export function ReadingWordCards({ questions, passages }: Props) {
                             const savedCard = cardsQuery.data?.find((card) => card.vocabularyId === word.id);
                             const cardId = savedCard?.id ?? word.cardId ?? null;
                             const saved = !removedIds.includes(word.id) && (word.isSaved || savedIds.has(word.id) || Boolean(word.cardId));
-                            const busy = addCard.isPending && addCard.variables?.vocabularyId === word.id;
+                            const busy = addingIds.has(word.id);
                             const removing = deleteCard.isPending && deleteCard.variables === cardId;
                             return (
                                 <article key={word.id} className="group flex min-h-[260px] flex-col rounded-[20px] border border-border bg-background p-5 transition duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[0_16px_34px_-26px_rgba(29,39,71,0.45)] sm:p-6">
@@ -142,7 +152,7 @@ export function ReadingWordCards({ questions, passages }: Props) {
                                         ) : !word.isActive ? (
                                             <span className="inline-flex h-9 items-center rounded-full bg-muted px-3.5 text-xs font-semibold text-muted-foreground">Unavailable</span>
                                         ) : (
-                                            <Button type="button" size="sm" variant="gradient" disabled={busy || addCard.isPending} onClick={() => void save(word).catch(() => undefined)}>
+                                            <Button type="button" size="sm" variant="gradient" disabled={busy} onClick={() => void save(word).catch(() => undefined)}>
                                                 {busy ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
                                                 {t("Add card")}
                                             </Button>

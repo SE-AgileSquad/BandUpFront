@@ -13,6 +13,7 @@ import {
 } from "@/constants/dashboard-nav";
 import { cn } from "@/lib/utils";
 import { PracticeSheet } from "./practice-sheet";
+import { UserMenu } from "./user-menu";
 
 const tabClass =
     "flex w-16 flex-col items-center gap-1 rounded-nav py-1 text-[11px] leading-[14px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring";
@@ -71,6 +72,9 @@ export function MobileBottomNav() {
                             </li>
                         );
                     })}
+                    <li key="profile">
+                        <UserMenu mobileTab />
+                    </li>
                 </ul>
             </nav>
             <PracticeSheet open={practiceOpen} onOpenChange={setPracticeOpen} />

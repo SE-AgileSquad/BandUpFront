@@ -3,7 +3,7 @@
 import { useTranslate } from "@/i18n/language";
 
 import { useCopy } from "@/i18n/language";
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import { Check, LoaderCircle, Minus, Plus, Trash2, X, type LucideIcon } from "lucide-react";
 import type { ReadingVocabulary, ReviewPassage, ReviewStatus } from "@/app/dashboard/reading/_shared/types";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useAddVocabularyCardMutation, useDeleteVocabularyCardMutation } from "@/app/dashboard/vocabulary/api/vocabulary.queries";
 import { createReviewCopy } from "../constants/review";
 import type { ReviewQuestionModel } from "../types";
+import { splitVocabularyText } from "../lib/vocabulary-text";
 
 const STATUS: Record<ReviewStatus, { style: string; Icon: LucideIcon }> = {
     correct: { style: "bg-success-bg text-success", Icon: Check },
@@ -40,10 +41,6 @@ const MOCK_PASSAGE_IMAGES: Record<string, string> = {
     "urban-beekeeping": "/images/Reading/img_urban_beekeeping.jpg",
 };
 
-function escapeRegExp(value: string) {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 export function QuestionCard({ question, active, onShowEvidence, passage }: QuestionCardProps) {
     const t = useTranslate();
     const REVIEW_COPY = useCopy(createReviewCopy);
@@ -64,17 +61,8 @@ export function QuestionCard({ question, active, onShowEvidence, passage }: Ques
         ? saveOverride.cardId
         : selectedWord?.cardId ?? null;
 
-    const promptParts = useMemo(() => {
-        const words = question.vocabulary ?? [];
-        if (!words.length) return [{ key: "prompt", text: question.prompt, word: undefined }];
-        const wordMap = new Map(words.map((word) => [word.word.toLocaleLowerCase(), word]));
-        const pattern = new RegExp(`\\b(${words.map((word) => escapeRegExp(word.word)).join("|")})\\b`, "gi");
-        return question.prompt.split(pattern).map((part, index) => ({
-            key: `${index}-${part}`,
-            text: part,
-            word: wordMap.get(part.toLocaleLowerCase()),
-        }));
-    }, [question.prompt, question.vocabulary]);
+    const promptParts = splitVocabularyText(question.prompt, question.vocabulary ?? [])
+        .map((part, index) => ({ ...part, key: `${index}-${part.text}` }));
 
     async function saveSelectedWord() {
         if (!selectedWord) return;
