@@ -128,9 +128,9 @@ export function LessonsView() {
                     </div>
                 ) : (
                     <>
-                        <ul className="grid list-none gap-3 overflow-y-auto p-0 xl:min-h-0 xl:flex-1 xl:overscroll-contain">
+                        <ul className="grid min-w-0 list-none gap-3 overflow-x-hidden overflow-y-auto p-0 xl:min-h-0 xl:flex-1 xl:overscroll-contain">
                             {listItems.map((lesson) => (
-                                <li key={lesson.id}>
+                                <li key={lesson.id} className="min-w-0">
                                     <LessonListCard
                                         lesson={lesson}
                                         selected={lesson.id === selectedId}
@@ -211,7 +211,7 @@ function LessonListCard({ lesson, selected, copy, onSelect }: {
             aria-pressed={selected}
             onClick={onSelect}
             className={cn(
-                "flex w-full min-w-0 items-center gap-3 rounded-card border bg-card p-3 text-start transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                "flex w-full min-w-0 items-center gap-2.5 rounded-card border bg-card p-2.5 text-start transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                 selected ? "border-primary" : "border-border hover:border-primary/60 hover:bg-primary-soft/40",
             )}
         >
@@ -240,7 +240,7 @@ function LessonThumbnail({ lesson, alt }: { lesson: LessonListItem; alt: string 
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
     const src = lesson.photo?.url;
     return (
-        <span className="relative grid size-[76px] shrink-0 place-items-center overflow-hidden rounded-xl bg-primary-soft text-primary sm:size-[88px]">
+        <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary-soft text-primary sm:size-16 xl:size-[76px]">
             {src && failedSrc !== src ? (
                 // The list response includes a URL for its optional lesson thumbnail.
                 // eslint-disable-next-line @next/next/no-img-element

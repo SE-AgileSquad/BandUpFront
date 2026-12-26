@@ -20,6 +20,7 @@ export const DASHBOARD_ROUTES = {
   HOME: "/dashboard",
   LESSONS: "/dashboard/lessons",
   READING: "/dashboard/reading",
+  LISTENING: "/dashboard/listening",
   MISTAKES: "/dashboard/mistakes",
   PARAPHRASE: "/dashboard/paraphrase",
   WORD_CARDS: "/dashboard/word-cards",

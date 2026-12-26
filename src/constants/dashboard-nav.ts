@@ -3,6 +3,7 @@ import {
     BookOpenCheck,
     BookOpen,
     GraduationCap,
+    Headphones,
     Wallet,
     House,
     Languages,
@@ -22,6 +23,7 @@ export const DASHBOARD_PAGE_TITLES = {
     home: "Dashboard",
     lessons: "Lessons",
     reading: "Reading tests",
+    listening: "Listening",
     mistakes: "My Mistakes",
     paraphrase: "Paraphrase trainer",
     wordCards: "Word cards",
@@ -39,6 +41,7 @@ export const SIDEBAR_ITEMS: NavItem[] = [
     { label: T.home, href: R.HOME, icon: House },
     { label: T.lessons, href: R.LESSONS, icon: GraduationCap },
     { label: T.reading, href: R.READING, icon: BookOpenCheck },
+    { label: T.listening, href: R.LISTENING, icon: Headphones },
     { label: T.paraphrase, href: R.PARAPHRASE, icon: Languages },
     { label: T.wordCards, href: R.WORD_CARDS, icon: Layers },
     { label: T.writing, href: R.WRITING, icon: PenLine },
@@ -47,6 +50,7 @@ export const SIDEBAR_ITEMS: NavItem[] = [
 export const PRACTICE_ITEMS: NavItem[] = [
     { label: T.lessons, href: R.LESSONS, icon: GraduationCap },
     { label: T.reading, href: R.READING, icon: BookOpenCheck },
+    { label: T.listening, href: R.LISTENING, icon: Headphones },
     { label: T.paraphrase, href: R.PARAPHRASE, icon: Languages },
     { label: T.wordCards, href: R.WORD_CARDS, icon: Layers },
     { label: T.writing, href: R.WRITING, icon: PenLine },
@@ -100,6 +104,7 @@ export function pageMetadata(title: string): Metadata {
 
 export const FOCUS_ROUTE_PATTERNS: RegExp[] = [
   /^\/dashboard\/reading\/[^/]+\/test$/,
+  /^\/dashboard\/listening\/attempts\/[^/]+$/,
 ];
 
 export function isFocusRoute(pathname: string) {
