@@ -128,7 +128,7 @@ export function LessonsView() {
                     </div>
                 ) : (
                     <>
-                        <ul className="grid min-w-0 list-none gap-3 overflow-x-hidden overflow-y-auto p-0 xl:min-h-0 xl:flex-1 xl:overscroll-contain">
+                        <ul className="grid min-w-0 list-none content-start gap-3 overflow-x-hidden overflow-y-auto p-0 xl:min-h-0 xl:flex-1 xl:overscroll-contain">
                             {listItems.map((lesson) => (
                                 <li key={lesson.id} className="min-w-0">
                                     <LessonListCard
