@@ -13,16 +13,12 @@ import { Confirm, ErrorNotice, Field, Panel } from "./ui";
 
 const types = ["image/jpeg", "image/png", "image/webp"];
 
-export function ContentPhoto({ path, photo, readOnly }: { path: string; photo?: AdminPhoto | null; readOnly: boolean }) {
-  const t = useTranslate();
-  const [file, setFile] = useState<File | null>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const resource = path.split("/")[0];
+export function useContentPhoto(path: string, photoId?: string | null) {
   const endpoint = `/api/admin/${path}/photo`;
   const image = useQuery({
-    queryKey: ["admin-photo", path, photo?.id],
+    queryKey: ["admin-photo", path, photoId],
     queryFn: async ({ signal }) => (await api.get<Blob>(endpoint, { signal, responseType: "blob" })).data,
-    enabled: Boolean(photo),
+    enabled: Boolean(photoId),
     retry: false,
   });
   const preview = useCallback((element: HTMLImageElement | null) => {
@@ -32,6 +28,16 @@ export function ContentPhoto({ path, photo, readOnly }: { path: string; photo?: 
     return () => URL.revokeObjectURL(url);
   }, [image.data]);
 
+  return { image, preview };
+}
+
+export function ContentPhoto({ path, photo, readOnly }: { path: string; photo?: Pick<AdminPhoto, "id"> | null; readOnly: boolean }) {
+  const t = useTranslate();
+  const [file, setFile] = useState<File | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const resource = path.split("/")[0];
+  const endpoint = `/api/admin/${path}/photo`;
+  const { image, preview } = useContentPhoto(path, photo?.id);
   const upload = useAdminAction(async (selected: File) => {
     const body = new FormData();
     body.append("file", selected);

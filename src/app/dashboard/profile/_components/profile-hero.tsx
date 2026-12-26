@@ -2,6 +2,7 @@
 
 import { useTranslate } from "@/i18n/language";
 
+import { ProfilePhotoEditor } from "@/components/dashboard/profile-photo";
 import { Mail } from "lucide-react";
 import Image from "next/image";
 
@@ -32,9 +33,6 @@ export function ProfileHero({ fullName, email }: { fullName: string; email: stri
                     <p className="mt-1 text-sm leading-5 text-[#ebe1ff] sm:mt-2">{t("Manage your account and sign-in details.")}</p>
                 </div>
                 <div className="flex min-w-0 items-center gap-3.5 border-t border-white/20 pt-5 sm:gap-4 sm:pt-6">
-                    <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-white/15 text-xl font-semibold ring-1 ring-white/40 sm:size-16 sm:text-[25px]">
-                        {initials}
-                    </span>
                     <div className="min-w-0">
                         <p dir="auto" className="text-lg/tight font-semibold text-white wrap-anywhere sm:text-xl">{fullName}</p>
                         <p className="mt-1.5 flex items-start gap-1.5 text-sm wrap-anywhere text-[#ebe1ff]">
@@ -43,6 +41,7 @@ export function ProfileHero({ fullName, email }: { fullName: string; email: stri
                         </p>
                     </div>
                 </div>
+                <ProfilePhotoEditor initials={initials} />
             </div>
         </header>
     );
