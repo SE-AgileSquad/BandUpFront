@@ -22,10 +22,25 @@ function outcomeLabel(outcome: ListeningReviewQuestion["outcome"], t: ReturnType
 export function ListeningReviewView({ attemptId }: { attemptId: string }) {
     const t = useTranslate();
     const query = useListeningReviewQuery(attemptId);
-    const audio = useListeningReviewAudio();
+    const {
+        audioRef,
+        currentTime,
+        duration,
+        isPlaying,
+        playbackRate,
+        volume,
+        muted,
+        hasError,
+        seek,
+        play,
+        pause,
+        setPlaybackRate,
+        setVolume,
+        toggleMuted,
+    } = useListeningReviewAudio();
     const stopAtMs = useRef<number | null>(null);
     const transcriptListRef = useRef<HTMLDivElement>(null);
-    const currentTimeMs = audio.currentTime * 1_000;
+    const currentTimeMs = currentTime * 1_000;
     const activeTranscriptId = query.data?.transcript.find((segment) => currentTimeMs >= segment.startMs && currentTimeMs <= segment.endMs)?.id;
 
     useEffect(() => {
@@ -56,17 +71,17 @@ export function ListeningReviewView({ attemptId }: { attemptId: string }) {
 
     const review = query.data;
     const transcriptIds = new Set(review.transcript.map((segment) => segment.id));
-    const totalSeconds = audio.duration || review.durationMs / 1_000;
-    const progressPercent = totalSeconds > 0 ? Math.min(100, (audio.currentTime / totalSeconds) * 100) : 0;
+    const totalSeconds = duration || review.durationMs / 1_000;
+    const progressPercent = totalSeconds > 0 ? Math.min(100, (currentTime / totalSeconds) * 100) : 0;
     async function playEvidence(startMs: number, endMs: number) {
         stopAtMs.current = endMs;
-        audio.seek(startMs / 1_000);
-        await audio.play();
+        seek(startMs / 1_000);
+        await play();
     }
 
     function seekToTranscriptSegment(startMs: number) {
         stopAtMs.current = null;
-        audio.seek(startMs / 1_000);
+        seek(startMs / 1_000);
     }
 
     return (
@@ -82,7 +97,7 @@ export function ListeningReviewView({ attemptId }: { attemptId: string }) {
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
                 <div className="flex shrink-0 flex-col gap-3">
                 <audio
-                    ref={audio.audioRef}
+                    ref={audioRef}
                     preload="metadata"
                     crossOrigin="use-credentials"
                     src={listeningAudioUrl(attemptId)}
@@ -99,14 +114,14 @@ export function ListeningReviewView({ attemptId }: { attemptId: string }) {
                         type="button"
                         size="icon"
                         variant="outline"
-                        aria-label={audio.isPlaying ? t("Pause audio") : t("Play audio")}
-                        onClick={() => audio.isPlaying ? audio.pause() : void audio.play()}
+                        aria-label={isPlaying ? t("Pause audio") : t("Play audio")}
+                        onClick={() => isPlaying ? pause() : void play()}
                     >
-                        {audio.isPlaying ? <Pause aria-hidden /> : <Play aria-hidden />}
+                        {isPlaying ? <Pause aria-hidden /> : <Play aria-hidden />}
                     </Button>
                     <div className="min-w-0 flex-1">
                         <div className="flex justify-between gap-2 text-xs tabular-nums text-muted-foreground" dir="ltr">
-                            <span>{formatListeningClock(audio.currentTime)}</span>
+                            <span>{formatListeningClock(currentTime)}</span>
                             <span>{formatListeningClock(totalSeconds)}</span>
                         </div>
                         <input
@@ -114,40 +129,40 @@ export function ListeningReviewView({ attemptId }: { attemptId: string }) {
                             min={0}
                             max={Math.max(totalSeconds, 1)}
                             step={0.1}
-                            value={Math.min(audio.currentTime, totalSeconds)}
+                            value={Math.min(currentTime, totalSeconds)}
                             aria-label={t("Audio position")}
                             dir="ltr"
-                            onChange={(event) => audio.seek(Number(event.currentTarget.value))}
+                            onChange={(event) => seek(Number(event.currentTarget.value))}
                             style={{ background: `linear-gradient(to right, var(--primary) ${progressPercent}%, var(--muted) ${progressPercent}%)` }}
                             className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-full accent-primary"
                         />
                     </div>
                     <select
                         aria-label={t("Playback speed")}
-                        value={audio.playbackRate}
-                        onChange={(event) => audio.setPlaybackRate(Number(event.currentTarget.value))}
+                        value={playbackRate}
+                        onChange={(event) => setPlaybackRate(Number(event.currentTarget.value))}
                         className="h-9 rounded-field border border-border bg-card px-2 text-xs font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                         {[0.75, 1, 1.25, 1.5, 2].map((rate) => <option key={rate} value={rate}>{rate}×</option>)}
                     </select>
                 </div>
                 <div className="flex items-center gap-2">
-                    <Button type="button" size="icon" variant="ghost" aria-label={audio.muted ? t("Unmute audio") : t("Mute audio")} onClick={audio.toggleMuted}>
-                        {audio.muted || audio.volume === 0 ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
+                    <Button type="button" size="icon" variant="ghost" aria-label={muted ? t("Unmute audio") : t("Mute audio")} onClick={toggleMuted}>
+                        {muted || volume === 0 ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
                     </Button>
                     <input
                         type="range"
                         min={0}
                         max={1}
                         step={0.01}
-                        value={audio.muted ? 0 : audio.volume}
+                        value={muted ? 0 : volume}
                         aria-label={t("Volume")}
                         dir="ltr"
-                        onChange={(event) => audio.setVolume(Number(event.currentTarget.value))}
+                        onChange={(event) => setVolume(Number(event.currentTarget.value))}
                         className="h-2 w-28 cursor-pointer accent-primary"
                     />
                 </div>
-                {audio.hasError && <p role="alert" className="text-sm text-destructive">{t("Audio could not be loaded.")}</p>}
+                {hasError && <p role="alert" className="text-sm text-destructive">{t("Audio could not be loaded.")}</p>}
                 </div>
                 <div ref={transcriptListRef} className="flex max-h-72 min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-2 xl:max-h-none">
                     {review.transcript.map((segment) => {
