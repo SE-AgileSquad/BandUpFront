@@ -3,7 +3,7 @@
 import { useTranslate } from "@/i18n/language";
 
 import Link from "next/link";
-import { Activity, ArrowRight, BookOpen, FileText, GraduationCap, Languages, Layers, PenLine, Plus, Users } from "lucide-react";
+import { CreditCard, Headphones, Activity, ArrowRight, BookOpen, FileText, GraduationCap, Languages, Layers, PenLine, Plus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { canAccessAdmin, roleLabel } from "@/lib/admin-access";
@@ -71,6 +71,8 @@ export function AdminHome() {
         <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/vocabulary"><Layers aria-hidden />{t("Vocabulary")}</Link></Button>
         <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/paraphrase"><Languages aria-hidden />{t("Paraphrase exercises")}</Link></Button>
         <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/monitoring"><Activity aria-hidden />{t("System monitoring")}</Link></Button>
+        <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/listening"><Headphones aria-hidden />{t("Recordings")}</Link></Button>
+        {canManageUsers && <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/billing"><CreditCard aria-hidden />{t("Billing")}</Link></Button>}
         {canManageUsers && <Button asChild variant="outline" className="h-11 justify-start"><Link href="/admin/users"><Users aria-hidden />{t("Manage users")}</Link></Button>}
       </div>
     </Panel>

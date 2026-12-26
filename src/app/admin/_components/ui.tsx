@@ -63,11 +63,12 @@ export function Empty({ title, description, action }: { title: string; descripti
 }
 
 export function ErrorNotice({ error, omitFields = [] }: { error: unknown; omitFields?: string[] }) {
+  const t = useTranslate();
   if (!error) return null;
   const messages = [...new Set(Object.entries(errorFields(error)).filter(([key]) => !omitFields.includes(key)).flatMap(([, values]) => values))];
   return <div role="alert" className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive-bg p-3 text-sm">
     <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-destructive" />
-    <div><p className="font-medium">{errorMessage(error)}</p>{messages.length > 0 && <ul className="mt-1 list-disc ps-4">{messages.map((message) => <li key={message}>{message}</li>)}</ul>}</div>
+    <div><p className="font-medium">{t(errorMessage(error))}</p>{messages.length > 0 && <ul className="mt-1 list-disc ps-4">{messages.map((message) => <li key={message}>{t(message)}</li>)}</ul>}</div>
   </div>;
 }
 
@@ -152,7 +153,7 @@ export function Confirm({ label, title, description, action, disabled, destructi
       <ErrorNotice error={error} />
       <DialogFooter>
         <Button type="button" variant="outline" disabled={pending} onClick={() => setOpen(false)}>{t("Cancel")}</Button>
-        <Button type="button" variant={destructive ? "destructive" : "default"} className={destructive ? "bg-red-700" : "bg-[#6341e8]"} disabled={pending} onClick={() => void confirm()}>{pending ? t("Working…") : label}</Button>
+        <Button type="button" variant={destructive ? "destructive" : "default"} className={destructive ? "bg-red-700" : "bg-[#6341e8]"} disabled={pending} onClick={() => void confirm()}>{pending ? t("Working…") : t(label)}</Button>
       </DialogFooter>
     </DialogContent>
   </Dialog>;

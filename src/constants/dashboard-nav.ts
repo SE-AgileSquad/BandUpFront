@@ -5,6 +5,7 @@ import {
     GraduationCap,
     Headphones,
     History,
+    Wallet,
     House,
     Languages,
     Layers,
@@ -59,7 +60,7 @@ export const PRACTICE_ITEMS: NavItem[] = [
 export const MOBILE_TABS: MobileTab[] = [
     { kind: "link", label: "Home", href: R.HOME, icon: House },
     { kind: "practice", label: "Practice", icon: BookOpen },
-    { kind: "link", label: "History", href: R.HISTORY, icon: History },
+    { kind: "link", label: "Credits", href: R.BILLING, icon: Wallet },
 ];
 
 export const DASHBOARD_COPY = {

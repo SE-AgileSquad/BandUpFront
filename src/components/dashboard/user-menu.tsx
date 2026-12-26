@@ -1,5 +1,7 @@
 "use client";
 
+import { ProfilePhoto } from "./profile-photo";
+
 import { usePersian, useTranslate } from "@/i18n/language";
 
 import { ChevronsUpDown, LogOut, UserRound } from "lucide-react";
@@ -52,7 +54,7 @@ export function UserMenu({
     }
 
     const fullName = user.displayName;
-    const initial = fullName.charAt(0).toUpperCase() || "?";
+    const initial = Array.from(fullName.trim())[0]?.toUpperCase() ?? "?";
 
     return (
         <DropdownMenu>
@@ -75,11 +77,11 @@ export function UserMenu({
                     <span
                         aria-hidden
                         className={cn(
-                            "grid shrink-0 place-items-center rounded-full bg-primary-soft text-[14px] font-semibold text-primary",
-                            mobileTab ? "size-6 text-xs" : "size-9",
+                            "grid shrink-0 place-items-center overflow-hidden rounded-full bg-primary-soft text-[14px] font-semibold text-primary",
+                            mobileTab ? "size-7 text-xs" : "size-9",
                         )}
                     >
-                        {initial}
+                        <ProfilePhoto fallback={initial} />
                     </span>
                     {mobileTab && <span className="text-[11px] leading-[14px] font-medium">{t("Profile")}</span>}
                     {sidebar && !compact && (

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslate } from "@/i18n/language";
 import { toast } from "sonner";
 import { api } from "@/lib/axios";
 import { authKeys } from "@/lib/auth-api";
@@ -6,7 +7,7 @@ import { ApiError } from "@/types/api";
 import type { AuthUser } from "@/types/auth";
 
 type Params = Record<string, string | number | boolean | undefined>;
-export type AdminActionEntry = { id: string; createdAt: string; message: string };
+export type AdminActionEntry = { id: string; createdAt: string; message: string; target?: string; resource: string };
 export const activityKey = (userId?: string) => ["admin-session-activity", userId] as const;
 
 export function adminQueryKey(path: string, params?: Params) {
@@ -32,14 +33,16 @@ export function useAdminAction<T, Input>(
   resources: string[],
   success?: string,
   complete?: (result: T) => void,
+  target?: string | ((input: Input) => string | undefined),
 ) {
+  const t = useTranslate();
   const client = useQueryClient();
   const actor = client.getQueryData<AuthUser | null>(authKeys.me)?.id;
   return useMutation({
     mutationFn: action,
-    onSuccess: async (result) => {
+    onSuccess: async (result, input) => {
       if (actor && success && client.getQueryData<AuthUser | null>(authKeys.me)?.id === actor) {
-        const entry = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), message: success };
+        const entry = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), message: success, resource: resources[0], target: typeof target === "function" ? target(input) : target };
         client.setQueryDefaults(activityKey(actor), { gcTime: Infinity });
         client.setQueryData<AdminActionEntry[]>(activityKey(actor), (entries = []) => [entry, ...entries].slice(0, 40));
       }
@@ -48,7 +51,7 @@ export function useAdminAction<T, Input>(
           scope === "admin" && typeof key === "string" &&
           resources.some((resource) => key === resource || key.startsWith(`${resource}/`)),
       });
-      if (success) toast.success(success);
+      if (success) toast.success(t(success));
       complete?.(result);
     },
     onError: (error) => {
