@@ -25,15 +25,16 @@ export function ProfilePhoto({ fallback, preview }: { fallback: string; preview?
     retry: 1,
   });
   const blob = preview ?? photo.data;
+  const [failed, setFailed] = useState<Blob>();
   const attach = useCallback((img: HTMLImageElement | null) => {
     if (!img || !blob) return;
     const url = URL.createObjectURL(blob);
     img.src = url;
     return () => URL.revokeObjectURL(url);
   }, [blob]);
-  if (!blob) return <>{fallback}</>;
+  if (!blob || failed === blob) return <>{fallback}</>;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img ref={attach} alt="" className="size-full rounded-full object-cover" />;
+  return <img ref={attach} alt="" onError={() => setFailed(blob)} className="size-full min-h-0 min-w-0 rounded-full object-cover" />;
 }
 
 export function ProfilePhotoEditor({ initials }: { initials: string }) {

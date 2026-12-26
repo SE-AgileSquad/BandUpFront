@@ -9,6 +9,7 @@ import {
   ArrowRight, BookOpenCheck, BrainCircuit, Clock3, FileText, Languages,
   PenLine, RefreshCw, Sparkles, Target, TrendingUp, TriangleAlert,
 } from "lucide-react";
+import { ProfilePhoto } from "@/components/dashboard/profile-photo";
 import { Button } from "@/components/ui/button";
 import { DASHBOARD_ROUTES } from "@/constants/routes";
 import { useAuth } from "@/hooks/use-auth";
@@ -170,11 +171,21 @@ export function DashboardHome() {
   if (queries.summary.isPending) return <div className="grid gap-5"><Skeleton className="h-28" /><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Skeleton /><Skeleton /><Skeleton /><Skeleton /></div><Skeleton className="h-64" /></div>;
   if (queries.summary.isError) return <WidgetError error={queries.summary.error} onRetry={() => void queries.summary.refetch()} />;
   if (!summary) return null;
+  const firstName = summary.learner.displayName.trim().split(/\s+/)[0];
 
   return <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
     <header className="overflow-hidden rounded-card bg-linear-to-br from-gradient-from to-gradient-to p-6 text-white shadow-lg shadow-primary/15 sm:p-8">
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-        <div><p className="text-sm text-white/75">{t("Welcome back")}</p><h1 className="mt-1 text-3xl font-bold sm:text-4xl text-white">{t("Hi,")} {summary.learner.displayName.split(" ")[0]}</h1><p className="mt-2 max-w-xl text-sm text-white/80">{t("Your learning progress, next activities and recent results—all in one place.")}</p></div>
+        <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 sm:gap-x-5 sm:gap-y-1">
+          <span aria-hidden className="grid size-18 place-items-center overflow-hidden rounded-full bg-white/15 text-3xl font-semibold shadow-lg ring-2 ring-white/60 sm:row-span-2 sm:size-24 sm:text-4xl">
+            <ProfilePhoto fallback={Array.from(firstName)[0]?.toUpperCase() ?? "?"} />
+          </span>
+          <div className="min-w-0 sm:self-end">
+            <p className="text-sm text-white/75">{t("Welcome back")}</p>
+            <h1 className="mt-1 text-3xl font-bold wrap-anywhere sm:text-4xl">{t("Hi,")} <bdi>{firstName}</bdi></h1>
+          </div>
+          <p className="col-span-2 max-w-xl text-sm text-white/80 sm:col-span-1 sm:self-start">{t("Your learning progress, next activities and recent results—all in one place.")}</p>
+        </div>
         {summary.nextActions[0] && <ActionButton action={summary.nextActions[0]} primary />}
       </div>
     </header>
