@@ -5,11 +5,12 @@ import { usePersian, useTranslate } from "@/i18n/language";
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, PenLine } from "lucide-react";
+import { BookOpen, Headphones, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { activityKey, useAdminQuery, type AdminActionEntry } from "../_lib/api";
 import type { Page, PassageSummary, PromptSummary } from "../_lib/contracts";
+import { recordings, type Summary } from "../listening/contracts";
 import { Pending, Pill, QueryError } from "./ui";
 
 const useDateTime = () => new Intl.DateTimeFormat(usePersian() ? "fa-IR" : "en-US", { dateStyle: "medium", timeStyle: "short" });
@@ -19,15 +20,18 @@ export function RecentContent({ limit }: { limit: number }) {
   const dateTime = useDateTime();
   const passages = useAdminQuery<Page<PassageSummary>>("passages", { page: 1, pageSize: limit });
   const prompts = useAdminQuery<Page<PromptSummary>>("writing-prompts", { page: 1, pageSize: limit });
+  const listening = useAdminQuery<Page<Summary>>(recordings, { page: 1, pageSize: limit });
   const items = [
+    ...(listening.data?.items ?? []).map(item => ({ ...item, href: "/admin/listening/" + item.recordingVersionId, type: "Listening", Icon: Headphones })),
     ...(passages.data?.items ?? []).map((item) => ({ ...item, href: `/admin/passages/${item.id}`, type: "Reading", Icon: BookOpen })),
     ...(prompts.data?.items ?? []).map((item) => ({ ...item, href: `/admin/prompts/${item.id}`, type: "Writing", Icon: PenLine })),
   ].filter((item) => item.updatedAt).sort((a, b) => Date.parse(b.updatedAt!) - Date.parse(a.updatedAt!)).slice(0, limit);
-  const error = passages.error ?? prompts.error;
+  const error = passages.error ?? prompts.error ?? listening.error;
 
   return <div className="space-y-3">
     {error && <QueryError error={error} retry={() => {
       if (passages.isError) void passages.refetch();
+      if (listening.isError) void listening.refetch();
       if (prompts.isError) void prompts.refetch();
     }} />}
     {items.length > 0 && <ul className="divide-y">
@@ -40,8 +44,8 @@ export function RecentContent({ limit }: { limit: number }) {
         <Pill tone={status === "Published" ? "success" : status === "Draft" ? "warning" : "neutral"}>{t(status)}</Pill>
       </li>)}
     </ul>}
-    {(passages.isPending || prompts.isPending) && <Pending label={t("Loading recent updates…")} />}
-    {!items.length && !error && !passages.isPending && !prompts.isPending && <p className="text-sm text-muted-foreground">{t("No dated content updates yet.")}</p>}
+    {(passages.isPending || prompts.isPending || listening.isPending) && <Pending label={t("Loading recent updates…")} />}
+    {!items.length && !error && !passages.isPending && !prompts.isPending && !listening.isPending && <p className="text-sm text-muted-foreground">{t("No dated content updates yet.")}</p>}
   </div>;
 }
 

@@ -13,7 +13,7 @@ import { Confirm, ErrorNotice, Field, Panel } from "./ui";
 
 const types = ["image/jpeg", "image/png", "image/webp"];
 
-export function ContentPhoto({ path, photo, readOnly }: { path: string; photo?: AdminPhoto | null; readOnly: boolean }) {
+export function ContentPhoto({ path, photo, readOnly }: { path: string; photo?: Pick<AdminPhoto, "id"> | null; readOnly: boolean }) {
   const t = useTranslate();
   const [file, setFile] = useState<File | null>(null);
   const input = useRef<HTMLInputElement>(null);

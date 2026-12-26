@@ -5,7 +5,7 @@ import { useTranslate } from "@/i18n/language";
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CreditCard, Activity, ArrowLeft, BookOpen, FileText, History, House, Languages, Layers, Menu, PenLine, Users } from "lucide-react";
+import { Headphones, CreditCard, Activity, ArrowLeft, BookOpen, FileText, History, House, Languages, Layers, Menu, PenLine, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -36,6 +36,7 @@ const navigation = [
     { href: "/admin/vocabulary", label: "Vocabulary", Icon: Layers },
     { href: "/admin/paraphrase", label: "Paraphrase exercises", Icon: Languages },
   ] },
+  { title: "Listening", items: [{ href: "/admin/listening", label: "Recordings", Icon: Headphones }] },
   { title: "Writing", items: [{ href: "/admin/prompts", label: "Writing Prompts", Icon: PenLine }] },
   { title: "Accounts", items: [{ href: "/admin/users", label: "Users", Icon: Users }, { href: "/admin/billing", label: "Billing", Icon: CreditCard }], superAdmin: true },
 ];
