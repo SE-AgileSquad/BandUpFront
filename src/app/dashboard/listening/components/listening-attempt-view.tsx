@@ -172,7 +172,11 @@ function ActiveAttempt({ attempt }: { attempt: ListeningAttempt }) {
                     <h1 id="listening-audio-heading" className="text-xl font-bold text-foreground">{t("Listening test")}</h1>
                     <p className="mt-1 text-sm text-muted-foreground">{t("Listen once and answer each question. The attempt clock continues while the audio is paused.")}</p>
                 </div>
-                <ListeningAudioPlayer attemptId={attempt.attemptId} durationMs={attempt.durationMs} />
+                <ListeningAudioPlayer
+                    attemptId={attempt.attemptId}
+                    durationMs={attempt.durationMs}
+                    playbackPositionMs={attempt.playbackPositionMs ?? 0}
+                />
             </section>
             {saveState === "error" && (
                 <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-nav border border-destructive/40 bg-card p-3 text-sm text-destructive">

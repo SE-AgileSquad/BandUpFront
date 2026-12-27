@@ -11,6 +11,7 @@ import { formatListeningClock } from "../_shared/lib/format-listening";
 type ListeningAudioPlayerProps = {
     attemptId: string;
     durationMs: number;
+    playbackPositionMs: number;
 };
 
 const WAVEFORM_BAR_COUNT = 240;
@@ -43,11 +44,12 @@ async function loadWaveformPeaks(source: string) {
     }
 }
 
-export function ListeningAudioPlayer({ attemptId, durationMs }: ListeningAudioPlayerProps) {
+export function ListeningAudioPlayer({ attemptId, durationMs, playbackPositionMs }: ListeningAudioPlayerProps) {
     const t = useTranslate();
     const audioRef = useRef<HTMLAudioElement>(null);
     const startedRef = useRef(false);
     const endedRef = useRef(false);
+    const playbackPositionAppliedRef = useRef(false);
     const [started, setStarted] = useState(false);
     const [playing, setPlaying] = useState(false);
     const [ended, setEnded] = useState(false);
@@ -138,6 +140,23 @@ export function ListeningAudioPlayer({ attemptId, durationMs }: ListeningAudioPl
                 onLoadedMetadata={(event) => {
                     const actualMs = event.currentTarget.duration * 1_000;
                     if (Number.isFinite(actualMs) && actualMs > 0) setActualDurationMs(actualMs);
+                    if (!playbackPositionAppliedRef.current) {
+                        const resumeMs = Number.isFinite(playbackPositionMs) ? Math.max(0, playbackPositionMs) : 0;
+                        const durationSeconds = event.currentTarget.duration;
+                        const resumeSeconds = resumeMs / 1_000;
+                        if (resumeSeconds > 0) {
+                            if (Number.isFinite(durationSeconds) && resumeSeconds >= durationSeconds) {
+                                event.currentTarget.currentTime = durationSeconds;
+                                setCurrentMs(durationSeconds * 1_000);
+                                endedRef.current = true;
+                                setEnded(true);
+                            } else {
+                                event.currentTarget.currentTime = resumeSeconds;
+                                setCurrentMs(resumeMs);
+                            }
+                        }
+                        playbackPositionAppliedRef.current = true;
+                    }
                 }}
                 onPlay={() => { setPlaying(true); setPlayError(false); }}
                 onPause={handlePause}
