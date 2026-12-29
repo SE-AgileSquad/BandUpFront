@@ -1,11 +1,15 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import Link from "next/link";
 import { NotebookPen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WRITING_PATHS } from "../_shared/constants/writing";
-import { WRITING_COPY } from "../constants/writing";
+import { createWritingCopy } from "../constants/writing";
 import type { PromptSummary } from "../_shared/types";
 
 export function PromptCard({ prompt }: { prompt: PromptSummary }) {
+    const WRITING_COPY = useCopy(createWritingCopy);
   return (
     <article className="group relative isolate flex h-full flex-col items-start gap-[14px] overflow-hidden rounded-card border border-border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/60 hover:shadow-xl hover:shadow-primary/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <span aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit] motion-reduce:hidden">
@@ -21,10 +25,10 @@ export function PromptCard({ prompt }: { prompt: PromptSummary }) {
         </span>
       </div>
 
-      <h2 className="relative z-10 text-[18px] leading-[24px] font-bold text-foreground">
+      <h2 dir="ltr" lang="en" className="relative z-10 text-[18px] leading-[24px] font-bold text-foreground">
         {prompt.title}
       </h2>
-      <p className="relative z-10 flex-1 text-[14px] leading-[22px] text-muted-foreground">
+      <p dir="ltr" lang="en" className="relative z-10 flex-1 text-[14px] leading-[22px] text-muted-foreground">
         {prompt.promptText}
       </p>
       <div className="relative z-10 pt-1">

@@ -1,6 +1,10 @@
-import { REVIEW_COPY } from "../constants/review";
+"use client";
+
+import { useCopy } from "@/i18n/language";
+import { createReviewCopy } from "../constants/review";
 
 export function ReviewSkeleton() {
+    const REVIEW_COPY = useCopy(createReviewCopy);
     return (
         <div role="status" aria-busy="true" className="flex flex-col gap-7">
             <span className="sr-only">{REVIEW_COPY.loading}</span>

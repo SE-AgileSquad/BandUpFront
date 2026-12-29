@@ -1,8 +1,11 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
+import { notFound } from "next/navigation";
 import { useResultQuery } from "@/app/dashboard/reading/_shared/api/reading.queries";
 import { Button } from "@/components/ui/button";
-import { RESULT_COPY } from "../constants/result";
+import { ApiError } from "@/types/api";
+import { createResultCopy } from "../constants/result";
 import { BreakdownCard } from "./breakdown-card";
 import { ResultActions } from "./result-actions";
 import { ResultSkeleton } from "./result-skeleton";
@@ -11,9 +14,11 @@ import { ScoreCard } from "./score-card";
 type ResultViewProps = { passageId: string; attemptId: string };
 
 export function ResultView({ passageId, attemptId }: ResultViewProps) {
+    const RESULT_COPY = useCopy(createResultCopy);
     const query = useResultQuery(attemptId);
 
     if (query.isPending) return <ResultSkeleton />;
+    if (query.error instanceof ApiError && [403, 404].includes(query.error.status)) notFound();
 
     if (query.isError || !query.data) {
         return (

@@ -1,7 +1,11 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import type { BreakdownItem } from "@/app/dashboard/reading/_shared/types";
-import { RESULT_COPY } from "../constants/result";
+import { createResultCopy } from "../constants/result";
 
 export function BreakdownCard({ items }: { items: BreakdownItem[] }) {
+    const RESULT_COPY = useCopy(createResultCopy);
     return (
         <section
             aria-labelledby="breakdown-title"

@@ -1,7 +1,7 @@
 import type { AuthUser, OtpErrorCode } from "@/types/auth";
 
 export type LoginMethod = "password" | "email";
-export type LoginReason = "session-expired";
+export type LoginReason = "session-expired" | "password-updated";
 
 export type LoginViewProps = {
     next: string | null;

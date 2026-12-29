@@ -1,11 +1,12 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import {
     DialogChip,
     ReadingDialog,
 } from "@/app/dashboard/reading/_shared/components/reading-dialog";
 import { Button } from "@/components/ui/button";
-import { TEST_COPY } from "../constants/test";
+import { createTestCopy } from "../constants/test";
 
 type SubmitConfirmDialogProps = {
     open: boolean;
@@ -22,6 +23,7 @@ export function SubmitConfirmDialog({
     onConfirm,
     onClose,
 }: SubmitConfirmDialogProps) {
+    const TEST_COPY = useCopy(createTestCopy);
     const copy = TEST_COPY.confirm;
     const unanswered = total - answered;
 

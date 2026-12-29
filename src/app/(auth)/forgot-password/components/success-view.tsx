@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,6 +13,7 @@ import { FORGOT_COPY } from "../constants/forgot";
 import { useForgotFlow, useForgotFlowReady } from "../hooks/use-forgot-flow";
 
 export function SuccessView() {
+    const t = useTranslate();
     const router = useRouter();
     const ready = useForgotFlowReady();
     const handled = useRef(false);
@@ -33,16 +36,16 @@ export function SuccessView() {
     return (
         <>
             <div className="flex flex-col gap-2">
-                <h1 className="text-auth-title">{copy.title}</h1>
+                <h1 className="text-auth-title">{t(copy.title)}</h1>
                 <p className="text-[15px] leading-[22px] text-muted-foreground">
-                    {copy.subtitle}
+                    {t(copy.subtitle)}
                 </p>
             </div>
 
             <div className="relative mx-auto size-[120px]">
                 <ImageSlot
                     src="/images/auth/img_passchanged.png"
-                    alt={copy.imageAlt}
+                    alt={t(copy.imageAlt)}
                     sizes="120px"
                     className="rounded-frame"
                 />
@@ -50,8 +53,8 @@ export function SuccessView() {
 
             <StatusNotice
                 variant="success"
-                title={copy.noticeTitle}
-                description={copy.noticeDescription(maskedEmail)}
+                title={t(copy.noticeTitle)}
+                description={t("Your email address remains {0}.", maskedEmail)}
             />
 
             <Button asChild variant="gradient" size="default" className="w-full">
@@ -59,7 +62,7 @@ export function SuccessView() {
                     href={ROUTES.LOGIN}
                     onClick={() => useForgotFlow.getState().reset()}
                 >
-                    {copy.cta}
+                    {t(copy.cta)}
                 </Link>
             </Button>
         </>

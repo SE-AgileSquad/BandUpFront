@@ -18,7 +18,7 @@ const buttonVariants = cva(
         "brand-outline":
           "border border-border bg-card text-primary hover:opacity-90",
         "on-gradient":
-          "border border-border bg-white text-on-gradient-cta hover:opacity-90",
+          "border border-white/80 bg-white text-on-gradient-cta transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:brightness-105 hover:shadow-[0_12px_30px_rgba(20,10,60,0.28)] active:translate-y-0 active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100",
       },
       size: {
         default: "h-9 px-4",

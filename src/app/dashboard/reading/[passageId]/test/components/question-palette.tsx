@@ -1,8 +1,9 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import type { Answers, Question } from "@/app/dashboard/reading/_shared/types";
 import { cn } from "@/lib/utils";
-import { TEST_COPY } from "../constants/test";
+import { createTestCopy } from "../constants/test";
 
 type QuestionPaletteProps = {
     questions: Question[];
@@ -19,6 +20,7 @@ export function QuestionPalette({
     disabled,
     onSelect,
 }: QuestionPaletteProps) {
+    const TEST_COPY = useCopy(createTestCopy);
     return (
         <div role="group" aria-label={TEST_COPY.palette.label} className="flex flex-wrap gap-2">
             {questions.map((question, index) => {

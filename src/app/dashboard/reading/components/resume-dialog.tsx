@@ -1,9 +1,10 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import { ReadingDialog } from "@/app/dashboard/reading/_shared/components/reading-dialog";
 import { formatClockFromMs } from "@/app/dashboard/reading/_shared/lib/format-time";
 import { Button } from "@/components/ui/button";
-import { LIST_COPY } from "../constants/list";
+import { createListCopy } from "../constants/list";
 import type { ListItem } from "../hooks/use-list-items";
 
 type ResumeDialogProps = {
@@ -13,6 +14,7 @@ type ResumeDialogProps = {
 };
 
 export function ResumeDialog({ item, onConfirm, onClose }: ResumeDialogProps) {
+    const LIST_COPY = useCopy(createListCopy);
     const copy = LIST_COPY.resume;
     const state = item?.state.kind === "in_progress" ? item.state : null;
 

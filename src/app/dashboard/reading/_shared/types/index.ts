@@ -92,6 +92,16 @@ export type ReviewEvidence = { paragraph: string; start: number; end: number };
 
 export type ReviewParaphrase = { passage: string; question: string };
 
+export type ReadingVocabulary = {
+    id: string;
+    word: string;
+    paraphrase: string | null;
+    contextSentence: string;
+    isActive: boolean;
+    isSaved?: boolean;
+    cardId?: string | null;
+};
+
 export type ReviewQuestion = {
     id: string;
     number: number;
@@ -104,6 +114,7 @@ export type ReviewQuestion = {
     explanation: string | null;
     evidence: ReviewEvidence[];
     paraphrases: ReviewParaphrase[];
+    vocabulary?: ReadingVocabulary[];
     lesson: { title: string; href: string } | null;
     unspecifiedPart?: string | null;
 };

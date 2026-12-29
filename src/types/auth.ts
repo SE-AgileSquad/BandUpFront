@@ -4,6 +4,7 @@ export type AuthUser = {
   displayName: string;
   role: string;
   creditBalance: number;
+  photo?: { id: string; url: string; contentType: string; sizeBytes: number } | null;
 };
 
 export type OtpErrorCode =

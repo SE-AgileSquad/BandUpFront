@@ -1,11 +1,16 @@
+"use client";
+
+import { useTranslate } from "@/i18n/language";
+
 export function ListSkeleton() {
+    const t = useTranslate();
     return (
         <div
             role="status"
             aria-busy="true"
             className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
         >
-            <span className="sr-only">Loading</span>
+            <span className="sr-only">{t("Loading")}</span>
             {Array.from({ length: 6 }, (_, index) => (
                 <div
                     key={index}

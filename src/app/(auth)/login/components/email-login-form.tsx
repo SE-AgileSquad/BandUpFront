@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
@@ -19,6 +21,7 @@ import { useLoginFlow } from "../hooks/use-login-flow";
 import { emailLoginSchema, type EmailLoginValues } from "../schemas/login.schema";
 
 export function EmailLoginForm({ next }: { next: string | null }) {
+    const t = useTranslate();
     const router = useRouter();
     const mutation = useSendLoginCodeMutation();
     const [generalError, setGeneralError] = useState(false);
@@ -91,11 +94,11 @@ export function EmailLoginForm({ next }: { next: string | null }) {
             noValidate
             className="flex flex-col gap-[14px] lg:gap-[18px]"
         >
-            <FormField label={fields.email.label} error={errors.email?.message}>
+            <FormField label={t(fields.email.label)} error={errors.email?.message}>
                 <FieldInput
                     type="email"
                     inputMode="email"
-                    placeholder={fields.email.placeholder}
+                    placeholder={t(fields.email.placeholder)}
                     autoComplete="email"
                     {...emailField}
                     onChange={(event) => {
@@ -125,8 +128,8 @@ export function EmailLoginForm({ next }: { next: string | null }) {
             {generalError && (
                 <StatusNotice
                     variant="error"
-                    title={LOGIN_COPY.generalError.title}
-                    description={LOGIN_COPY.generalError.description}
+                    title={t(LOGIN_COPY.generalError.title)}
+                    description={t(LOGIN_COPY.generalError.description)}
                 />
             )}
 
@@ -141,10 +144,10 @@ export function EmailLoginForm({ next }: { next: string | null }) {
                 {mutation.isPending ? (
                     <>
                         <Loader2 aria-hidden className="size-5 animate-spin" />
-                    {LOGIN_COPY.sendingEmail}
+                    {t(LOGIN_COPY.sendingEmail)}
                     </>
                 ) : (
-                    LOGIN_COPY.submitEmail
+                    t(LOGIN_COPY.submitEmail)
                 )}
             </Button>
         </form>

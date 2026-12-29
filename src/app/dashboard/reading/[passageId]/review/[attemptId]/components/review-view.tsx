@@ -1,11 +1,15 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
+import { useCopy } from "@/i18n/language";
 import { useMemo, useState } from "react";
 import { notFound } from "next/navigation";
 import { useReviewQuery } from "@/app/dashboard/reading/_shared/api/reading.queries";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/types/api";
-import { REVIEW_COPY } from "../constants/review";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { createReviewCopy } from "../constants/review";
 import { useEvidenceFocus } from "../hooks/use-evidence-focus";
 import { adaptReview } from "../lib/adapt-review";
 import { filterQuestions } from "../lib/filter-questions";
@@ -16,6 +20,7 @@ import { QuestionCard } from "./question-card";
 import { ReviewFilters } from "./review-filters";
 import { ReviewHeader } from "./review-header";
 import { ReviewSkeleton } from "./review-skeleton";
+import { ReadingWordCards } from "./reading-word-cards";
 
 function Panel({ title, text, action }: { title: string; text?: string; action?: React.ReactNode }) {
     return (
@@ -28,6 +33,8 @@ function Panel({ title, text, action }: { title: string; text?: string; action?:
 }
 
 export function ReviewView({ attemptId }: { attemptId: string }) {
+    const t = useTranslate();
+    const REVIEW_COPY = useCopy(createReviewCopy);
     const query = useReviewQuery(attemptId);
     const [filter, setFilter] = useState<FilterKey>("all");
     const { activeId, focusTick, show } = useEvidenceFocus();
@@ -68,40 +75,55 @@ export function ReviewView({ attemptId }: { attemptId: string }) {
             {model.questions.length === 0 ? (
                 <Panel title={REVIEW_COPY.unavailable} />
             ) : (
-                <>
-                    <ReviewFilters value={filter} onChange={setFilter} />
+                <Tabs defaultValue="questions">
+                    <TabsList className="h-auto w-fit gap-1 rounded-full border border-border bg-muted/60 p-1">
+                        <TabsTrigger value="questions" className="rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                            {t("Questions")}
+                        </TabsTrigger>
+                        <TabsTrigger value="words" className="rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                            {t("Word cards")}
+                        </TabsTrigger>
+                    </TabsList>
 
-                    {model.incomplete && (
-                        <p role="status" className="text-[13px] leading-[20px] text-muted-foreground">
-                            {REVIEW_COPY.incomplete}
-                        </p>
-                    )}
+                    <TabsContent value="questions" className="mt-1 flex flex-col gap-5">
+                        <ReviewFilters value={filter} onChange={setFilter} />
 
-                    {visible.length === 0 ? (
-                        <Panel title={REVIEW_COPY.empty[filter as Exclude<FilterKey, "all">]} />
-                    ) : (
-                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
-                            <section aria-label={REVIEW_COPY.questionsLabel} className="min-w-0 lg:order-2">
-                                <ol className="flex flex-col gap-4">
-                                    {visible.map((question) => (
-                                        <QuestionCard
-                                            key={question.id}
-                                            question={question}
-                                            active={question.id === active?.id}
-                                            onShowEvidence={show}
-                                        />
-                                    ))}
-                                </ol>
-                            </section>
-                            <PassageColumn
-                                passages={passages}
-                                active={active}
-                                focusTick={focusTick}
-                                className="lg:order-1"
-                            />
-                        </div>
-                    )}
-                </>
+                        {model.incomplete && (
+                            <p role="status" className="text-[13px] leading-[20px] text-muted-foreground">
+                                {REVIEW_COPY.incomplete}
+                            </p>
+                        )}
+
+                        {visible.length === 0 ? (
+                            <Panel title={REVIEW_COPY.empty[filter as Exclude<FilterKey, "all">]} />
+                        ) : (
+                            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+                                <section aria-label={REVIEW_COPY.questionsLabel} className="min-w-0 lg:order-2">
+                                    <ol className="flex flex-col gap-4">
+                                        {visible.map((question) => (
+                                            <QuestionCard
+                                                key={question.id}
+                                                question={question}
+                                                active={question.id === active?.id}
+                                                onShowEvidence={show}
+                                            passage={model.passages.find((passage) => passage.id === question.passageId)}
+                                            />
+                                        ))}
+                                    </ol>
+                                </section>
+                                <PassageColumn
+                                    passages={passages}
+                                    active={active}
+                                    focusTick={focusTick}
+                                    className="lg:order-1"
+                                />
+                            </div>
+                        )}
+                    </TabsContent>
+                    <TabsContent value="words" className="mt-1">
+                        <ReadingWordCards questions={model.questions} passages={model.passages} />
+                    </TabsContent>
+                </Tabs>
             )}
         </div>
     );

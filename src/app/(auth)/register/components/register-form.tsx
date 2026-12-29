@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -36,6 +38,7 @@ const defaultValues: RegisterFormValues = {
 const FIELD_NAMES = Object.keys(defaultValues) as (keyof RegisterFormValues)[];
 
 export function RegisterForm() {
+    const t = useTranslate();
     const router = useRouter();
     const ready = useRegisterFlowReady();
     const startVerification = useRegisterFlow((state) => state.startVerification);
@@ -148,47 +151,47 @@ export function RegisterForm() {
                 className="flex flex-col gap-[14px] lg:gap-[18px]"
             >
                 <div className="flex flex-col gap-2">
-                    <h1 className="text-auth-title">{REGISTER_COPY.title}</h1>
+                    <h1 className="text-auth-title">{t(REGISTER_COPY.title)}</h1>
                     <p className="text-[15px] leading-[22px] text-muted-foreground">
-                        {REGISTER_COPY.subtitle}
+                        {t(REGISTER_COPY.subtitle)}
                     </p>
                 </div>
 
-                <FormField label={fields.displayName.label} error={errors.displayName?.message}>
+                <FormField label={t(fields.displayName.label)} error={errors.displayName?.message}>
                     <FieldInput
-                        placeholder={fields.displayName.placeholder}
+                        placeholder={t(fields.displayName.placeholder)}
                         autoComplete="name"
                         {...register("displayName")}
                     />
                 </FormField>
 
-                <FormField label={fields.email.label} error={errors.email?.message}>
+                <FormField label={t(fields.email.label)} error={errors.email?.message}>
                     <FieldInput
                         type="email"
                         inputMode="email"
-                        placeholder={fields.email.placeholder}
+                        placeholder={t(fields.email.placeholder)}
                         autoComplete="email"
                         {...register("email", { onChange: () => setEmailTaken(false) })}
                     />
                 </FormField>
 
                 <FormField
-                    label={fields.password.label}
+                    label={t(fields.password.label)}
                     helper={fields.password.helper}
                     error={errors.password?.message}
                 >
                     <PasswordInput
-                        placeholder={fields.password.placeholder}
+                        placeholder={t(fields.password.placeholder)}
                         {...register("password")}
                     />
                 </FormField>
 
                 <FormField
-                    label={fields.confirmPassword.label}
+                    label={t(fields.confirmPassword.label)}
                     error={errors.confirmPassword?.message}
                 >
                     <PasswordInput
-                        placeholder={fields.confirmPassword.placeholder}
+                        placeholder={t(fields.confirmPassword.placeholder)}
                         autoComplete="new-password"
                         {...register("confirmPassword")}
                     />
@@ -215,15 +218,15 @@ export function RegisterForm() {
                 {emailTaken && (
                     <StatusNotice
                         variant="error"
-                        title={REGISTER_COPY.emailTaken.title}
-                        description={REGISTER_COPY.emailTaken.description}
+                        title={t(REGISTER_COPY.emailTaken.title)}
+                        description={t(REGISTER_COPY.emailTaken.description)}
                     />
                 )}
                 {generalError && (
                     <StatusNotice
                         variant="error"
-                        title={REGISTER_COPY.generalError.title}
-                        description={REGISTER_COPY.generalError.description}
+                        title={t(REGISTER_COPY.generalError.title)}
+                        description={t(REGISTER_COPY.generalError.description)}
                     />
                 )}
 
@@ -238,23 +241,23 @@ export function RegisterForm() {
                     {mutation.isPending ? (
                         <>
                             <Loader2 aria-hidden className="size-5 animate-spin" />
-                            {REGISTER_COPY.submitting}
+                            {t(REGISTER_COPY.submitting)}
                         </>
                     ) : (
-                        REGISTER_COPY.submit
+                        t(REGISTER_COPY.submit)
                     )}
                 </Button>
 
                 {emailTaken && (
                     <>
                         <Button asChild variant="brand-outline" size="default" className="w-full">
-                            <Link href={ROUTES.LOGIN}>{REGISTER_COPY.emailTaken.signIn}</Link>
+                            <Link href={ROUTES.LOGIN}>{t(REGISTER_COPY.emailTaken.signIn)}</Link>
                         </Button>
                         <Link
                             href={ROUTES.FORGOT_PASSWORD}
                             className="self-center rounded-sm text-[15px] leading-[22px] font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary/25"
                         >
-                            {REGISTER_COPY.emailTaken.reset}
+                            {t(REGISTER_COPY.emailTaken.reset)}
                         </Link>
                     </>
                 )}
@@ -263,13 +266,13 @@ export function RegisterForm() {
             {!emailTaken && (
                 <p className="flex items-center justify-center gap-1.5 text-[14px] leading-[21px]">
                     <span className="text-muted-foreground">
-                        {REGISTER_COPY.login.prompt}
+                        {t(REGISTER_COPY.login.prompt)}
                     </span>
                     <Link
                         href={ROUTES.LOGIN}
                         className="rounded-sm font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary/25"
                     >
-                        {REGISTER_COPY.login.link}
+                        {t(REGISTER_COPY.login.link)}
                     </Link>
                 </p>
             )}

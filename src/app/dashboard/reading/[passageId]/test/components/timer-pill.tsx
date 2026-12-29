@@ -1,13 +1,17 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import { Clock, TriangleAlert } from "lucide-react";
 import { formatClock } from "@/app/dashboard/reading/_shared/lib/format-time";
 import { cn } from "@/lib/utils";
 import {
     NOTICE_CRITICAL_SECONDS,
     NOTICE_WARNING_SECONDS,
-    TEST_COPY,
+    createTestCopy,
 } from "../constants/test";
 
 export function TimerPill({ seconds }: { seconds: number | null }) {
+    const TEST_COPY = useCopy(createTestCopy);
     const critical = seconds !== null && seconds <= NOTICE_CRITICAL_SECONDS;
     const warning = !critical && seconds !== null && seconds <= NOTICE_WARNING_SECONDS;
     const Icon = critical ? TriangleAlert : Clock;

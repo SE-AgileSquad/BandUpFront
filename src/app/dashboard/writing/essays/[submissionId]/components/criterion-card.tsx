@@ -1,11 +1,15 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import type { LucideIcon } from "lucide-react";
 import { TrendingUp } from "lucide-react";
 import type { CriterionFeedback } from "@/app/dashboard/writing/_shared/types";
-import { FEEDBACK_COPY } from "../constants/feedback";
+import { createFeedbackCopy } from "../constants/feedback";
 
 type CriterionCardProps = { name: string; icon: LucideIcon; feedback: CriterionFeedback };
 
 export function CriterionCard({ name, icon: Icon, feedback }: CriterionCardProps) {
+    const FEEDBACK_COPY = useCopy(createFeedbackCopy);
     const strength = feedback.strengths[0];
     const improve = feedback.areasForImprovement[0];
     const width = Math.min(100, Math.max(0, (feedback.score / 9) * 100));

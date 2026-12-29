@@ -1,9 +1,10 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import { useState } from "react";
 import { Info } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { EDITOR_COPY } from "../constants/editor";
+import { createEditorCopy } from "../constants/editor";
 import { counterState } from "../lib/counter-state";
 
 const TONE = {
@@ -13,6 +14,7 @@ const TONE = {
 } as const;
 
 export function WordCounter({ id, count }: { id: string; count: number }) {
+    const EDITOR_COPY = useCopy(createEditorCopy);
     const state = counterState(count);
     const message = EDITOR_COPY.counter[state](count);
 

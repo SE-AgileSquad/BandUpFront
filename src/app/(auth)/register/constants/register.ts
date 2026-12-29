@@ -6,7 +6,7 @@ export const REGISTER_METADATA = {
 
 export const REGISTER_LIMITS = {
     codeLength: 5,
-    passwordMin: 8,
+    passwordMin: 10,
     resendCooldownMs: 60_000,
     codeTtlMs: 5 * 60_000,
     lockMs: 15 * 60_000,
@@ -25,8 +25,8 @@ export const REGISTER_COPY = {
         email: { label: "Email", placeholder: "you@example.com" },
         password: {
             label: "Password",
-            placeholder: "At least 8 characters",
-            helper: "Use 8+ characters with a mix of letters and numbers.",
+            placeholder: "At least 10 characters",
+            helper: "Use 10+ characters with a mix of letters and numbers.",
         },
         confirmPassword: {
             label: "Repeat password",
@@ -36,7 +36,7 @@ export const REGISTER_COPY = {
     errors: {
         displayName: "Enter your display name.",
         email: "Enter a valid email.",
-        passwordLength: "Use at least 8 characters.",
+        passwordLength: "Use at least 10 characters.",
         passwordMix: "Include both letters and numbers.",
         confirmPassword: "Repeat your password.",
         passwordMismatch: "Passwords do not match.",

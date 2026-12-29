@@ -1,5 +1,7 @@
 "use client";
 
+import { usePersian, useTranslate } from "@/i18n/language";
+
 import { DASHBOARD_COPY } from "@/constants/dashboard-nav";
 import { DASHBOARD_ROUTES } from "@/constants/routes";
 import { useWritingCredits } from "@/hooks/use-writing-credits";
@@ -10,6 +12,8 @@ import Link from "next/link";
 const { credits } = DASHBOARD_COPY;
 
 export function CreditsCard() {
+    const isFa = usePersian();
+    const t = useTranslate();
     const account = useWritingCredits();
     const balance = useBillingQuery<{ balance: number }>("credits");
     const data = balance.dataUpdatedAt >= account.dataUpdatedAt ? balance.data?.balance ?? account.data : account.data;
@@ -28,7 +32,7 @@ export function CreditsCard() {
 
             <p className="relative flex items-center gap-2 text-[13px] leading-[1.4] font-medium text-muted-foreground">
                 <Coins aria-hidden className="size-4 shrink-0 text-primary" />
-                {credits.title}
+                {t(credits.title)}
             </p>
 
             {isPending ? (
@@ -38,15 +42,15 @@ export function CreditsCard() {
                 </div>
             ) : data === null || data === undefined ? (
                 <p className="relative text-[16px] leading-[24px] font-bold text-muted-foreground">
-                    {credits.unavailable}
+                    {t(credits.unavailable)}
                 </p>
             ) : data > 0 ? (
                 <p className="relative text-[16px] leading-[24px] font-bold text-rainbow">
-                    {credits.remaining(data)}
+                    {isFa ? `${data.toLocaleString("fa-IR")} اعتبار باقی مانده` : credits.remaining(data)}
                 </p>
             ) : (
                 <p className="relative text-[16px] leading-[24px] font-bold text-foreground">
-                    {credits.none}
+                    {t(credits.none)}
                 </p>
             )}
         </Link>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -32,6 +34,7 @@ function readPasswordError(details: unknown) {
 }
 
 function NewPasswordFields({ email, onLeave }: { email: string; onLeave: () => void }) {
+    const t = useTranslate();
     const router = useRouter();
     const queryClient = useQueryClient();
     const resetPassword = useResetPasswordMutation();
@@ -90,19 +93,19 @@ function NewPasswordFields({ email, onLeave }: { email: string; onLeave: () => v
                 className="flex flex-col gap-[14px] lg:gap-[18px]"
             >
                 <div className="flex flex-col gap-2">
-                    <h1 className="text-auth-title">{copy.title}</h1>
+                    <h1 className="text-auth-title">{t(copy.title)}</h1>
                     <p className="text-[15px] leading-[22px] text-muted-foreground">
-                        {copy.subtitle}
+                        {t(copy.subtitle)}
                     </p>
                 </div>
 
                 <FormField
-                    label={copy.newLabel}
+                    label={t(copy.newLabel)}
                     helper={copy.newHelper}
                     error={errors.newPassword?.message}
                 >
                     <PasswordInput
-                        placeholder={copy.newPlaceholder}
+                        placeholder={t(copy.newPlaceholder)}
                         autoComplete="new-password"
                         {...register("newPassword", {
                             onChange: () => {
@@ -115,23 +118,23 @@ function NewPasswordFields({ email, onLeave }: { email: string; onLeave: () => v
                     />
                 </FormField>
 
-                <FormField label={copy.confirmLabel} error={errors.confirmPassword?.message}>
+                <FormField label={t(copy.confirmLabel)} error={errors.confirmPassword?.message}>
                     <PasswordInput autoComplete="new-password" {...register("confirmPassword")} />
                 </FormField>
 
                 {notice === "general" && (
                     <StatusNotice
                         variant="error"
-                        title={FORGOT_COPY.email.generalError.title}
-                        description={FORGOT_COPY.email.generalError.description}
+                        title={t(FORGOT_COPY.email.generalError.title)}
+                        description={t(FORGOT_COPY.email.generalError.description)}
                     />
                 )}
                 {notice === "invalidToken" && (
                     <>
                         <StatusNotice
                             variant="error"
-                            title={FORGOT_COPY.newPassword.invalidTokenTitle}
-                            description={FORGOT_COPY.newPassword.invalidTokenDescription}
+                            title={t(FORGOT_COPY.newPassword.invalidTokenTitle)}
+                            description={t(FORGOT_COPY.newPassword.invalidTokenDescription)}
                         />
                         <Link
                             href={ROUTES.FORGOT_PASSWORD}
@@ -141,7 +144,7 @@ function NewPasswordFields({ email, onLeave }: { email: string; onLeave: () => v
                             }}
                             className="self-center text-[14px] font-semibold text-primary hover:underline"
                         >
-                            {FORGOT_COPY.newPassword.requestAnotherCode}
+                            {t(FORGOT_COPY.newPassword.requestAnotherCode)}
                         </Link>
                     </>
                 )}
@@ -157,9 +160,9 @@ function NewPasswordFields({ email, onLeave }: { email: string; onLeave: () => v
                     {resetPassword.isPending ? (
                         <>
                             <Loader2 aria-hidden className="size-5 animate-spin" />
-                            {copy.saving}
+                            {t(copy.saving)}
                         </>
-                    ) : copy.submit}
+                    ) : t(copy.submit)}
                 </Button>
             </form>
 
@@ -171,7 +174,7 @@ function NewPasswordFields({ email, onLeave }: { email: string; onLeave: () => v
                 }}
                 className="self-center rounded-sm text-[14px] leading-[21px] font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary/25"
             >
-                {copy.back}
+                {t(copy.back)}
             </Link>
         </>
     );

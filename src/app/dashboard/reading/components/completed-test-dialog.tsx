@@ -1,8 +1,9 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import { ReadingDialog } from "@/app/dashboard/reading/_shared/components/reading-dialog";
 import { Button } from "@/components/ui/button";
-import { LIST_COPY } from "../constants/list";
+import { createListCopy } from "../constants/list";
 import type { ListItem } from "../hooks/use-list-items";
 
 type CompletedTestDialogProps = {
@@ -13,6 +14,7 @@ type CompletedTestDialogProps = {
 };
 
 export function CompletedTestDialog({ item, onClose, onRetake, onReview }: CompletedTestDialogProps) {
+    const LIST_COPY = useCopy(createListCopy);
     const copy = LIST_COPY.completedDialog;
 
     return (

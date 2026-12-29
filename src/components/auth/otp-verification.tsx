@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useRef, useState } from "react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -65,6 +67,7 @@ export function OtpVerification({
     noticeDescription,
     redirectingLabel,
 }: OtpVerificationProps) {
+    const t = useTranslate();
     const inputRef = useRef<HTMLInputElement>(null);
     const [code, setCode] = useState("");
     const [dismissed, setDismissed] = useState(false);
@@ -134,14 +137,14 @@ export function OtpVerification({
     if (locked) {
         resendLabel = (
             <span>
-                Resend unavailable
+                {t("Resend unavailable")}
                 <Timer value={lock.formatted} />
             </span>
         );
     } else if (!expired && !resend.isDone) {
         resendLabel = (
             <span>
-                Resend code
+                {t("Resend code")}
                 <Timer value={resend.formatted} />
             </span>
         );
@@ -155,17 +158,17 @@ export function OtpVerification({
         >
             <div className="flex flex-col gap-2">
                 <h1 className="text-auth-title">
-                    {success ? (successTitle ?? title) : title}
+                    {t(success ? (successTitle ?? title) : title)}
                 </h1>
                 <p className="text-[15px] leading-[22px] text-muted-foreground">
                     {success
-                        ? successSubtitle
-                        : `Enter the ${codeLength}-digit code to continue.`}
+                        ? successSubtitle && t(successSubtitle)
+                        : t("Enter the {0}-digit code to continue.", codeLength)}
                 </p>
             </div>
 
             <p className="text-[14px] leading-[21px] font-semibold">
-                Code sent to {maskedEmail}
+                {t("Code sent to")} <bdi dir="ltr">{maskedEmail}</bdi>
             </p>
 
             <OtpInput
@@ -181,26 +184,26 @@ export function OtpVerification({
             {effective.kind === "wrong" && (
                 <StatusNotice
                     variant="error"
-                    title="That code isn’t right"
+                    title={t("That code isn’t right")}
                     description={
                         effective.attemptsRemaining === undefined
-                            ? `Check all ${codeLength} digits and try again.`
-                            : `Check all ${codeLength} digits and try again. ${effective.attemptsRemaining} ${effective.attemptsRemaining === 1 ? "attempt" : "attempts"} remaining.`
+                            ? t("Check all {0} digits and try again.", codeLength)
+                            : t("Check all {0} digits and try again. {1} {2} remaining.", codeLength, effective.attemptsRemaining, effective.attemptsRemaining === 1 ? "attempt" : "attempts")
                     }
                 />
             )}
             {expired && (
                 <StatusNotice
                     variant="error"
-                    title="Your code has expired"
-                    description="Request a new code. This code can no longer be verified."
+                    title={t("Your code has expired")}
+                    description={t("Request a new code. This code can no longer be verified.")}
                 />
             )}
             {locked && (
                 <StatusNotice
                     variant="error"
-                    title="Too many attempts"
-                    description="Verification is locked. Try again in 15 minutes. Your email address has been kept."
+                    title={t("Too many attempts")}
+                    description={t("Verification is locked. Try again in 15 minutes. Your email address has been kept.")}
                 />
             )}
             {notice && (
@@ -224,7 +227,7 @@ export function OtpVerification({
                     className="flex items-center justify-center gap-2 text-[14px] leading-[21px] text-muted-foreground"
                 >
                     <Loader2 aria-hidden className="size-4 animate-spin" />
-                    {redirectingLabel}
+                    {redirectingLabel && t(redirectingLabel)}
                 </p>
             ) : (
                 <>
@@ -237,7 +240,7 @@ export function OtpVerification({
                         aria-busy={isVerifying}
                     >
                         {isVerifying && <Loader2 aria-hidden className="size-5 animate-spin" />}
-                        Verify code
+                        {t("Verify code")}
                     </Button>
 
                     {resendControl && canAttemptResend && resendControl}
@@ -251,7 +254,7 @@ export function OtpVerification({
                         onClick={handleResend}
                     >
                         {isResending && <Loader2 aria-hidden className="size-5 animate-spin" />}
-                        {resendLabel}
+                        {typeof resendLabel === "string" ? t(resendLabel) : resendLabel}
                     </Button>
 
                     <Link
@@ -259,13 +262,13 @@ export function OtpVerification({
                         onClick={onChangeTarget}
                         className="self-center rounded-sm text-[14px] leading-[21px] font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary/25"
                     >
-                        {changeLabel}
+                        {t(changeLabel)}
                     </Link>
                 </>
             )}
 
             <p aria-live="polite" className="sr-only">
-                {announced ? "You can request a new code" : ""}
+                {announced ? t("You can request a new code") : ""}
             </p>
         </form>
     );

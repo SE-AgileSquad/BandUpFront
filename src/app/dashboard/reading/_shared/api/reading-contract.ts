@@ -7,16 +7,32 @@ import type {
     ReviewQuestion,
     StartAttemptResponse,
 } from "../types";
+import { env } from "@/config/env";
 
 type ApiQuestionType = "TrueFalseNotGiven" | "SentenceCompletion";
 
-export type PassageSummaryDto = { id: string; title: string; questionCount: number };
+export type PassageSummaryDto = {
+    id: string;
+    title: string;
+    questionCount: number;
+    photo?: { id: string; url: string; contentType: string; sizeBytes: number } | null;
+};
 export type PassageDto = {
     id: string;
     title: string;
     body: string;
     questions: { id: string; type: ApiQuestionType; prompt: string; sortOrder: number }[];
 };
+
+function passagePhotoUrl(url: string | undefined) {
+    if (!url) return null;
+    if (/^(?:https?:)?\/\//i.test(url) || !env.apiUrl) return url;
+    try {
+        return new URL(url, env.apiUrl).toString();
+    } catch {
+        return url;
+    }
+}
 export type AttemptDto = {
     id: string;
     passageId: string;
@@ -56,6 +72,15 @@ export type AttemptResultDto = {
         unspecifiedPart: string | null;
         relatedLessonId: string | null;
         paraphrasePairs: { sourceSentence: string; equivalentSentence: string }[];
+    vocabulary?: {
+        id: string;
+        word: string;
+        paraphrase: string | null;
+        contextSentence: string;
+        isActive: boolean;
+        isSaved?: boolean;
+        cardId?: string | null;
+    }[];
     }[];
     passageBody: string;
     passageVersion: number;
@@ -74,7 +99,7 @@ export function toPassageSummary(
     const row: PassageSummary = {
         id: passage.id,
         title: passage.title,
-        imageUrl: null,
+        imageUrl: passagePhotoUrl(passage.photo?.url),
         questionCount: passage.questionCount,
         durationMinutes: 20,
         status: "new",
@@ -200,6 +225,7 @@ export function toReview(result: AttemptResultDto): ReviewPayload {
                     passage: pair.sourceSentence,
                     question: pair.equivalentSentence,
                 })),
+                vocabulary: question.vocabulary ?? [],
                 lesson: question.relatedLessonId
                     ? {
                         title: "Related lesson",

@@ -1,17 +1,18 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import type { MobileTab } from "@/app/dashboard/reading/_shared/types";
 import { cn } from "@/lib/utils";
-import { PANEL_IDS, TEST_COPY } from "../constants/test";
+import { PANEL_IDS, createTestCopy } from "../constants/test";
 
 type MobileTabsProps = { value: MobileTab; onChange: (tab: MobileTab) => void };
 
-const TABS: { key: MobileTab; label: string }[] = [
-    { key: "passage", label: TEST_COPY.tabs.passage },
-    { key: "questions", label: TEST_COPY.tabs.questions },
-];
-
 export function MobileTabs({ value, onChange }: MobileTabsProps) {
+    const TEST_COPY = useCopy(createTestCopy);
+    const TABS: { key: MobileTab; label: string }[] = [
+        { key: "passage", label: TEST_COPY.tabs.passage },
+        { key: "questions", label: TEST_COPY.tabs.questions },
+    ];
     function handleKeyDown(event: React.KeyboardEvent) {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();

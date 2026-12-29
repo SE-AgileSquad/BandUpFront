@@ -1,12 +1,15 @@
 "use client";
 
+import { usePersian, useCopy } from "@/i18n/language";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
-import { LIST_COPY, type FilterKey } from "../constants/list";
+import { createListCopy, type FilterKey } from "../constants/list";
 
 type ListFiltersProps = { value: FilterKey; onChange: (value: FilterKey) => void };
 
 export function ListFilters({ value, onChange }: ListFiltersProps) {
+    const LIST_COPY = useCopy(createListCopy);
+    const rtl = usePersian();
     const refs = useRef<(HTMLButtonElement | null)[]>([]);
     const filters = LIST_COPY.filters;
 
@@ -14,9 +17,9 @@ export function ListFilters({ value, onChange }: ListFiltersProps) {
         const last = filters.length - 1;
         let next = index;
 
-        if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        if (event.key === (rtl ? "ArrowLeft" : "ArrowRight") || event.key === "ArrowDown") {
             next = index === last ? 0 : index + 1;
-        } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        } else if (event.key === (rtl ? "ArrowRight" : "ArrowLeft") || event.key === "ArrowUp") {
             next = index === 0 ? last : index - 1;
         } else if (event.key === "Home") {
             next = 0;

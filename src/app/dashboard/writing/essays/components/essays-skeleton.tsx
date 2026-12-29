@@ -1,6 +1,10 @@
-import { ESSAYS_COPY } from "./essays";
+"use client";
+
+import { useCopy } from "@/i18n/language";
+import { createEssaysCopy } from "./essays";
 
 export function EssaysSkeleton() {
+    const ESSAYS_COPY = useCopy(createEssaysCopy);
     return (
         <div
             role="status"

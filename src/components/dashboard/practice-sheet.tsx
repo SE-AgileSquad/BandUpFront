@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -22,6 +24,7 @@ type PracticeSheetProps = {
 };
 
 export function PracticeSheet({ open, onOpenChange }: PracticeSheetProps) {
+    const t = useTranslate();
     const pathname = usePathname();
 
     return (
@@ -32,13 +35,13 @@ export function PracticeSheet({ open, onOpenChange }: PracticeSheetProps) {
             >
                 <SheetHeader className="p-0">
                     <SheetTitle className="text-card-title">
-                        {DASHBOARD_COPY.practice.title}
+                        {t(DASHBOARD_COPY.practice.title)}
                     </SheetTitle>
                     <SheetDescription className="sr-only">
-                        {DASHBOARD_COPY.practice.description}
+                        {t(DASHBOARD_COPY.practice.description)}
                     </SheetDescription>
                 </SheetHeader>
-                <nav aria-label={DASHBOARD_COPY.practiceNavLabel}>
+                <nav aria-label={t(DASHBOARD_COPY.practiceNavLabel)}>
                     <ul className="flex flex-col gap-1">
                         {PRACTICE_ITEMS.map((item) => {
                             const active = isRouteActive(pathname, item.href);
@@ -57,7 +60,7 @@ export function PracticeSheet({ open, onOpenChange }: PracticeSheetProps) {
                                         )}
                                     >
                                         <Icon aria-hidden className="size-[18px] shrink-0" strokeWidth={1.8} />
-                                        {item.label}
+                                        {t(item.label)}
                                     </Link>
                                 </li>
                             );

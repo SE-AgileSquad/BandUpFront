@@ -1,12 +1,13 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import {
     DialogChip,
     ReadingDialog,
 } from "@/app/dashboard/reading/_shared/components/reading-dialog";
-import { SHARED_COPY } from "@/app/dashboard/reading/_shared/constants/reading";
+import { createSharedCopy } from "@/app/dashboard/reading/_shared/constants/reading";
 import { Button } from "@/components/ui/button";
-import { TEST_COPY } from "../constants/test";
+import { createTestCopy } from "../constants/test";
 
 type LeaveDialogProps = {
     open: boolean;
@@ -16,6 +17,8 @@ type LeaveDialogProps = {
 };
 
 export function LeaveDialog({ open, answered, onLeave, onStay }: LeaveDialogProps) {
+    const SHARED_COPY = useCopy(createSharedCopy);
+    const TEST_COPY = useCopy(createTestCopy);
     const copy = TEST_COPY.leaveDialog;
 
     return (

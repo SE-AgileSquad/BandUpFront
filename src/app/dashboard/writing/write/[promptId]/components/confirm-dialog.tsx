@@ -1,8 +1,9 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import { Button } from "@/components/ui/button";
 import { Coins } from "lucide-react";
-import { EDITOR_COPY } from "../constants/editor";
+import { createEditorCopy } from "../constants/editor";
 import { EditorDialog } from "./editor-dialog";
 
 type ConfirmDialogProps = {
@@ -20,6 +21,7 @@ export function ConfirmDialog({
     onConfirm,
     onClose,
 }: ConfirmDialogProps) {
+    const EDITOR_COPY = useCopy(createEditorCopy);
     const copy = EDITOR_COPY.confirm;
 
     return (

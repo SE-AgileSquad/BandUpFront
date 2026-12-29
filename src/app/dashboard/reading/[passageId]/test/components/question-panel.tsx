@@ -1,8 +1,9 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import type { Answers, Question } from "@/app/dashboard/reading/_shared/types";
 import { Button } from "@/components/ui/button";
-import { TEST_COPY } from "../constants/test";
+import { createTestCopy } from "../constants/test";
 import { CompletionInput } from "./completion-input";
 import { QuestionPalette } from "./question-palette";
 import { TfngOptions } from "./tfng-options";
@@ -32,6 +33,7 @@ export function QuestionPanel({
     onPrev,
     onNext,
 }: QuestionPanelProps) {
+    const TEST_COPY = useCopy(createTestCopy);
     const question = questions[currentIndex];
     if (!question) return null;
 
@@ -52,10 +54,10 @@ export function QuestionPanel({
                 onSelect={onSelect}
             />
 
-            <p className="text-[13px] leading-[1.4] font-medium text-muted-foreground">
+            <p dir="ltr" lang="en" className="text-[13px] leading-[1.4] font-medium text-muted-foreground">
                 {question.groupLabel}
             </p>
-            <h2 id={promptId} className="text-[17px] leading-[24px] font-semibold">
+            <h2 dir="ltr" lang="en" id={promptId} className="text-[17px] leading-[24px] font-semibold">
                 {question.number}. {question.prompt}
             </h2>
 

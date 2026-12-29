@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { LanguageProvider } from "@/i18n/language";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Providers } from "@/providers/providers";
@@ -21,13 +23,14 @@ export const metadata: Metadata = {
   description: siteConfig.description,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const lang = (await cookies()).get("bandup-lang")?.value === "fa" ? "fa" : "en";
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang} dir={lang === "fa" ? "rtl" : "ltr"} suppressHydrationWarning>
       <body className={`${inter.variable} font-sans`}>
-        <Providers>{children}</Providers>
+        <LanguageProvider initial={lang}><Providers>{children}</Providers></LanguageProvider>
       </body>
     </html>
   );

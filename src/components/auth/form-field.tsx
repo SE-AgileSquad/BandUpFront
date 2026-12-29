@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import {
     createContext,
     useContext,
@@ -38,6 +40,7 @@ export function FormField({
     className,
     children,
 }: FormFieldProps) {
+    const t = useTranslate();
     const id = useId();
     const messageId = `${id}-message`;
     const hasMessage = Boolean(error || helper);
@@ -55,7 +58,7 @@ export function FormField({
                     htmlFor={id}
                     className="text-[14px] leading-[21px] font-medium text-foreground"
                 >
-                    {label}
+                    {t(label)}
                 </label>
                 {children}
                 {error ? (
@@ -64,14 +67,14 @@ export function FormField({
                         role="alert"
                         className="text-[12px] leading-[18px] text-destructive"
                     >
-                        {error}
+                        {t(error)}
                     </p>
                 ) : helper ? (
                     <p
                         id={messageId}
                         className="text-[12px] leading-[18px] text-muted-foreground"
                     >
-                        {helper}
+                        {t(helper)}
                     </p>
                 ) : null}
             </div>
@@ -83,7 +86,7 @@ export function FieldInput({ className, ...props }: ComponentProps<"input">) {
     const { id, invalid, describedBy } = useField();
 
     return (
-        <input
+        <input dir={props.type === "email" ? "ltr" : "auto"}
             id={id}
             aria-invalid={invalid || undefined}
             aria-describedby={describedBy}

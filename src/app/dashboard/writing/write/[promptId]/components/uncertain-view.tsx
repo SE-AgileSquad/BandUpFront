@@ -1,9 +1,13 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import Link from "next/link";
 import { WRITING_PATHS } from "@/app/dashboard/writing/_shared/constants/writing";
-import { EDITOR_COPY } from "../constants/editor";
+import { createEditorCopy } from "../constants/editor";
 import { Notice } from "./notice";
 
 export function UncertainView({ promptTitle }: { promptTitle: string }) {
+    const EDITOR_COPY = useCopy(createEditorCopy);
     const copy = EDITOR_COPY.uncertain;
 
     return (
@@ -24,7 +28,7 @@ export function UncertainView({ promptTitle }: { promptTitle: string }) {
                     </div>
                     <Notice
                         tone="warning"
-                        className="w-full text-left"
+                        className="w-full text-start"
                         title={
                             <Link
                                 href={WRITING_PATHS.ESSAYS}

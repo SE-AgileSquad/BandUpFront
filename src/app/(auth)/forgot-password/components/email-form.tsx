@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -22,6 +24,7 @@ function currentTimeMs() {
 }
 
 function EmailFormFields() {
+    const t = useTranslate();
     const router = useRouter();
     const sendCode = useSendResetCodeMutation();
     const [notice, setNotice] = useState<"rateLimited" | "general" | null>(null);
@@ -68,31 +71,31 @@ function EmailFormFields() {
                 className="flex flex-col gap-[14px] lg:gap-[18px]"
             >
                 <div className="flex flex-col gap-2">
-                    <h1 className="text-auth-title">{copy.title}</h1>
+                    <h1 className="text-auth-title">{t(copy.title)}</h1>
                     <p className="text-[15px] leading-[22px] text-muted-foreground">
-                        {copy.subtitle}
+                        {t(copy.subtitle)}
                     </p>
                 </div>
 
                 <FormField
-                    label={copy.label}
+                    label={t(copy.label)}
                     helper={copy.helper}
                     error={errors.email?.message}
                 >
                     <FieldInput
                         type="email"
                         inputMode="email"
-                        placeholder={copy.placeholder}
+                        placeholder={t(copy.placeholder)}
                         autoComplete="email"
                         {...register("email")}
                     />
                 </FormField>
 
                 {notice === "rateLimited" && (
-                    <StatusNotice variant="error" title={copy.rateLimited.title} description={copy.rateLimited.description} />
+                    <StatusNotice variant="error" title={t(copy.rateLimited.title)} description={t(copy.rateLimited.description)} />
                 )}
                 {notice === "general" && (
-                    <StatusNotice variant="error" title={copy.generalError.title} description={copy.generalError.description} />
+                    <StatusNotice variant="error" title={t(copy.generalError.title)} description={t(copy.generalError.description)} />
                 )}
 
                 <Button
@@ -103,7 +106,7 @@ function EmailFormFields() {
                     disabled={submitDisabled}
                     aria-busy={sendCode.isPending}
                 >
-                    {sendCode.isPending ? <><Loader2 aria-hidden className="size-5 animate-spin" /> Sending code…</> : copy.submit}
+                    {sendCode.isPending ? <><Loader2 aria-hidden className="size-5 animate-spin" /> {t("Sending code…")}</> : t(copy.submit)}
                 </Button>
             </form>
 
@@ -111,7 +114,7 @@ function EmailFormFields() {
                 href={ROUTES.LOGIN}
                 className="self-center rounded-sm text-[14px] leading-[21px] font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary/25"
             >
-                {copy.back}
+                {t(copy.back)}
             </Link>
         </>
     );

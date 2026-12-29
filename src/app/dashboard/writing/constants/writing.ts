@@ -1,31 +1,34 @@
-export const WRITING_COPY = {
-    title: "Writing",
-    subtitle: "Choose what you want to do with your writing skills.",
-    promptsSubtitle: "Choose a Task 2 prompt. Each feedback check uses 1 credit.",
+import { english, type Translate } from "@/i18n/format";
+export const createWritingCopy = (t: Translate) => ({
+    title: t("Writing"),
+    subtitle: t("Choose what you want to do with your writing skills."),
+    promptsSubtitle: t("Choose a Task 2 prompt. Each feedback check uses 1 credit."),
     options: {
         essays: {
-            title: "My Essays",
-            description: "View your past writing submissions and check your scores.",
-            action: "View My Essays",
+            title: t("My Essays"),
+            description: t("View your past writing submissions and check your scores."),
+            action: t("View My Essays"),
             image: "/images/Writing/img_my_essays.png",
-            imageAlt: "Essay papers with a score",
+            imageAlt: t("Essay papers with a score"),
         },
         topics: {
-            title: "Writing Topics",
-            description: "Try a new topic, write an essay and get your score.",
-            action: "Choose a Topic",
+            title: t("Writing Topics"),
+            description: t("Try a new topic, write an essay and get your score."),
+            action: t("Choose a Topic"),
             image: "/images/Writing/img_writing_topics.png",
-            imageAlt: "Writing paper and pencil",
+            imageAlt: t("Writing paper and pencil"),
         },
     },
-    pill: "Task 2",
-    action: "Write essay →",
-    footer: { prompt: "Looking for past submissions?", link: "My Essays ›" },
-    loading: "Loading prompts",
-    empty: "No prompts are available yet.",
+    pill: t("Task 2"),
+    action: t("Write essay →"),
+    footer: { prompt: t("Looking for past submissions?"), link: t("My Essays ›") },
+    loading: t("Loading prompts"),
+    empty: t("No prompts are available yet."),
     error: {
-        title: "Couldn’t load prompts",
-        text: "Check your connection and try again.",
-        retry: "Try again",
+        title: t("Couldn’t load prompts"),
+        text: t("Check your connection and try again."),
+        retry: t("Try again"),
     },
-} as const;
+} as const);
+
+export const WRITING_COPY = createWritingCopy(english);

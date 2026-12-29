@@ -1,9 +1,16 @@
+"use client";
+
+import { useTranslate } from "@/i18n/language";
+
+import { useCopy } from "@/i18n/language";
 import { Check, FileText, Sparkles, Star, Coins } from "lucide-react";
-import { EDITOR_COPY } from "../constants/editor";
+import { createEditorCopy } from "../constants/editor";
 
 type EditorAsideProps = { remaining: number | null; creditsError: boolean };
 
 export function EditorAside({ remaining, creditsError }: EditorAsideProps) {
+    const t = useTranslate();
+    const EDITOR_COPY = useCopy(createEditorCopy);
     const copy = EDITOR_COPY.aside;
 
     return (
@@ -13,18 +20,18 @@ export function EditorAside({ remaining, creditsError }: EditorAsideProps) {
                 <span className="flex size-9 items-center justify-center rounded-full bg-primary-soft text-primary" aria-hidden="true"><Sparkles className="size-[18px]" /></span>
             </div>
 
-            <ul className="flex flex-col gap-4" aria-label="Essay checklist">
+            <ul className="flex flex-col gap-4" aria-label={t("Essay checklist")}>
                 <li className="flex items-start gap-3 text-[14px] leading-[21px] text-foreground">
                     <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><FileText className="size-[18px]" aria-hidden="true" /></span>
-                    <span>Write a clear opinion and support it with reasons.</span>
+                    <span>{t("Write a clear opinion and support it with reasons.")}</span>
                 </li>
                 <li className="flex items-start gap-3 text-[14px] leading-[21px] text-foreground">
                     <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><Check className="size-[20px]" aria-hidden="true" /></span>
-                    <span>Use a variety of vocabulary and grammar structures.</span>
+                    <span>{t("Use a variety of vocabulary and grammar structures.")}</span>
                 </li>
                 <li className="flex items-start gap-3 text-[14px] leading-[21px] text-foreground">
                     <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"><Star className="size-[18px]" aria-hidden="true" /></span>
-                    <span>Aim for a cohesive and well-organized essay.</span>
+                    <span>{t("Aim for a cohesive and well-organized essay.")}</span>
                 </li>
             </ul>
 

@@ -1,13 +1,15 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import { ReadingDialog } from "@/app/dashboard/reading/_shared/components/reading-dialog";
 import { Button } from "@/components/ui/button";
 import { Hourglass } from "react-loader-spinner";
-import { LIST_COPY } from "../constants/list";
+import { createListCopy } from "../constants/list";
 
 type StartDialogProps = { open: boolean; onConfirm: () => void; onClose: () => void };
 
 export function StartDialog({ open, onConfirm, onClose }: StartDialogProps) {
+    const LIST_COPY = useCopy(createListCopy);
     const copy = LIST_COPY.start;
 
     return (

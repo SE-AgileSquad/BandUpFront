@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useState } from "react";
 import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
@@ -16,6 +18,7 @@ function FormPlaceholder() {
 }
 
 export function LoginView({ next, reason, method: initialMethod }: LoginViewProps) {
+    const t = useTranslate();
     const ready = useLoginFlowReady();
     const [method, setMethod] = useState<LoginMethod>(initialMethod);
 
@@ -27,9 +30,9 @@ export function LoginView({ next, reason, method: initialMethod }: LoginViewProp
     return (
         <>
             <div className="flex flex-col gap-2">
-                <h1 className="text-auth-title">{LOGIN_COPY.title}</h1>
+                <h1 className="text-auth-title">{t(LOGIN_COPY.title)}</h1>
                 <p className="text-[15px] leading-[22px] text-muted-foreground">
-                    {LOGIN_COPY.subtitle}
+                    {t(LOGIN_COPY.subtitle)}
                 </p>
             </div>
 
@@ -43,12 +46,12 @@ export function LoginView({ next, reason, method: initialMethod }: LoginViewProp
             />
 
             <p className="flex items-center justify-center gap-1.5 text-[14px] leading-[21px]">
-                <span className="text-muted-foreground">{LOGIN_COPY.signUp.prompt}</span>
+                <span className="text-muted-foreground">{t(LOGIN_COPY.signUp.prompt)}</span>
                 <Link
                     href={ROUTES.REGISTER}
                     className="rounded-sm font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary/25"
                 >
-                    {LOGIN_COPY.signUp.link}
+                    {t(LOGIN_COPY.signUp.link)}
                 </Link>
             </p>
         </>

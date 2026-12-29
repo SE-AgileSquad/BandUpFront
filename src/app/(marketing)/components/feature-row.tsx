@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslate } from "@/i18n/language";
+
 import { Check } from "lucide-react";
 import { ImageSlot } from "@/components/shared/image-slot";
 import { cn } from "@/lib/utils";
@@ -12,6 +16,7 @@ export function FeatureRow({
     image,
     reversed,
 }: FeatureRowData) {
+    const t = useTranslate();
     return (
         <div
             id={id}
@@ -21,9 +26,9 @@ export function FeatureRow({
             )}
         >
             <div className="flex flex-col gap-[14px] lg:flex-1">
-                <p className="text-eyebrow text-primary">{eyebrow}</p>
-                <h3 className="text-h3">{title}</h3>
-                <p className="text-body text-muted-foreground">{description}</p>
+                <p className="text-eyebrow text-primary">{t(eyebrow)}</p>
+                <h3 className="text-h3">{t(title)}</h3>
+                <p className="text-body text-muted-foreground">{t(description)}</p>
                 <ul className="flex flex-col gap-2">
                     {bullets.map((bullet) => (
                         <li
@@ -31,7 +36,7 @@ export function FeatureRow({
                             className="flex items-start gap-2 text-[14px] leading-[21px] font-medium text-foreground"
                         >
                             <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
-                            {bullet}
+                            {t(bullet)}
                         </li>
                     ))}
                 </ul>
@@ -39,7 +44,7 @@ export function FeatureRow({
             <div className="relative h-[220px] w-full shrink-0 overflow-hidden rounded-frame lg:h-[340px] lg:w-[520px]">
                 <ImageSlot
                     src={image.src}
-                    alt={image.alt}
+                    alt={t(image.alt)}
                     sizes="(min-width: 1024px) 520px, 100vw"
                 />
             </div>

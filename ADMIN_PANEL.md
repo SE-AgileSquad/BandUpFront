@@ -8,7 +8,7 @@ Sign in through the existing BandUp login. The site navigation and learner dashb
 | `/admin/passages` | `/api/admin/passages` | Search, status filters, pagination, draft editing, question ordering by sort order, answer keys and variants, evidence selection, explanations, verification, publishing, revisions, archiving and draft deletion |
 | `/admin/lessons` | `/api/admin/lessons` | Search, status and type filters, pagination, lessons and examples, example ordering, saved text preview, publish, archive and deletion subject to reference protection |
 | `/admin/prompts` | `/api/admin/writing-prompts` | Search, status filters, pagination, Task 2 metadata and text, read-only published and archived views, publish, archive, duplicate and draft deletion |
-| `/admin/mapping` | `/api/admin/lesson-mappings` | Published lesson options by question type, existing unavailable mappings, saving or clearing both defaults together |
+| `/admin/vocabulary` | `/api/admin/vocabulary` | Search and manage the shared vocabulary catalog. Reading question editors can add and select words from the same catalog. |
 | `/admin/users` | `/api/admin/users` | Search by name or email, role and active-state filters, pagination, credit balances, account creation with any of the three roles, role changes and deactivation |
 
 The UI uses the backend API for these operations. For manual testing, run the backend locally and sign in with a local test account.
@@ -181,7 +181,8 @@ Use disposable local content and accounts for these checks.
 | Reading | Publish a passage with at least one verified question. Sign in as a learner, open **Reading Tests**, and start it. The learner UI fetches text and questions with `GET /api/reading/passages/{passageId}` and starts the timer with `POST /api/attempts`. Answer a question and submit to verify the stored score on the result page. In development, keep both frontend and API on the same loopback hostname so the local submit rewrite can forward the session cookie and `Idempotency-Key` header. |
 | Writing Prompts | Create a prompt, publish it, then open the **Published** filter in Admin and refresh. In Swagger with an admin session, `GET /api/admin/writing-prompts/{promptId}` returns the saved Task 2 text and `status: "Published"`. The learner Writing screen has no prompt feed in this backend checkout. |
 | Lessons | Publish a lesson with a complete example. Check `GET /api/admin/lessons/{lessonId}` in Swagger, then sign in as a learner and check `GET /api/lessons/{lessonId}`. The learner Lessons screen is a placeholder. |
-| Lesson Mapping | Select a published lesson with the matching question type and save. Reload Admin Lesson Mapping, or check `GET /api/admin/lesson-mappings` for the selected ID and `isEnabled: true`. For an end-to-end backend check, submit a Reading attempt with a wrong answer of that type, then inspect `GET /api/attempts/{attemptId}/result`. Its matching question should include that ID as `relatedLessonId`. The Reading result UI does not render per-question lesson recommendations yet. |
+| Question lessons | In a draft passage, open a question, browse published lessons of its type and select a lesson. Save and reopen the question to verify the selection. Clear the lesson and save again to verify removal. |
+| Question vocabulary | While adding a question, open the vocabulary catalog, search for a word and use **Add word**. Verify that **Save and select word** adds the word to the catalog, selects it in the question and preserves the question draft. Save and reopen the question to verify the link. |
 
 ### Troubleshooting
 
@@ -198,9 +199,9 @@ Use disposable local content and accounts for these checks.
 
 - The dashboard API has no activity feed. Admin home uses the space for quick actions.
 - The manual credit adjustment endpoint is proposed in the backend documentation and absent from the implemented API. Balances are view-only. The Users DTO supplies email and has no phone field. Deactivation retains account history. The API has no reactivation or hard-delete operation.
-- Passages use the existing 20-minute Reading rule. The admin API has no editable time limit, per-question word limit, separate paraphrase pairs or per-question lesson selector. Publication follows the readiness response and final confirmation, using the server's rules for question count, evidence and verification. The API returns the verifier ID and timestamp, with no display name.
+- Passages use the existing 20-minute Reading rule. Publication follows the readiness response and final confirmation, using the server's rules for question count, evidence and verification. The API returns the verifier ID and timestamp.
 - Lessons use the backend's evidence/paraphrase examples and saved text preview. The contract has no summary, reading duration or separate exercises. A published lesson remains editable, while an archived lesson is read-only.
-- Lesson mapping stores one default published lesson per supported Reading question type. The mockup's example question numbers are presentation copy.
+- Select an optional published lesson of the matching question type in the Reading question editor. The question API saves the lesson link together with the answer key, explanation and vocabulary.
 - Writing Prompts are Task 2 only, with a free-text essay type and configurable word range. Published and archived prompts can be duplicated into independent drafts.
 - The existing password login and registration API paths are mapped. Email-code login and registration routes used by the existing optional OTP UI are absent from this backend checkout.
 

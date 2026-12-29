@@ -33,29 +33,33 @@ export const METHOD: MethodContent = {
         {
             number: "01",
             title: "Take the exam",
-            description: "Finish a timed Reading passage, just like test day.",
+            description:
+                "Work through a timed Reading passage and answer each question under test-day conditions. Start with a clear picture of what you already know.",
         },
         {
             number: "02",
             title: "Diagnose",
             description:
-                "See the question type, the evidence sentence and the paraphrase pair.",
+                "Review each question type alongside the evidence sentence and paraphrase pair. See where the answer comes from and how the passage expresses it.",
         },
         {
             number: "03",
             title: "Convert",
-            description: "The mistake becomes a lesson, a drill and a vocabulary card.",
+            description:
+                "Turn a mistake into a focused lesson, a short Paraphrase Trainer drill and a Word Card with the vocabulary in context.",
             highlighted: true,
         },
         {
             number: "04",
             title: "Revisit",
-            description: "Cards and drills return after 1, 2, 4, 8 and 16 days.",
+            description:
+                "Come back to your cards and drills as they reappear after 1, 2, 4, 8 and 16 days. Short reviews help the lesson stick over time.",
         },
         {
             number: "05",
             title: "Measure",
-            description: "Watch accuracy per question type climb, week after week.",
+            description:
+                "Check your Reading accuracy by question type over time. Spot the areas getting stronger and see which ones deserve another round of practice.",
         },
     ],
 };

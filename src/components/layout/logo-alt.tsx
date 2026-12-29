@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslate } from "@/i18n/language"
+
 import Image from "next/image";
 import Link from "next/link";
 import { ROUTES } from "@/constants/routes";
@@ -8,10 +10,11 @@ import { cn } from "@/lib/utils";
 const letters = "BandUp".split("");
 
 export function LogoAlt({ className }: { className?: string }) {
+  const t = useTranslate();
   return (
-    <Link
+    <Link dir="ltr"
       href={ROUTES.HOME}
-      aria-label="BandUp home"
+      aria-label={t("BandUp home")}
       className={cn(
         "inline-flex items-center gap-[10px] rounded-btn outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,

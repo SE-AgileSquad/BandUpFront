@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -27,6 +29,7 @@ import {
 type Notice = "invalid" | "general" | null;
 
 export function PasswordLoginForm({ next }: { next: string | null }) {
+    const t = useTranslate();
     const router = useRouter();
     const queryClient = useQueryClient();
     const mutation = useLoginMutation();
@@ -101,11 +104,11 @@ export function PasswordLoginForm({ next }: { next: string | null }) {
             noValidate
             className="flex flex-col gap-[14px] lg:gap-[18px]"
         >
-            <FormField label={fields.email.label} error={errors.email?.message}>
+            <FormField label={t(fields.email.label)} error={errors.email?.message}>
                 <FieldInput
                     type="email"
                     inputMode="email"
-                    placeholder={fields.email.placeholder}
+                    placeholder={t(fields.email.placeholder)}
                     autoComplete="username"
                     {...emailField}
                     onChange={(event) => {
@@ -117,9 +120,9 @@ export function PasswordLoginForm({ next }: { next: string | null }) {
             </FormField>
 
             <div className="flex flex-col gap-2">
-                <FormField label={fields.password.label} error={errors.password?.message}>
+                <FormField label={t(fields.password.label)} error={errors.password?.message}>
                     <PasswordInput
-                        placeholder={fields.password.placeholder}
+                        placeholder={t(fields.password.placeholder)}
                         autoComplete="current-password"
                         {...passwordField}
                         onChange={(event) => {
@@ -133,7 +136,7 @@ export function PasswordLoginForm({ next }: { next: string | null }) {
                         href={ROUTES.FORGOT_PASSWORD}
                         className="rounded-sm text-[13px] leading-[1.4] font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary/25"
                     >
-                        {LOGIN_COPY.forgot}
+                        {t(LOGIN_COPY.forgot)}
                     </Link>
                 </div>
             </div>
@@ -157,15 +160,15 @@ export function PasswordLoginForm({ next }: { next: string | null }) {
             {notice === "invalid" && (
                 <StatusNotice
                     variant="error"
-                    title={LOGIN_COPY.invalidCredentials.title}
-                    description={LOGIN_COPY.invalidCredentials.description}
+                    title={t(LOGIN_COPY.invalidCredentials.title)}
+                    description={t(LOGIN_COPY.invalidCredentials.description)}
                 />
             )}
             {notice === "general" && (
                 <StatusNotice
                     variant="error"
-                    title={LOGIN_COPY.generalError.title}
-                    description={LOGIN_COPY.generalError.description}
+                    title={t(LOGIN_COPY.generalError.title)}
+                    description={t(LOGIN_COPY.generalError.description)}
                 />
             )}
 
@@ -180,10 +183,10 @@ export function PasswordLoginForm({ next }: { next: string | null }) {
                 {mutation.isPending ? (
                     <>
                         <Loader2 aria-hidden className="size-5 animate-spin" />
-                        {LOGIN_COPY.submittingPassword}
+                        {t(LOGIN_COPY.submittingPassword)}
                     </>
                 ) : (
-                    LOGIN_COPY.submitPassword
+                    t(LOGIN_COPY.submitPassword)
                 )}
             </Button>
         </form>

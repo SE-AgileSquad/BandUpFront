@@ -1,14 +1,18 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import Link from "next/link";
 import { BookOpen, ChevronRight } from "lucide-react";
 import { READING_PATHS } from "@/app/dashboard/reading/_shared/constants/reading";
 import type { ResultPayload } from "@/app/dashboard/reading/_shared/types";
 import { Button } from "@/components/ui/button";
 import { DASHBOARD_ROUTES } from "@/constants/routes";
-import { RESULT_COPY } from "../constants/result";
+import { createResultCopy } from "../constants/result";
 
 type ResultActionsProps = { result: ResultPayload; passageId: string; attemptId: string };
 
 export function ResultActions({ result, passageId, attemptId }: ResultActionsProps) {
+    const RESULT_COPY = useCopy(createResultCopy);
     const lesson = result.suggestedLesson;
 
     return (

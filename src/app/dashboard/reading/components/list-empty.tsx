@@ -1,12 +1,16 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import { Button } from "@/components/ui/button";
 import { ImageSlot } from "@/components/shared/image-slot";
-import { LIST_COPY } from "../constants/list";
+import { createListCopy } from "../constants/list";
 
 type ListEmptyProps =
     | { variant: "empty"; emptyType: "passages" | "ongoing"; showClear: boolean; onClear: () => void }
     | { variant: "error"; onRetry: () => void };
 
 export function ListEmpty(props: ListEmptyProps) {
+    const LIST_COPY = useCopy(createListCopy);
     const isError = props.variant === "error";
     const emptyType = props.variant === "empty" ? props.emptyType : null;
     const image = isError

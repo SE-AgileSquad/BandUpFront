@@ -23,4 +23,6 @@ export const dashboardApi = {
   reviews: (timeZone: string) => api.get<ReviewsResponse>("/api/dashboard/reviews", { params: params(timeZone) }).then((r) => r.data),
   studyTime: (timeZone: string) => api.get<StudyTimeResponse>("/api/dashboard/study-time", { params: params(timeZone) }).then((r) => r.data),
   dueReviews: (timeZone: string) => api.get<DueReviewsResponse>("/api/vocabulary/reviews/due", { params: { timeZone, page: 1, pageSize: 4 } }).then((r) => r.data),
+  attempt: (attemptId: string) => api.get<{ passageId: string }>(`/api/attempts/${encodeURIComponent(attemptId)}`).then((r) => r.data),
+  attemptResult: (attemptId: string) => api.get<{ passageId: string }>(`/api/attempts/${encodeURIComponent(attemptId)}/result`).then((r) => r.data),
 };

@@ -1,10 +1,14 @@
+"use client";
+
+import { useCopy } from "@/i18n/language";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { REVIEW_COPY } from "../constants/review";
+import { createReviewCopy } from "../constants/review";
 
 type LockedViewProps = { title: string; savedCount: number; total: number; returnHref: string };
 
 export function LockedView({ title, savedCount, total, returnHref }: LockedViewProps) {
+    const REVIEW_COPY = useCopy(createReviewCopy);
     const copy = REVIEW_COPY.locked;
 
     return (

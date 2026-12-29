@@ -1,7 +1,8 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import { Button } from "@/components/ui/button";
-import { SHARED_COPY } from "../constants/reading";
+import { createSharedCopy } from "../constants/reading";
 import { DialogChip, ReadingDialog } from "./reading-dialog";
 
 type SubmitFailedDialogProps = {
@@ -19,6 +20,7 @@ export function SubmitFailedDialog({
     onRetry,
     onSecondary,
 }: SubmitFailedDialogProps) {
+    const SHARED_COPY = useCopy(createSharedCopy);
     const copy = SHARED_COPY.failed;
 
     return (

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -14,6 +16,7 @@ import { SUCCESS_COPY } from "../constants/register";
 import { useRegisterFlow, useRegisterFlowReady } from "../hooks/use-register-flow";
 
 export function SuccessView() {
+    const t = useTranslate();
     const router = useRouter();
     const queryClient = useQueryClient();
     const ready = useRegisterFlowReady();
@@ -69,16 +72,16 @@ export function SuccessView() {
             )}
 
             <div className="flex flex-col gap-2">
-                <h1 className="text-auth-title">{SUCCESS_COPY.title}</h1>
+                <h1 className="text-auth-title">{t(SUCCESS_COPY.title)}</h1>
                 <p className="text-[15px] leading-[22px] text-muted-foreground">
-                    {SUCCESS_COPY.subtitle}
+                    {t(SUCCESS_COPY.subtitle)}
                 </p>
             </div>
 
             <div className="relative mx-auto size-[250px]">
                 <ImageSlot
                     src={SUCCESS_COPY.imageSrc}
-                    alt={SUCCESS_COPY.imageAlt}
+                    alt={t(SUCCESS_COPY.imageAlt)}
                     sizes="250px"
                     className="rounded-frame"
                 />
@@ -86,8 +89,8 @@ export function SuccessView() {
 
             <StatusNotice
                 variant="success"
-                title={SUCCESS_COPY.notice.title}
-                description={SUCCESS_COPY.notice.description}
+                title={t(SUCCESS_COPY.notice.title)}
+                description={t(SUCCESS_COPY.notice.description)}
             />
 
             <p
@@ -95,7 +98,7 @@ export function SuccessView() {
                 className="flex items-center justify-center gap-2 text-[14px] leading-[21px] text-muted-foreground"
             >
                 <Loader2 aria-hidden className="size-4 animate-spin" />
-                {SUCCESS_COPY.redirecting}
+                {t(SUCCESS_COPY.redirecting)}
             </p>
         </>
     );

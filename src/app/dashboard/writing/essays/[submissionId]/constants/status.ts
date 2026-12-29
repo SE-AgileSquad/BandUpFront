@@ -1,46 +1,49 @@
+import { english, type Translate } from "@/i18n/format";
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
-export const STATUS_COPY = {
+export const createStatusCopy = (t: Translate) => ({
     metadata: "My Essays · BandUp",
-    title: "My Essays",
-    loading: "Loading",
-    stepsLabel: "Progress",
-    steps: ["Submitted", "Queued", "Reviewing", "Feedback"] as const,
+    title: t("My Essays"),
+    loading: t("Loading"),
+    stepsLabel: t("Progress"),
+    steps: [t("Submitted"), t("Queued"), t("Reviewing"), t("Feedback")] as const,
     doneLabel: "done",
     queued: {
-        pill: "Queued",
-        heading: "Your essay is in the queue",
-        body: "Your essay has been received. We’ll begin reviewing it shortly.",
+        pill: t("Queued"),
+        heading: t("Your essay is in the queue"),
+        body: t("Your essay has been received. We’ll begin reviewing it shortly."),
     },
     slow: {
-        pill: (elapsed: string) => `Queued · ${elapsed} elapsed`,
-        heading: "Taking longer than usual",
-        body: "You’ve been in the queue for 3 minutes. It’s safe to leave and return via My Essays. You won’t be charged again.",
+        pill: (elapsed: string) => t("Queued · {0} elapsed", elapsed),
+        heading: t("Taking longer than usual"),
+        body: t("You’ve been in the queue for 3 minutes. It’s safe to leave and return via My Essays. You won’t be charged again."),
     },
     reviewing: {
-        pill: "Reviewing",
-        heading: "We’re reading your essay",
-        body: "Reviewing usually takes under a minute. We’re checking Task Response, Coherence & Cohesion, Lexical Resource and Grammatical Range.",
+        pill: t("Reviewing"),
+        heading: t("We’re reading your essay"),
+        body: t("Reviewing usually takes under a minute. We’re checking Task Response, Coherence & Cohesion, Lexical Resource and Grammatical Range."),
     },
-    creditsRemaining: (n: number) => `${n} ${plural(n, "credit", "credits")} remaining`,
-    back: "Back to My Essays",
+    creditsRemaining: (n: number) => t("{0} {1} remaining", n, plural(n, t("credit"), t("credits"))),
+    back: t("Back to My Essays"),
     creditReturned: {
-        pill: "Credit returned",
-        heading: "Your credit is back",
-        body: "The review couldn’t be completed. 1 credit returned. Your draft is saved, and you can retry with the same text.",
-        noticeTitle: "1 credit returned",
+        pill: t("Credit returned"),
+        heading: t("Your credit is back"),
+        body: t("The review couldn’t be completed. 1 credit returned. Your draft is saved, and you can retry with the same text."),
+        noticeTitle: t("1 credit returned"),
         noticeBody: (a: number) =>
-            `Balance: ${a} before submission → ${Math.max(0, a - 1)} after submission → ${a} after return.`,
+            t("Balance: {0} before submission → {1} after submission → {2} after return.", a, Math.max(0, a - 1), a),
         draft: (title: string, words: number) =>
-            `Saved draft: ${title} · ${words} ${plural(words, "word", "words")}`,
-        retry: "Retry with the same text",
-        edit: "Edit saved draft",
+            t("Saved draft: {0} · {1} {2}", title, words, plural(words, t("word"), t("words"))),
+        retry: t("Retry with the same text"),
+        edit: t("Edit saved draft"),
     },
     error: {
-        title: "Couldn’t load this essay",
-        text: "Check your connection and try again.",
-        retry: "Try again",
+        title: t("Couldn’t load this essay"),
+        text: t("Check your connection and try again."),
+        retry: t("Try again"),
     },
-} as const;
+} as const);
+
+export const STATUS_COPY = createStatusCopy(english);
 
 export const SLOW_AFTER_SECONDS = 180;

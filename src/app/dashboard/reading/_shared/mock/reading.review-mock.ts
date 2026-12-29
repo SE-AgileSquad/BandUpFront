@@ -6,12 +6,37 @@ import type {
     ReviewPayload,
     ReviewQuestion,
     ReviewStatus,
+    ReadingVocabulary,
 } from "../types";
 import { STATEMENTS, buildPassage } from "./reading.mock-data";
 
 export const MULTI_PASSAGE_ATTEMPT_ID = "mock-attempt-multi";
 
 const LESSON = { title: "Not Given vs False", href: DASHBOARD_ROUTES.LESSONS };
+
+const MOCK_READING_WORDS: Record<string, ReadingVocabulary[]> = {
+    q2: [{
+        id: "mock-vocab-forage",
+        word: "forage",
+        paraphrase: "search widely for food",
+        contextSentence: "A city colony often finds nectar within a few hundred metres of its hive.",
+        isActive: true,
+    }],
+    q3: [{
+        id: "mock-vocab-farmland",
+        word: "farmland",
+        paraphrase: "land used for growing crops or raising animals",
+        contextSentence: "Farmland always produces more honey than city hives.",
+        isActive: true,
+    }],
+    q7: [{
+        id: "mock-vocab-pollinator",
+        word: "pollinator",
+        paraphrase: "an animal that carries pollen between flowers",
+        contextSentence: "Wild pollinators such as solitary bees may have less to eat.",
+        isActive: true,
+    }],
+};
 
 type Detail = {
     paragraph?: string;
@@ -111,6 +136,7 @@ export function buildSubmittedReview(input: {
             explanation: detail.explanation ?? null,
             evidence: detail.quote ? evidenceFor(passage, detail.paragraph ?? "A", detail.quote) : [],
             paraphrases: detail.paraphrases ?? [],
+            vocabulary: MOCK_READING_WORDS[id] ?? [],
             lesson: statement.answer === "NOT GIVEN" && status !== "correct" ? LESSON : null,
         };
     });

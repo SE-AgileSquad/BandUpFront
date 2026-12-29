@@ -1,12 +1,14 @@
+import { useTranslate } from "@/i18n/language";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 export function useUnsavedChanges(dirty: boolean) {
   const router = useRouter();
+  const t = useTranslate();
 
   useEffect(() => {
     if (!dirty) return;
-    const message = "You have unsaved changes. Leave anyway?";
+    const message = t("You have unsaved changes. Leave anyway?");
     function beforeUnload(event: BeforeUnloadEvent) {
       event.preventDefault();
       event.returnValue = true;
@@ -33,5 +35,5 @@ export function useUnsavedChanges(dirty: boolean) {
       window.removeEventListener("beforeunload", beforeUnload);
       document.removeEventListener("click", linkClicked, true);
     };
-  }, [dirty, router]);
+  }, [dirty, router, t]);
 }

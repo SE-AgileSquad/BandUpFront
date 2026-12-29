@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslate } from "@/i18n/language";
+
 import type { ReactNode } from "react";
 import { CircleAlert, CircleCheck, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -35,6 +39,7 @@ export function StatusNotice({
     icon,
     className,
 }: StatusNoticeProps) {
+    const t = useTranslate();
     const { box, Icon, role } = variants[variant];
 
     return (
@@ -46,8 +51,8 @@ export function StatusNotice({
                 {icon ?? <Icon aria-hidden className="size-4" />}
             </span>
             <div className="flex flex-col gap-0.5">
-                <p className="text-[14px] leading-[21px] font-medium">{title}</p>
-                <p className="text-[13px] leading-[1.6]">{description}</p>
+                <p className="text-[14px] leading-[21px] font-medium">{t(title)}</p>
+                <p className="text-[13px] leading-[1.6]">{t(description)}</p>
             </div>
         </div>
     );

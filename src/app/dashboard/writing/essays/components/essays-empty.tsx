@@ -1,13 +1,15 @@
 "use client";
 
+import { useCopy } from "@/i18n/language";
 import Link from "next/link";
 import { ImageSlot } from "@/components/shared/image-slot";
 import { Button } from "@/components/ui/button";
 import { useWritingCredits } from "@/hooks/use-writing-credits";
 import { WRITING_PATHS } from "../../_shared/constants/writing";
-import { ESSAYS_COPY } from "./essays";
+import { createEssaysCopy } from "./essays";
 
 export function EssaysEmpty() {
+    const ESSAYS_COPY = useCopy(createEssaysCopy);
     const { data: credits } = useWritingCredits();
     const copy = ESSAYS_COPY.empty;
 

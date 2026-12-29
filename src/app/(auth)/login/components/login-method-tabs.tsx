@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslate } from "@/i18n/language";
+
 import type { ReactNode } from "react";
 import {
     Tabs,
@@ -26,20 +28,21 @@ export function LoginMethodTabs({
     password,
     email,
 }: LoginMethodTabsProps) {
+    const t = useTranslate();
     return (
         <Tabs
             value={value}
             onValueChange={(next) => onValueChange(next as LoginMethod)}
         >
             <TabsList
-                aria-label={LOGIN_COPY.tabsLabel}
+                aria-label={t(LOGIN_COPY.tabsLabel)}
                 className="rounded-field bg-primary-soft p-1"
             >
                 <TabsTrigger value="password" className={triggerClass}>
-                    {LOGIN_COPY.tabs.password}
+                    {t(LOGIN_COPY.tabs.password)}
                 </TabsTrigger>
                 <TabsTrigger value="email" className={triggerClass}>
-                    {LOGIN_COPY.tabs.email}
+                    {t(LOGIN_COPY.tabs.email)}
                 </TabsTrigger>
             </TabsList>
             <TabsContent value="password">{password}</TabsContent>
