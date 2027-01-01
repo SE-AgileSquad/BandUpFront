@@ -1,5 +1,5 @@
 import { DASHBOARD_ROUTES } from "@/constants/routes";
-import type { Passage, ResultPayload, TfngValue } from "../types";
+import type { Passage, Question, ResultPayload, TfngValue } from "../types";
 
 export const PASSAGE_CATALOG = [
     { id: "urban-beekeeping", title: "Urban Beekeeping" },
@@ -8,7 +8,45 @@ export const PASSAGE_CATALOG = [
     { id: "history-of-timekeeping", title: "The history of timekeeping" },
     { id: "passage-5", title: "Passage 5" },
     { id: "passage-6", title: "Passage 6" },
+    { id: "question-types-demo", title: "How Urban Gardens Grow" },
 ];
+
+const DEMO_BODY = `Community gardens have become common in many neighbourhoods. A vacant lot can be turned into a shared growing space where residents raise vegetables, exchange skills and meet people nearby. The gardens are usually small, but their value is not limited to the food they produce.\n\nWater is one of the first practical challenges. Some gardens collect rain from nearby roofs in storage tanks, while others share an outdoor tap with a school or community centre. In dry months, gardeners often cover the soil with mulch to slow evaporation.\n\nA successful garden also needs a clear plan for shared work. In one project, volunteers chose a weekly rota, and each participant signed up for a task such as watering, composting or welcoming new members. The group found that short, regular shifts were easier to maintain than occasional long workdays.\n\nResearchers have measured the social effects of these spaces, but they have not yet established whether community gardens reduce household food costs over an entire year. Results vary with crop choice, weather and how much time members can contribute.`;
+
+export const DEMO_QUESTIONS: Question[] = [
+    { id: "demo-single-1", number: 1, type: "singleChoice", groupLabel: "Questions 1–2 · Choose one answer", prompt: "According to paragraph A, what is one benefit of a community garden?", options: [
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5001", text: "It guarantees a large harvest for every resident." },
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5002", text: "It gives neighbours a place to meet and share skills." },
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5003", text: "It removes the need for local shops." },
+    ] },
+    { id: "demo-single-2", number: 2, type: "singleChoice", groupLabel: "Questions 1–2 · Choose one answer", prompt: "What did gardeners use to reduce water loss from soil?", options: [
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5011", text: "Plastic covers" },
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5012", text: "Mulch" },
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5013", text: "Extra fertiliser" },
+    ] },
+    { id: "demo-short-1", number: 3, type: "shortAnswer", groupLabel: "Questions 3–4 · No more than two words", prompt: "What do some gardens collect from roofs?", wordLimit: { maxWords: 2, maxNumbers: 0 } },
+    { id: "demo-short-2", number: 4, type: "shortAnswer", groupLabel: "Questions 3–4 · No more than two words", prompt: "What kind of shifts were easier to maintain?", wordLimit: { maxWords: 2, maxNumbers: 0 } },
+    { id: "demo-heading-1", number: 5, type: "matchingHeadings", groupLabel: "Questions 5–6 · Match a heading to each paragraph", prompt: "Choose the best heading for paragraph B.", paragraphText: DEMO_BODY.split("\n\n")[1], headings: [
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5101", text: "Making limited water go further" },
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5102", text: "Measuring the value of harvests" },
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5103", text: "Finding volunteers for a project" },
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5104", text: "A place for neighbours to gather" },
+    ] },
+    { id: "demo-heading-2", number: 6, type: "matchingHeadings", groupLabel: "Questions 5–6 · Match a heading to each paragraph", prompt: "Choose the best heading for paragraph C.", paragraphText: DEMO_BODY.split("\n\n")[2], headings: [
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5101", text: "Making limited water go further" },
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5102", text: "Measuring the value of harvests" },
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5103", text: "Finding volunteers for a project" },
+        { id: "8f67ee11-64ae-4ba7-9aba-25e321db5104", text: "A place for neighbours to gather" },
+    ] },
+];
+export const DEMO_ANSWER_KEY: Record<string, string> = {
+    "demo-single-1": "8f67ee11-64ae-4ba7-9aba-25e321db5002",
+    "demo-single-2": "8f67ee11-64ae-4ba7-9aba-25e321db5012",
+    "demo-short-1": "rainwater",
+    "demo-short-2": "short regular",
+    "demo-heading-1": "8f67ee11-64ae-4ba7-9aba-25e321db5101",
+    "demo-heading-2": "8f67ee11-64ae-4ba7-9aba-25e321db5103",
+};
 
 const PARAGRAPHS = [
     {
@@ -47,6 +85,12 @@ const GROUP_LABEL = "Questions 1–10 · True, False or Not Given";
 export function buildPassage(passageId: string): Passage | null {
     const index = PASSAGE_CATALOG.findIndex((passage) => passage.id === passageId);
     if (index === -1) return null;
+    if (passageId === "question-types-demo") return {
+        id: passageId, title: PASSAGE_CATALOG[index].title, eyebrow: "FRONTEND QUESTION TYPE DEMO",
+        body: DEMO_BODY,
+        paragraphs: DEMO_BODY.split("\n\n").map((text, paragraphIndex) => ({ label: String.fromCharCode(65 + paragraphIndex), text })),
+        questions: DEMO_QUESTIONS,
+    };
     return {
         id: passageId,
         title: PASSAGE_CATALOG[index].title,
@@ -78,6 +122,21 @@ export function scoreAnswers(
     title: string,
     answers: Record<string, string>,
 ): ResultPayload {
+    if (passageId === "question-types-demo") {
+        const normalize = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
+        const correct = DEMO_QUESTIONS.filter((question) => normalize(answers[question.id] ?? "") === normalize(DEMO_ANSWER_KEY[question.id])).length;
+        const total = DEMO_QUESTIONS.length;
+        return {
+            attemptId, passageId, title, correct, total,
+            headline: headlineFor(correct, total), band: BAND_BY_SCORE[Math.min(correct, 10)],
+            answered: DEMO_QUESTIONS.filter((question) => answers[question.id]?.trim()).length,
+            breakdown: [
+                { label: "Single choice", correct: DEMO_QUESTIONS.slice(0, 2).filter((question) => normalize(answers[question.id] ?? "") === normalize(DEMO_ANSWER_KEY[question.id])).length, total: 2 },
+                { label: "Short answer", correct: DEMO_QUESTIONS.slice(2, 4).filter((question) => normalize(answers[question.id] ?? "") === normalize(DEMO_ANSWER_KEY[question.id])).length, total: 2 },
+                { label: "Matching headings", correct: DEMO_QUESTIONS.slice(4).filter((question) => normalize(answers[question.id] ?? "") === normalize(DEMO_ANSWER_KEY[question.id])).length, total: 2 },
+            ],
+        };
+    }
     const groups: Record<TfngValue, { correct: number; total: number }> = {
         TRUE: { correct: 0, total: 0 },
         FALSE: { correct: 0, total: 0 },

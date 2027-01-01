@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { readingApi } from "@/app/dashboard/reading/_shared/api";
 import {
     useStartAttemptMutation,
     useSubmitAttemptMutation,
@@ -12,7 +13,6 @@ import { computeOffset } from "@/app/dashboard/reading/_shared/lib/clock";
 import { loginUrl } from "@/app/dashboard/reading/_shared/lib/login-url";
 import {
     createSubmissionKey,
-    getExpiredAttemptResult,
     SessionExpiredError,
 } from "@/app/dashboard/reading/_shared/lib/submit-attempt";
 import type { Attempt, MobileTab, Passage, SubmitReason, TestProgress } from "@/app/dashboard/reading/_shared/types";
@@ -127,17 +127,18 @@ export function useTestSession(passageId: string) {
         submittingRef.current = true;
         dispatch({ type: "phase", phase: { kind: "submitting", reason } });
         try {
+            if (reason === "timeup") await readingApi.waitForAnswerUpdates(current.attemptId);
             const submitAnswers = Object.fromEntries(
                 Object.entries(current.answers).map(([questionId, value]) => {
                     const question = state.passage?.questions.find((item) => item.id === questionId);
                     return [questionId, apiAnswer(value, question?.type === "tfng")];
                 }),
             );
-            const result = reason === "timeup"
-                ? await getExpiredAttemptResult(current.attemptId)
-                : await submitMutation({
+            const result = await submitMutation({
                     attemptId: current.attemptId,
-                    answers: submitAnswers,
+                    // Autosaves are authoritative by deadline. Empty answers avoid
+                    // racing stale client state against the server's saved answers.
+                    answers: reason === "timeup" ? {} : submitAnswers,
                     idempotencyKey: submissionKeyRef.current ?? (submissionKeyRef.current = createSubmissionKey()),
                 });
             router.replace(READING_PATHS.result(passageId, result.attemptId));

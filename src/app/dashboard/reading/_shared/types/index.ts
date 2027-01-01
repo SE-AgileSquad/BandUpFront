@@ -1,5 +1,5 @@
 export type PassageStatus = "new" | "in_progress" | "completed";
-export type QuestionType = "tfng" | "completion";
+export type QuestionType = "tfng" | "completion" | "singleChoice" | "shortAnswer" | "matchingHeadings";
 export type TfngValue = "TRUE" | "FALSE" | "NOT GIVEN";
 export type SubmitReason = "manual" | "timeup";
 export type MobileTab = "passage" | "questions";
@@ -22,6 +22,10 @@ export type Question = {
     type: QuestionType;
     groupLabel: string;
     prompt: string;
+    options?: { id: string; text: string }[];
+    wordLimit?: { maxWords: number; maxNumbers: number } | null;
+    paragraphText?: string;
+    headings?: { id: string; text: string }[];
 };
 
 export type Attempt = {
@@ -38,6 +42,7 @@ export type Passage = {
     eyebrow: string;
     paragraphs: { label: string; text: string }[];
     questions: Question[];
+    body?: string;
 };
 
 export type Answers = Record<string, string>;
@@ -117,6 +122,9 @@ export type ReviewQuestion = {
     vocabulary?: ReadingVocabulary[];
     lesson: { title: string; href: string } | null;
     unspecifiedPart?: string | null;
+    errorPattern?: string | null;
+    misleadingSentence?: string | null;
+    recommendation?: { action: "Learn" | "Review"; reasonCode: string } | null;
 };
 
 export type ReviewPassage = {

@@ -9,7 +9,7 @@ import type {
 } from "../types";
 import { env } from "@/config/env";
 
-type ApiQuestionType = "TrueFalseNotGiven" | "SentenceCompletion";
+type ApiQuestionType = "TrueFalseNotGiven" | "SentenceCompletion" | "SingleChoice" | "ShortAnswer" | "MatchingHeadings";
 
 export type PassageSummaryDto = {
     id: string;
@@ -21,7 +21,13 @@ export type PassageDto = {
     id: string;
     title: string;
     body: string;
-    questions: { id: string; type: ApiQuestionType; prompt: string; sortOrder: number }[];
+    version: number;
+    questions: {
+        id: string; type: ApiQuestionType; prompt: string; sortOrder: number; relatedLessonId?: string | null;
+        options?: { id: string; text: string }[]; wordLimit?: { maxWords: number; maxNumbers: number } | null;
+        headingGroupId?: string; paragraphId?: string;
+    }[];
+    headingLayout?: { paragraphs: { id: string; start: number; length: number }[]; headingGroups: { id: string; instructions: string; headings: { id: string; text: string }[] }[] } | null;
 };
 
 function passagePhotoUrl(url: string | undefined) {
@@ -40,6 +46,7 @@ export type AttemptDto = {
     expiresAt: string;
     serverNow: string;
     answers: { questionId: string; selectedAnswer: string }[];
+    passage?: PassageDto;
 };
 export type AttemptSummaryDto = {
     passageId: string;
@@ -72,6 +79,11 @@ export type AttemptResultDto = {
         unspecifiedPart: string | null;
         relatedLessonId: string | null;
         paraphrasePairs: { sourceSentence: string; equivalentSentence: string }[];
+        correctOptionId?: string | null;
+        options?: { id: string; text: string }[];
+        errorPattern?: string | null;
+        misleadingSentence?: string | null;
+        recommendation?: { lessonId: string; action: "Learn" | "Review"; reasonCode: string; isCompleted: boolean } | null;
     vocabulary?: {
         id: string;
         word: string;
@@ -84,12 +96,26 @@ export type AttemptResultDto = {
     }[];
     passageBody: string;
     passageVersion: number;
+    headingLayout?: PassageDto["headingLayout"];
+    questionTypePerformance?: { questionType: ApiQuestionType; totalQuestions: number; correctCount: number; incorrectAnsweredCount: number; unansweredCount: number; accuracyPercent: number }[];
+    errorPatterns?: { questionType: ApiQuestionType; pattern: string; count: number }[];
 };
 
 const questionLabels: Record<ApiQuestionType, string> = {
     TrueFalseNotGiven: "True, False or Not Given",
     SentenceCompletion: "Sentence completion",
+    SingleChoice: "Single choice",
+    ShortAnswer: "Short answer",
+    MatchingHeadings: "Matching headings",
 };
+
+function uiQuestionType(type: ApiQuestionType) {
+    return type === "TrueFalseNotGiven" ? "tfng" as const
+        : type === "SingleChoice" ? "singleChoice" as const
+        : type === "ShortAnswer" ? "shortAnswer" as const
+        : type === "MatchingHeadings" ? "matchingHeadings" as const
+        : "completion" as const;
+}
 
 export function toPassageSummary(
     passage: PassageSummaryDto,
@@ -124,20 +150,28 @@ export function toPassageSummary(
 
 export function toStartedAttempt(attempt: AttemptDto, content: PassageDto): StartAttemptResponse {
     const questionTypes = new Map(content.questions.map(({ id, type }) => [id, type]));
+    const body = content.body;
+    const matchingParagraphs = new Map((content.headingLayout?.paragraphs ?? []).map((item) => [item.id, body.slice(item.start, item.start + item.length)]));
+    const groups = new Map((content.headingLayout?.headingGroups ?? []).map((group) => [group.id, group]));
     const passage: Passage = {
         id: content.id,
         title: content.title,
         eyebrow: "Academic Reading",
-        paragraphs: content.body.trim().split(/\r?\n[ \t]*\r?\n/).filter((text) => text.trim()).map((text, index) => ({
+        body,
+        paragraphs: body.split(/\r?\n[ \t]*\r?\n/).filter((text) => text.trim()).map((text, index) => ({
             label: index < 26 ? String.fromCharCode(65 + index) : String(index + 1),
-            text: text.trim(),
+            text,
         })),
         questions: [...content.questions].sort((first, second) => first.sortOrder - second.sortOrder).map((question, index) => ({
             id: question.id,
             number: index + 1,
-            type: question.type === "TrueFalseNotGiven" ? "tfng" : "completion",
+            type: uiQuestionType(question.type),
             groupLabel: questionLabels[question.type],
             prompt: question.prompt,
+            options: question.options,
+            wordLimit: question.wordLimit,
+            paragraphText: question.paragraphId ? matchingParagraphs.get(question.paragraphId) : undefined,
+            headings: question.headingGroupId ? groups.get(question.headingGroupId)?.headings : undefined,
         })),
     };
 
@@ -209,7 +243,7 @@ export function toReview(result: AttemptResultDto): ReviewPayload {
         .sort((first, second) => first.sortOrder - second.sortOrder)
         .map((question, index): ReviewQuestion => {
             const submittedAnswer = question.selectedAnswer?.trim() || null;
-            const type = question.type === "TrueFalseNotGiven" ? "tfng" : "completion";
+            const type = uiQuestionType(question.type);
             return {
                 id: question.questionId,
                 number: index + 1,
@@ -233,6 +267,9 @@ export function toReview(result: AttemptResultDto): ReviewPayload {
                     }
                     : null,
                 unspecifiedPart: question.unspecifiedPart,
+                errorPattern: question.errorPattern ?? null,
+                misleadingSentence: question.misleadingSentence ?? null,
+                recommendation: question.recommendation ? { action: question.recommendation.action, reasonCode: question.recommendation.reasonCode } : null,
             };
         });
 

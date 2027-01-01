@@ -68,10 +68,28 @@ export function QuestionPanel({
                     disabled={locked}
                     onChange={(next) => onAnswer(question.id, next)}
                 />
+            ) : question.type === "singleChoice" ? (
+                <div role="radiogroup" aria-labelledby={promptId} className="grid gap-2">
+                    {(question.options ?? []).map((option) => <label key={option.id} className="flex cursor-pointer items-start gap-3 rounded-field border border-field-border bg-field p-3">
+                        <input type="radio" name={question.id} value={option.id} checked={value === option.id} disabled={locked} onChange={() => onAnswer(question.id, option.id)} />
+                        <span>{option.text}</span>
+                    </label>)}
+                </div>
+            ) : question.type === "matchingHeadings" ? (
+                <div className="grid gap-3">
+                    {question.paragraphText && <blockquote className="rounded-field bg-muted p-3 text-sm leading-6">{question.paragraphText}</blockquote>}
+                    <div role="radiogroup" aria-labelledby={promptId} className="grid gap-2">
+                        {(question.headings ?? []).map((heading, index) => <label key={heading.id} className="flex cursor-pointer items-start gap-3 rounded-field border border-field-border bg-field p-3">
+                            <input type="radio" name={question.id} value={heading.id} checked={value === heading.id} disabled={locked} onChange={() => onAnswer(question.id, heading.id)} />
+                            <span><b>{String.fromCharCode(65 + index)}.</b> {heading.text}</span>
+                        </label>)}
+                    </div>
+                </div>
             ) : (
                 <CompletionInput
                     value={value}
                     disabled={locked}
+                    wordLimit={question.wordLimit}
                     onChange={(next) => onAnswer(question.id, next)}
                 />
             )}

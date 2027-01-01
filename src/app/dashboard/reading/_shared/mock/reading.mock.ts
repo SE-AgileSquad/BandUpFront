@@ -3,6 +3,7 @@ import { SUBMIT_TIMEOUT_MS } from "../constants/reading";
 import type { PassageSummary, ReadingApi, ResultPayload } from "../types";
 import {
     ANSWER_KEY,
+    DEMO_QUESTIONS,
     PASSAGE_CATALOG,
     SEED_TEA_ANSWERS,
     buildPassage,
@@ -10,6 +11,7 @@ import {
 } from "./reading.mock-data";
 import {
     MULTI_PASSAGE_ATTEMPT_ID,
+    buildDemoReview,
     buildMultiPassageReview,
     buildSubmittedReview,
     buildUnsubmittedReview,
@@ -164,7 +166,7 @@ export const readingMockApi: ReadingApi = {
                 id: passage.id,
                 title: passage.title,
                 imageUrl: PASSAGE_IMAGES[passage.id] ?? null,
-                questionCount: 10,
+                questionCount: passage.id === "question-types-demo" ? DEMO_QUESTIONS.length : 10,
                 durationMinutes: 20,
                 status: active ? "in_progress" : done ? "completed" : "new",
                 lastResult: done ? { correct: done.correct, total: done.total } : undefined,
@@ -220,7 +222,7 @@ export const readingMockApi: ReadingApi = {
         if (attempt.submittedAt !== null) fail(409, "ATTEMPT_ALREADY_SUBMITTED");
         const value = selectedAnswer.trim();
         attempt.answers ??= {};
-        if (value) attempt.answers[questionId] = value.toUpperCase();
+        if (value) attempt.answers[questionId] = value;
         else delete attempt.answers[questionId];
         persist(state);
     },
@@ -257,9 +259,14 @@ export const readingMockApi: ReadingApi = {
         if (now > attempt.endsAt + GRACE_MS) fail(410, "ATTEMPT_EXPIRED");
 
         const title = PASSAGE_CATALOG.find((p) => p.id === attempt.passageId)?.title ?? "";
-        const result = scoreAnswers(attempt.passageId, attempt.id, title, payload.answers);
+        const answers = { ...attempt.answers };
+        for (const [questionId, selectedAnswer] of Object.entries(payload.answers)) {
+            if (selectedAnswer.trim()) answers[questionId] = selectedAnswer;
+            else delete answers[questionId];
+        }
+        const result = scoreAnswers(attempt.passageId, attempt.id, title, answers);
 
-        attempt.answers = payload.answers;
+        attempt.answers = answers;
         attempt.submittedAt = now;
         state.results[attempt.id] = result;
         state.keys[payload.idempotencyKey] = attempt.id;
@@ -306,6 +313,8 @@ export const readingMockApi: ReadingApi = {
                 savedCount: 4,
             });
         }
+
+        if (attempt.passageId === "question-types-demo") return buildDemoReview(attempt.id, attempt.passageId, title, attempt.answers ?? {});
 
         return buildSubmittedReview({
             attemptId,

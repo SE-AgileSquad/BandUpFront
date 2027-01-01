@@ -34,8 +34,10 @@ export const readingApi: ReadingApi = {
     return { items: passages.items.map((passage) => toPassageSummary(passage, byPassage.get(passage.id), receivedAt)) };
   },
   async startAttempt(passageId) {
-    const { data: passage } = await api.get<PassageDto>(`${READING_API_PREFIX}/passages/${encodeURIComponent(passageId)}`);
-    const { data: attempt } = await api.post<AttemptDto>(attemptsPath, { passageId });
+    const { data: started } = await api.post<AttemptDto>(attemptsPath, { passageId });
+    const { data: attempt } = await api.get<AttemptDto>(`${attemptsPath}/${encodeURIComponent(started.id)}?includePassage=true`);
+    const passage = (attempt as AttemptDto & { passage?: PassageDto }).passage;
+    if (!passage) throw new Error("The attempt response did not include its passage.");
     return toStartedAttempt(attempt, passage);
   },
   async updateAnswer(attemptId, questionId, selectedAnswer) {
@@ -44,7 +46,7 @@ export const readingApi: ReadingApi = {
     const pending = previous.catch(() => undefined).then(async () => {
       await api.put(
         `${attemptsPath}/${encodeURIComponent(attemptId)}/answers/${encodeURIComponent(questionId)}`,
-        { selectedAnswer },
+        { selectedAnswer: selectedAnswer || null },
       );
     });
     answerUpdates.set(key, pending);

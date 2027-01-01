@@ -8,7 +8,7 @@ import type {
     ReviewStatus,
     ReadingVocabulary,
 } from "../types";
-import { STATEMENTS, buildPassage } from "./reading.mock-data";
+import { DEMO_ANSWER_KEY, DEMO_QUESTIONS, STATEMENTS, buildPassage } from "./reading.mock-data";
 
 export const MULTI_PASSAGE_ATTEMPT_ID = "mock-attempt-multi";
 
@@ -151,6 +151,39 @@ export function buildSubmittedReview(input: {
         passages: [passage],
         questions,
     };
+}
+
+export function buildDemoReview(attemptId: string, passageId: string, title: string, answers: Record<string, string>): ReviewPayload {
+    const source = buildPassage(passageId);
+    if (!source) throw new Error("Unknown demo passage");
+    const passage: ReviewPassage = { id: source.id, title: source.title, eyebrow: source.eyebrow, paragraphs: source.paragraphs };
+    const questions: ReviewQuestion[] = DEMO_QUESTIONS.map((question) => {
+        const given = (answers[question.id] ?? "").trim();
+        const correct = DEMO_ANSWER_KEY[question.id];
+        const isCorrect = given.toLowerCase().replace(/\s+/g, " ") === correct.toLowerCase().replace(/\s+/g, " ");
+        const correctLabel = question.type === "singleChoice"
+            ? question.options?.find((option) => option.id === correct)?.text ?? correct
+            : question.type === "matchingHeadings"
+                ? question.headings?.find((heading) => heading.id === correct)?.text ?? correct
+                : correct;
+        const paragraphIndex = question.id === "demo-heading-1" ? 1 : question.id === "demo-heading-2" ? 2 : -1;
+        return {
+            id: question.id,
+            number: question.number,
+            type: question.type,
+            prompt: question.prompt,
+            passageId,
+            status: !given ? "unanswered" : isCorrect ? "correct" : "incorrect",
+            submittedAnswer: given || null,
+            correctAnswers: [correctLabel],
+            explanation: question.type === "matchingHeadings" ? "This heading captures the main idea of the target paragraph." : null,
+            evidence: paragraphIndex >= 0 ? [{ paragraph: String.fromCharCode(65 + paragraphIndex), start: 0, end: source.paragraphs[paragraphIndex].text.length }] : [],
+            paraphrases: [],
+            vocabulary: [],
+            lesson: null,
+        };
+    });
+    return { submitted: true, attemptId, passageId, title, correct: questions.filter((question) => question.status === "correct").length, total: questions.length, passages: [passage], questions };
 }
 
 export function buildUnsubmittedReview(input: {
